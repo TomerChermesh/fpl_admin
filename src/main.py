@@ -1,0 +1,23 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from routes import fpl
+
+
+def create_app() -> FastAPI:
+    fast_api_app: FastAPI = FastAPI(title='FPL Proxy API', version='1.0.0')
+
+    fast_api_app.add_middleware(
+        CORSMiddleware,
+        allow_origins=['*'],
+        allow_credentials=True,
+        allow_methods=['*'],
+        allow_headers=['*'],
+    )
+
+    fast_api_app.include_router(fpl.router)
+
+    return fast_api_app
+
+
+app: FastAPI = create_app()
