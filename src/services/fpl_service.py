@@ -13,10 +13,6 @@ class FPLService:
     _lock: threading.Lock = threading.Lock()
     base_url: str
     elements: dict
-    captains: dict[str, int]
-    vice_captains: dict[str, int]
-    chips: dict[str, int]
-    scores: dict[str, int]
     user_leagues_dict: dict
 
     def __init__(self):
@@ -30,9 +26,6 @@ class FPLService:
                     cls._instance = cls.__new__(cls)
                     cls._instance.base_url = settings.base_url
                     cls._instance.elements = cls._instance.get_all_players()
-                    cls._instance.captains = {}
-                    cls._instance.vice_captains = {}
-                    cls._instance.chips = {}
                     cls._instance.user_leagues_dict = {}
                     return cls._instance
         else:
@@ -123,6 +116,23 @@ class FPLService:
                 return captain
 
         return {}
+    
+    def get_league_chips(self, league_id: int, gw_number: int) -> List[Dict[str, int]]:
+        chips = {}
+        data: Dict[str, Any] = self.get_league(league_id)
+
+        for team in data['standings']['results']:
+            chip: str | None = self.get_fpl_team_picks_by_gw(team['entry'], gw_number)['active_chip']
+            if chip in chips:
+                chips[chip] += 1
+            elif chip:
+                chips[chip] = 1
+
+        return sorted(
+            [{'chip': chip, 'count': count} for chip, count in chips.items()],
+            key=lambda x: x['count'],
+            reverse=True
+        )
 
 
 if __name__ == '__main__':
