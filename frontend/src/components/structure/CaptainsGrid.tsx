@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Box } from '@mui/material'
 import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import type { Captain } from 'types/fpl/elements'
-import {formatDecimal} from "../../utils/numbers";
+import { formatDecimal } from '../../utils/numbers'
 
 interface Props {
   captains: Captain[]
@@ -14,14 +14,14 @@ const shirtUrl = (teamCode: number) =>
   `https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_${teamCode}-66.png`
 
 const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
-  const rows = captains.map((c) => ({
+  const rows = captains.map(c => ({
     id: c.player.id,
     team_code: c.player.team_code,
     web_name: c.player.web_name,
     count: c.count,
     percentage: totalTeams ? formatDecimal((c.count / totalTeams) * 100) : 0,
     triple: c.triple,
-    price: formatDecimal(Number(c.player.now_cost / 10 ?? 0)),
+    price: formatDecimal((c.player?.now_cost ?? 0) / 10),
     tsb: parseFloat(c.player.selected_by_percent ?? '0'),
     gwPoints: c.player.event_points
   }))
