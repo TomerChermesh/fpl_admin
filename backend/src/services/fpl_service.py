@@ -14,6 +14,7 @@ class FPLService:
     base_url: str
     elements: dict
     user_leagues_dict: dict
+    league_insights: list[str] = ['points', 'event_transfers', 'points_on_bench']
 
     def __init__(self):
         raise RuntimeError('Call getInstance method instead')
@@ -134,9 +135,35 @@ class FPLService:
             reverse=True
         )
 
+    def get_league_insights(self, league_id: int, gw_number: int) -> Dict[str, Any]:
+        insights = {}
+        data: Dict[str, Any] = self.get_league(league_id)
+        for team in data['standings']['results']:
+            if team['rank'] == 1:
+                insights['current_leader'] = team
+
+            team_picks: Dict[str, Any] | None = self.get_fpl_team_picks_by_gw(team['entry'], gw_number)['entry_history']
+            for insight in self.league_insights:
+                self.calc_insight(insights, insight, team['entry_name'], team_picks)
+
+        return insights
+
+    @staticmethod
+    def calc_insight(insights: Dict[str, Any], key: str, team_name: str, team_picks: Dict[str, Any]) -> None:
+        if key in insights:
+            if insights[key] < team_picks[key]:
+                insights[key] = team_picks[key]
+                insights[f'most_{key}'] = team_name
+            elif insights[key] == team_picks[key]:
+                insights[f'most_{key}'] = 'Multiple Teams'
+        else:
+            insights[key] = team_picks[key]
+            insights[f'most_{key}'] = team_name
+
 
 if __name__ == '__main__':
     fpl_service: FPLService = FPLService.get_instance()
     # print(fpl_service.get_entry(148100))
-    caps = fpl_service.get_league_captains(126176, 7)
-    print(caps)
+    # caps = fpl_service.get_league_captains(126176, 7)
+    league_insights = fpl_service.get_league_insights(126176, 9)
+    print(league_insights)

@@ -28,3 +28,11 @@ def get_league_chips(league_id: int, gw_number: int):
         return fpl_service.get_league_chips(league_id, gw_number)
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.get('/insights/{league_id}/{gw_number}')
+def get_league_insights(league_id: int, gw_number: int):
+    try:
+        return fpl_service.get_league_insights(league_id, gw_number)
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
