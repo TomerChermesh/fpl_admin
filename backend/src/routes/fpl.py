@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 
-from services.fpl_service import FPLService
+from src.services.fpl_service import FPLService
 
 router: APIRouter = APIRouter(prefix='/fpl', tags=['fpl'])
 fpl_service: FPLService = FPLService.get_instance()

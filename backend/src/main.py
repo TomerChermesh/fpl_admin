@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes import fpl
+from src.routes import fpl
 
 
 def create_app() -> FastAPI:

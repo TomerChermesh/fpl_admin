@@ -30,7 +30,7 @@ const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
     {
       field: 'team_code',
       headerName: '',
-      width: 56,
+      width: 50,
       align: 'left',
       headerAlign: 'left',
       sortable: false,
@@ -51,7 +51,7 @@ const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
     {
       field: 'web_name',
       headerName: 'Player',
-      width: 180,
+      width: 175,
       minWidth: 120,
       align: 'left',
       headerAlign: 'left',
