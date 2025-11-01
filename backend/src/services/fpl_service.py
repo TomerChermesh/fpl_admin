@@ -23,7 +23,6 @@ class FPLService:
     league_insights: list[str] = ['points', 'event_transfers', 'points_on_bench']
 
     def __init__(self):
-        self.base_url = settings.base_url
         self.elements = None
         self.user_leagues_dict = {}
 
@@ -55,7 +54,7 @@ class FPLService:
         raise RuntimeError(f'{error_msg}: {last_err}')
 
     def get_all_players(self) -> List[Dict[str, Any]]:
-        url = f'{self.base_url}/bootstrap-static/'
+        url = f'{settings.base_url}/bootstrap-static/'
         error_msg = 'Failed to fetch all FPL players from FPL API'
         return self.get_request(url, error_msg).get('elements', [])
 
@@ -64,17 +63,17 @@ class FPLService:
             self.elements = self.get_all_players()
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
-        url: str = f'{self.base_url}/entry/{team_id}'
+        url: str = f'{settings.base_url}/entry/{team_id}'
         error_msg: str = f'Failed to fetch team {team_id} from FPL API'
         return self.get_request(url, error_msg)
 
     def get_league(self, league_id: int) -> Dict[str, Any]:
-        url: str = f'{self.base_url}/leagues-classic/{league_id}/standings'
+        url: str = f'{settings.base_url}/leagues-classic/{league_id}/standings'
         error_msg: str = f'Failed to fetch league {league_id} from FPL API'
         return self.get_request(url, error_msg)
 
     def get_fpl_team_picks_by_gw(self, team_id: int, gw_number: int) -> Dict[str, Any]:
-        url: str = f'{self.base_url}/entry/{team_id}/event/{gw_number}/picks/'
+        url: str = f'{settings.base_url}/entry/{team_id}/event/{gw_number}/picks/'
         error_msg: str = f'Failed to fetch picks for team {team_id} for gw {gw_number} from FPL API'
         return self.get_request(url, error_msg)
 
