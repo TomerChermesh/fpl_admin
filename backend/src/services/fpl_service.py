@@ -1,10 +1,10 @@
+import os
 import time
 import threading
 from typing import Any, Dict, List
 
 import requests
 
-from src.config import settings
 from src.constants.fpl import TRIPLE_CAPTAIN_MULTIPLIER
 
 
@@ -13,6 +13,7 @@ DEFAULT_HEADERS = {
     'Accept': 'application/json,text/plain,*/*',
 }
 
+FPL_BASE = os.getenv('FPL_BASE', 'https://fantasy.premierleague.com/api')
 
 class FPLService:
     _instance = None
@@ -34,6 +35,7 @@ class FPLService:
                     FPLService.__init__(cls._instance)
         return cls._instance
 
+
     def get_request(self, url: str, error_msg: str, retries: int = 3, backoff: float = 1.0) -> Dict[str, Any]:
         last_err: Exception | None = None
         for i in range(retries):
@@ -53,7 +55,7 @@ class FPLService:
         raise RuntimeError(f'{error_msg}: {last_err}')
 
     def get_all_players(self) -> List[Dict[str, Any]]:
-        url = f'{settings.base_url}/bootstrap-static/'
+        url = f'{FPL_BASE}/bootstrap-static/'
         error_msg = 'Failed to fetch all FPL players from FPL API'
         return self.get_request(url, error_msg).get('elements', [])
 
@@ -62,17 +64,17 @@ class FPLService:
             self.elements = self.get_all_players()
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
-        url: str = f'{settings.base_url}/entry/{team_id}'
+        url: str = f'{FPL_BASE}/entry/{team_id}'
         error_msg: str = f'Failed to fetch team {team_id} from FPL API'
         return self.get_request(url, error_msg)
 
     def get_league(self, league_id: int) -> Dict[str, Any]:
-        url: str = f'{settings.base_url}/leagues-classic/{league_id}/standings'
+        url: str = f'{FPL_BASE}/leagues-classic/{league_id}/standings'
         error_msg: str = f'Failed to fetch league {league_id} from FPL API'
         return self.get_request(url, error_msg)
 
     def get_fpl_team_picks_by_gw(self, team_id: int, gw_number: int) -> Dict[str, Any]:
-        url: str = f'{settings.base_url}/entry/{team_id}/event/{gw_number}/picks/'
+        url: str = f'{FPL_BASE}/entry/{team_id}/event/{gw_number}/picks/'
         error_msg: str = f'Failed to fetch picks for team {team_id} for gw {gw_number} from FPL API'
         return self.get_request(url, error_msg)
 
