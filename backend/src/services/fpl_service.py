@@ -17,7 +17,6 @@ DEFAULT_HEADERS = {
 class FPLService:
     _instance = None
     _lock: threading.Lock = threading.Lock()
-    base_url: str
     elements: list[dict] | None
     user_leagues_dict: dict
     league_insights: list[str] = ['points', 'event_transfers', 'points_on_bench']
