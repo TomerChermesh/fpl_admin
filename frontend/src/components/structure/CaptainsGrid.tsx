@@ -95,7 +95,7 @@ const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
   return (
     <Box
       sx={{
-        height: 'calc(100vh - 260px)',
+        height: 'calc(100vh - 280px)',
         width: '100%',
         '& .MuiDataGrid-columnHeaders': { fontFamily: 'PremierLeagueBold'},
         '& .MuiDataGrid-cell': { fontFamily: 'PremierLeagueRegular' },

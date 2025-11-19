@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Box, Grid, Paper, Typography } from '@mui/material'
+import { Box, Grid, Paper, Typography, useTheme } from '@mui/material'
 
 interface LeagueInsights {
   current_leader: {
@@ -26,6 +26,8 @@ const boxes = [
 ]
 
 const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
+  const theme = useTheme()
+
   if (!insights) return null
 
   return (
@@ -49,6 +51,15 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
                   textAlign: 'center',
                   overflow: 'visible',
                   position: 'relative',
+                  height: 150,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(0,0,0,0.06)',
+                  boxShadow: theme.palette.mode === 'dark'
+                    ? '0 4px 14px rgba(255,255,255,0.06)'
+                    : '0 4px 12px rgba(0,0,0,0.10)',
                 }}
               >
                 <Box
@@ -60,21 +71,15 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
                     transformOrigin: 'center',
                     fontSize: 24,
                     zIndex: 2,
-                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))',
+                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
                   }}
                 >
                   {box.emoji}
                 </Box>
 
-                <Typography variant='subtitle1' fontFamily='PremierLeagueBold'>
-                  {box.title}
-                </Typography>
-                <Typography variant='body1' fontFamily='PremierLeagueRegular'>
-                  {keyData}
-                </Typography>
-                <Typography variant='h6' fontFamily='PremierLeagueBold'>
-                  {value}
-                </Typography>
+                <Typography variant='subtitle1' fontFamily='PremierLeagueBold'>{box.title}</Typography>
+                <Typography variant='body1' fontFamily='PremierLeagueRegular'>{keyData}</Typography>
+                <Typography variant='h6' fontFamily='PremierLeagueBold'>{value}</Typography>
               </Paper>
             </Box>
           </Grid>

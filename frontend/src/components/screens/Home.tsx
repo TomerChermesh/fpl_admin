@@ -171,7 +171,14 @@ const Home: React.FC = () => {
                   <ChipsGrid chips={chips} loading={loading} totalTeams={selectedLeague?.rank_count ?? 0} />
                 )}
               </Paper>
-              <LeagueInsightsGrid insights={insights}/>
+              <Paper sx={{ p: 2 }}>
+                <Typography variant='h6' sx={{ mb: 2, fontFamily: 'PremierLeagueBold' }}>Insights</Typography>
+                {error ? (
+                  <Typography color='error'>{error}</Typography>
+                ) : (
+                  <LeagueInsightsGrid insights={insights}/>
+                )}
+              </Paper>
             </Box>
           </Box>
         </Grid>
