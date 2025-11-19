@@ -6,6 +6,7 @@ import React, { useState } from 'react'
 import MainAppBar from 'components/structure/MainAppBar'
 import './App.css'
 import { Routing } from 'Routing'
+import Footer from "./components/structure/Footer";
 
 function App() {
   const [theme, setTheme] = useState<Theme>(LIGHT_THEME)
@@ -19,6 +20,7 @@ function App() {
         <Layout>
           <Routing/>
         </Layout>
+        <Footer/>
       </ThemeProvider>
     </div>
   )
