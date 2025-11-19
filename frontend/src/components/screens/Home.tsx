@@ -1,4 +1,4 @@
-import { Box, Button, Container, Grid, MenuItem, Paper, Select, Typography } from '@mui/material'
+import { useMediaQuery, useTheme, Box, Button, Container, Grid, MenuItem, Paper, Select, Typography } from '@mui/material'
 import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
@@ -9,22 +9,24 @@ import type { Chip } from 'types/fpl/chips'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
 import ChipsGrid from 'components/structure/ChipsGrid'
 import LeagueInsightsGrid from 'components/structure/LeagueInsightsGrid'
+import type { ClassicLeague } from '../../types/fpl/leagues'
 
-
-type League = { id: number; name: string; rank_count?: number; [k: string]: any }
 
 const Home: React.FC = () => {
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+
   const userTeamData: TeamData | null = useSelector((state: RootState) => state.user.teamData)
   const [method, setMethod] = useState<string>('without_vices')
 
-  const leagues =
+  const leagues: ClassicLeague[] =
     userTeamData?.leagues.classic
       ?.filter((l: any): boolean => l.league_type === 'x')
       .sort((a: any, b: any) => a.name.localeCompare(b.name)) ?? []
 
   const gws: number[] = [...(userTeamData?.entered_events ?? [])].sort((a: number, b: number) => b - a)
 
-  const [selectedLeague, setSelectedLeague] = useState<League | null>(leagues.length > 0 ? leagues[0] as League : null)
+  const [selectedLeague, setSelectedLeague] = useState<ClassicLeague | null>(leagues.length > 0 ? leagues[0] as ClassicLeague : null)
   const [selectedGW, setSelectedGW] = useState<string>(gws.length > 0 ? gws[0].toString() : '')
 
   const [loading, setLoading] = useState<boolean>(false)
@@ -45,7 +47,7 @@ const Home: React.FC = () => {
       const [captainsRes, chipsRes, insightsRes] = await Promise.all([
           getLeagueCaptains(leagueId, gwId),
           getLeagueChips(leagueId, gwId),
-          getLeagueInsights(leagueId, gwId),
+          getLeagueInsights(leagueId, gwId)
         ])
 
 
@@ -60,6 +62,7 @@ const Home: React.FC = () => {
       setError(e?.message || 'Failed to fetch')
       setCaptains([])
       setChips([])
+      setInsights([])
     } finally {
       setLoading(false)
     }
@@ -101,14 +104,14 @@ const Home: React.FC = () => {
             <Typography variant='subtitle1' fontFamily='PremierLeagueBold'>Leagues</Typography>
             <Select
               value={selectedLeague?.id ?? ''}
-              onChange={(e) => {
-                const id = Number(e.target.value)
-                const league = (leagues as League[]).find((l) => l.id === id) ?? null
+              onChange={(e): void => {
+                const id: number = Number(e.target.value)
+                const league: ClassicLeague | null = leagues.find((l): boolean => l.id === id) ?? null
                 setSelectedLeague(league)
               }}
               fullWidth
             >
-              {(leagues as League[]).map((league) => (
+              {leagues.map((league) => (
                 <MenuItem key={league.id} value={league.id}>
                   <Typography fontFamily='PremierLeagueRegular'>{league.name}</Typography>
                 </MenuItem>
@@ -149,7 +152,7 @@ const Home: React.FC = () => {
         </Grid>
 
         <Grid item xs={12} sm={9}>
-          <Box sx={{ display: 'flex', gap: 3 }}>
+          <Box sx={{ display: 'flex', gap: 3, flexDirection: isMobile ? 'column' : 'row' }}>
             <Paper sx={{ flex: 1, p: 2, minWidth: 0 }}>
               <Typography variant='h6' sx={{ mb: 2, fontFamily: 'PremierLeagueBold' }}>Captains</Typography>
               {error ? (
@@ -159,8 +162,7 @@ const Home: React.FC = () => {
               )}
             </Paper>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: 380 }}>
-              <LeagueInsightsGrid insights={insights}/>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: isMobile ? '100%' : 380 }}>
               <Paper sx={{ p: 2 }}>
                 <Typography variant='h6' fontFamily='PremierLeagueBold'>Chips</Typography>
                 {error ? (
@@ -169,11 +171,7 @@ const Home: React.FC = () => {
                   <ChipsGrid chips={chips} loading={loading} totalTeams={selectedLeague?.rank_count ?? 0} />
                 )}
               </Paper>
-
-              {/*<Paper sx={{ p: 2 }}>*/}
-              {/*  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ mb: 2 }}>League Insights</Typography>*/}
-              {/*  <LeagueInsightsGrid insights={insights} />*/}
-              {/*</Paper>*/}
+              <LeagueInsightsGrid insights={insights}/>
             </Box>
           </Box>
         </Grid>
