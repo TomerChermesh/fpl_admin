@@ -1,7 +1,7 @@
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
 import Layout from 'components/structure/Layout'
-import { LIGHT_THEME } from 'constants/mui'
+import { LIGHT_THEME } from 'constants/theme'
 import React, { useState } from 'react'
 import MainAppBar from 'components/structure/MainAppBar'
 import './App.css'

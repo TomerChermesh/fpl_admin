@@ -3,7 +3,7 @@ import MuiAppBar, { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar'
 import { Logo } from 'components/structure/Logo'
 import ThemeSwitch from 'components/structure/ThemeSwitch'
 import { colors } from 'constants/colors'
-import { DARK_THEME, LIGHT_THEME } from 'constants/mui'
+import { DARK_THEME, LIGHT_THEME } from 'constants/theme'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { TeamData } from 'types/fpl/teams'
@@ -56,7 +56,7 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                     <div style={{display: 'flex', alignItems: 'center'}}>
                         <Logo/>
                         <Typography fontFamily='PremierLeagueBold' style={{color: colors.WHITE}}>
-                            FPL Mini-League Data
+                            FPL Mini-League Insights
                         </Typography>
                     </div>
                     <div style={{display: 'flex', alignItems: 'center'}}>

@@ -81,8 +81,8 @@ const Home: React.FC = () => {
     <Container maxWidth={false} sx={{ mt: 4 }}>
       <Grid container spacing={3}>
         <Grid item xs={12} sm={3}>
-          <Paper sx={{ p: 2, mb: 2}}>
-            {userTeamData && (
+          <Paper sx={{ p: 2, mb: 2 }}>
+            {userTeamData ? (
               <>
                 <Typography variant='h4' fontWeight='bold' fontFamily='PremierLeagueHeavy'>
                   {userTeamData.name} {iso2ToFlag(userTeamData.player_region_iso_code_short)}
@@ -97,6 +97,18 @@ const Home: React.FC = () => {
                   <b>Season Points:</b> {formatNumber(userTeamData.summary_overall_points)}
                 </Typography>
               </>
+            ) : (
+              <Box sx={{ textAlign: 'center', py: 1 }}>
+                <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ mb: 1 }}>
+                  No Team Loaded
+                </Typography>
+                <Typography variant='body1' fontFamily='PremierLeagueRegular'>
+                  Return to the sign-in page to enter your FPL Team ID.
+                </Typography>
+                <Typography variant='body1' fontFamily='PremierLeagueRegular' sx={{ mt: 1 }}>
+                  (or click the website logo)
+                </Typography>
+              </Box>
             )}
           </Paper>
 
