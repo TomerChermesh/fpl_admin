@@ -66,7 +66,7 @@ const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
     {
       field: 'count',
       headerName: 'Count',
-      width: isMobile ? 60 : isTablet ? 90 : 120,
+      width: isMobile ? 90 : 120,
       align: 'left',
       headerAlign: 'left',
       type: 'number',

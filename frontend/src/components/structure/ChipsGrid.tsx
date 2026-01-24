@@ -39,7 +39,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'count',
         headerName: 'Count',
-        width: isMobile ? 70 : 100,
+        width: isMobile ? 90 : 120,
         align: 'left',
         headerAlign: 'left',
         type: 'number',
