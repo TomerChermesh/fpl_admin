@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Box, Grid, Paper, Typography, useTheme } from '@mui/material'
+import { Box, Grid, Paper, Typography, useTheme, useMediaQuery } from '@mui/material'
 
 interface LeagueInsights {
   current_leader: {
@@ -27,11 +27,12 @@ const boxes = [
 
 const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
   const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
   if (!insights) return null
 
   return (
-    <Grid container spacing={2}>
+    <Grid container spacing={{ xs: 1.5, sm: 2 }}>
       {boxes.map((box) => {
         const keyData =
           box.keyName === 'current_leader'
@@ -47,11 +48,11 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
             <Box sx={{ position: 'relative' }}>
               <Paper
                 sx={{
-                  p: 2,
+                  p: { xs: 1.5, sm: 2 },
                   textAlign: 'center',
                   overflow: 'visible',
                   position: 'relative',
-                  height: 150,
+                  height: { xs: 120, sm: 150 },
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'center',
@@ -65,11 +66,11 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
                 <Box
                   sx={{
                     position: 'absolute',
-                    top: -18,
-                    left: -8,
+                    top: { xs: -12, sm: -18 },
+                    left: { xs: -6, sm: -8 },
                     transform: 'rotate(-15deg)',
                     transformOrigin: 'center',
-                    fontSize: 24,
+                    fontSize: { xs: 18, sm: 24 },
                     zIndex: 2,
                     filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
                   }}
@@ -77,14 +78,39 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
                   {box.emoji}
                 </Box>
 
-                <Typography variant='subtitle1' fontFamily='PremierLeagueBold'>{box.title}</Typography>
-                <Typography variant='body1' fontFamily='PremierLeagueRegular'>{keyData}</Typography>
-                <Typography variant='h6' fontFamily='PremierLeagueBold'>{value}</Typography>
+                <Typography 
+                  variant='subtitle1' 
+                  fontFamily='PremierLeagueBold'
+                  sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' } }}
+                >
+                  {box.title}
+                </Typography>
+                <Typography 
+                  variant='body1' 
+                  fontFamily='PremierLeagueRegular'
+                  sx={{ 
+                    fontSize: { xs: '0.7rem', sm: '0.875rem' },
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    px: 0.5
+                  }}
+                >
+                  {keyData}
+                </Typography>
+                <Typography 
+                  variant='h6' 
+                  fontFamily='PremierLeagueBold'
+                  sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}
+                >
+                  {value}
+                </Typography>
               </Paper>
             </Box>
           </Grid>
         )
-      })}
+      })
+    }
     </Grid>
   )
 }

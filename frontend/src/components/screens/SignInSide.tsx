@@ -33,13 +33,19 @@ const SignInSide: React.FC = () => {
   }
 
   return (
-    <Grid container component='main' sx={{ height: '93vh' }}>
+    <Grid container component='main' sx={{ height: { xs: 'auto', sm: '93vh' }, minHeight: { xs: '100vh', sm: '93vh' } }}>
       <Grid
         item
         xs={12}
         sm={4}
         md={7}
-        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', p: { xs: 4, sm: 6 } }}
+        sx={{ 
+          display: 'flex', 
+          alignItems: 'flex-start', 
+          justifyContent: 'center', 
+          p: { xs: 2, sm: 4, md: 6 },
+          pt: { xs: 4, sm: 6 }
+        }}
       >
         <Box
           sx={{
@@ -84,7 +90,13 @@ const SignInSide: React.FC = () => {
         </Box>
       </Grid>
       <Grid item xs={12} sm={8} md={5} component={Paper} elevation={6} square>
-        <Box sx={{ my: 8, mx: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Box sx={{ 
+          my: { xs: 4, sm: 8 }, 
+          mx: { xs: 2, sm: 4 }, 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center' 
+        }}>
           <Avatar sx={{ m: 1, bgcolor: colors.MOONSTONE, color: colors.WHITE}}>
             {icons.LOCK}
           </Avatar>

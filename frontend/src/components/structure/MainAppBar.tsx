@@ -1,4 +1,4 @@
-import { styled, Toolbar, Typography } from '@mui/material'
+import { styled, Toolbar, Typography, useTheme, useMediaQuery, Box } from '@mui/material'
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar'
 import { Logo } from 'components/structure/Logo'
 import ThemeSwitch from 'components/structure/ThemeSwitch'
@@ -27,6 +27,9 @@ interface mainAppBarProps {
 }
 
 const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
+    const theme = useTheme()
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+    const isTablet = useMediaQuery(theme.breakpoints.down('md'))
     const userTeamData: TeamData | null = useSelector((state: RootState) => state.user.teamData)
     const [themeChecked, setThemeChecked] = useState<boolean>(false)
     const [appBarBGColor, setAppBarBGColor] = useState<string>(colors.RICH_BLACK)
@@ -52,20 +55,75 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
     return (
         <div>
             <AppBar position='static' style={{backgroundColor: appBarBGColor}}>
-                <Toolbar sx={{justifyContent: 'space-between'}}>
-                    <div style={{display: 'flex', alignItems: 'center'}}>
+                <Toolbar 
+                    sx={{
+                        justifyContent: 'space-between',
+                        minHeight: { xs: '56px', sm: '64px' },
+                        px: { xs: 1, sm: 2 },
+                        flexWrap: { xs: 'nowrap', sm: 'wrap' },
+                        gap: { xs: 0.5, sm: 0 }
+                    }}
+                >
+                    <Box 
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            flex: { xs: '1 1 auto', sm: '0 1 auto' },
+                            minWidth: 0,
+                            overflow: 'hidden'
+                        }}
+                    >
                         <Logo/>
-                        <Typography fontFamily='PremierLeagueBold' style={{color: colors.WHITE}}>
+                        <Typography 
+                            fontFamily='PremierLeagueBold' 
+                            sx={{
+                                color: colors.WHITE,
+                                fontSize: { xs: '0.7rem', sm: '0.875rem', md: '1rem' },
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                ml: { xs: 0.5, sm: 1 }
+                            }}
+                        >
                             FPL Mini-League Insights
                         </Typography>
-                    </div>
-                    <div style={{display: 'flex', alignItems: 'center'}}>
-                        <Typography fontFamily='PremierLeagueBold' style={{color: colors.WHITE}}>
-                            {helloUsername}
-                        </Typography>
-                        <ThemeSwitch sx={{m: 1}} checked={themeChecked}
-                                     onChange={() => setThemeChecked(!themeChecked)}/>
-                    </div>
+                    </Box>
+                    <Box 
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            flex: { xs: '0 0 auto', sm: '0 1 auto' },
+                            gap: { xs: 0.5, sm: 1 },
+                            minWidth: 0
+                        }}
+                    >
+                        {!isMobile && helloUsername && (
+                            <Typography 
+                                fontFamily='PremierLeagueBold' 
+                                sx={{
+                                    color: colors.WHITE,
+                                    fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    maxWidth: { xs: '120px', sm: '200px', md: 'none' },
+                                    display: { xs: 'none', sm: 'block' }
+                                }}
+                            >
+                                {helloUsername}
+                            </Typography>
+                        )}
+                        <ThemeSwitch 
+                            sx={{
+                                m: { xs: 0.5, sm: 1 },
+                                '& .MuiSwitch-root': {
+                                    transform: { xs: 'scale(0.8)', sm: 'scale(1)' }
+                                }
+                            }} 
+                            checked={themeChecked}
+                            onChange={() => setThemeChecked(!themeChecked)}
+                        />
+                    </Box>
                 </Toolbar>
             </AppBar>
         </div>

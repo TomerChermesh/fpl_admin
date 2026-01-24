@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Box } from '@mui/material'
+import { Box, useTheme, useMediaQuery } from '@mui/material'
 import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import { type Chip, CHIP_LABEL, type ChipRow } from 'types/fpl/chips'
 import { formatDecimal } from '../../utils/numbers'
@@ -11,6 +11,9 @@ interface Props {
 }
 
 const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+
   const rows: ChipRow[] = chips.map((c) => {
     return {
       id: c.chip,
@@ -26,28 +29,28 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'chipLabel',
         headerName: 'Chip',
         flex: 1,
-        minWidth: 140,
+        minWidth: isMobile ? 100 : 140,
         align: 'left',
         headerAlign: 'left',
         renderCell: (params) => (
-        <span style={{ fontFamily: 'PremierLeagueBold' }}>{params.value}</span>
+        <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
       )
     },
     {
         field: 'count',
         headerName: 'Count',
-        width: 100,
+        width: isMobile ? 70 : 100,
         align: 'left',
         headerAlign: 'left',
         type: 'number',
         renderCell: (params) => (
-        <span style={{ fontFamily: 'PremierLeagueBold' }}>{params.value}</span>
+        <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
       )
     },
     {
         field: 'percentage',
         headerName: '%',
-        width: 100,
+        width: isMobile ? 70 : 100,
         align: 'left',
         headerAlign: 'left',
         type: 'number',
@@ -58,10 +61,19 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
   return (
     <Box
         sx={{
-            height: 300,
+            height: { xs: 250, sm: 300 },
             width: '100%',
-            '& .MuiDataGrid-columnHeaders': { fontFamily: 'PremierLeagueBold' },
-            '& .MuiDataGrid-cell': { fontFamily: 'PremierLeagueRegular' }
+            '& .MuiDataGrid-columnHeaders': { 
+              fontFamily: 'PremierLeagueBold',
+              fontSize: isMobile ? '0.75rem' : '0.875rem',
+            },
+            '& .MuiDataGrid-cell': { 
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: isMobile ? '0.75rem' : '0.875rem',
+            },
+            '& .MuiDataGrid-root': {
+              fontSize: isMobile ? '0.75rem' : '0.875rem',
+            },
     }}>
       <DataGrid
         rows={rows}
@@ -71,6 +83,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         hideFooter
         sortingOrder={['desc', 'asc']}
         initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
+        autoHeight={false}
+        density={isMobile ? 'compact' : 'standard'}
       />
     </Box>
   )
