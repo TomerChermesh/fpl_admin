@@ -66,7 +66,6 @@ export interface Player {
   penalties_order: number | null
 }
 
-
 export interface Captain {
   player: Player
   count: number

@@ -13,7 +13,7 @@ export const Logo: React.FC = () => {
 
   return (
     <img
-      style={ { marginLeft: '-15px', marginRight: '15px',maxWidth: '100%', maxHeight: '100%', cursor: 'pointer' } }
-      src={ FPL_SCYTHE_LOGO_WHITE } alt='MAIN ICON' onClick={() => onLogoClick(generalRoutes.ROOT)}/>
+      style={{ marginRight: '15px',maxWidth: '100%', maxHeight: '100%', cursor: 'pointer' }}
+      src={ FPL_SCYTHE_LOGO_WHITE } alt='MAIN ICON' onClick={() => onLogoClick(generalRoutes.ROOT)} />
   )
 }
