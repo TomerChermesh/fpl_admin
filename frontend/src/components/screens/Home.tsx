@@ -253,22 +253,41 @@ const Home: React.FC = () => {
         <Grid item xs={12} sm={9}>
           <Box sx={{ display: 'flex', gap: { xs: 2, sm: 3 }, flexDirection: isMobile ? 'column' : 'row' }}>
             <Paper sx={{ flex: 1, p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
-              <Typography 
-                variant='h6' 
-                sx={{ 
-                  mb: 2, 
-                  fontFamily: 'PremierLeagueBold',
-                  fontSize: { xs: '1rem', sm: '1.25rem' }
-                }}
-              >
-                Captains
-              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography 
+                  variant='h6' 
+                  sx={{ 
+                    fontFamily: 'PremierLeagueBold',
+                    fontSize: { xs: '1rem', sm: '1.25rem' }
+                  }}
+                >
+                  Captains
+                </Typography>
+                {selectedLeague?.name && selectedGW && chips && chips.length > 0 && captains.length > 0 && (
+                  <CaptainsGrid 
+                    captains={captains} 
+                    loading={loading} 
+                    totalTeams={selectedLeague.rank_count ?? 0}
+                    leagueName={selectedLeague.name}
+                    gameweek={selectedGW}
+                    chips={chips}
+                    showHeaderButton={true}
+                  />
+                )}
+              </Box>
               {error ? (
                 <Typography color='error' sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
                   {error}
                 </Typography>
               ) : (
-                <CaptainsGrid captains={captains} loading={loading} totalTeams={selectedLeague?.rank_count ?? 0} />
+                <CaptainsGrid 
+                  captains={captains} 
+                  loading={loading} 
+                  totalTeams={selectedLeague?.rank_count ?? 0}
+                  leagueName={selectedLeague?.name}
+                  gameweek={selectedGW}
+                  chips={chips}
+                />
               )}
             </Paper>
 
