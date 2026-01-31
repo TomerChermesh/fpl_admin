@@ -1,22 +1,66 @@
 import * as React from 'react'
-import { Box, useTheme, useMediaQuery } from '@mui/material'
+import { Box, useTheme, useMediaQuery, IconButton, Tooltip } from '@mui/material'
 import { DataGrid, GridColDef } from '@mui/x-data-grid'
+import DownloadIcon from '@mui/icons-material/Download'
 import type { Captain } from 'types/fpl/elements'
+import type { Chip } from 'types/fpl/chips'
 import { formatDecimal } from '../../utils/numbers'
+import { exportLeagueInsightsImage } from '../../utils/exportImage'
 
 interface Props {
   captains: Captain[]
   loading?: boolean
   totalTeams: number
+  leagueName?: string
+  gameweek?: string
+  chips?: Chip[]
+  onExport?: () => void
+  showHeaderButton?: boolean
 }
 
 const shirtUrl = (teamCode: number) =>
   `https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_${teamCode}-66.png`
 
-const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
+const CaptainsGrid: React.FC<Props> = ({ 
+  captains, 
+  loading, 
+  totalTeams,
+  leagueName,
+  gameweek,
+  chips,
+  onExport,
+  showHeaderButton = false
+}) => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
+  const [exporting, setExporting] = React.useState(false)
+
+  const handleExport = async () => {
+    if (!leagueName || !gameweek || !chips || captains.length === 0) {
+      return
+    }
+
+    setExporting(true)
+    try {
+      const isDarkMode = theme.palette.mode === 'dark'
+      await exportLeagueInsightsImage({
+        leagueName,
+        gameweek,
+        captains,
+        chips,
+        totalTeams,
+        isDarkMode
+      })
+      if (onExport) {
+        onExport()
+      }
+    } catch (error) {
+      console.error('Export failed:', error)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const rows = captains.map(c => ({
     id: c.player.id,
@@ -118,42 +162,66 @@ const CaptainsGrid: React.FC<Props> = ({ captains, loading , totalTeams}) => {
     },
   ]
 
+  const canExport = leagueName && gameweek && chips && chips.length > 0 && captains.length > 0
+
+  if (showHeaderButton && canExport) {
+    return (
+      <Tooltip title="Download as Image">
+        <IconButton
+          onClick={handleExport}
+          disabled={exporting || loading}
+          size="small"
+          sx={{
+            color: theme.palette.mode === 'dark' ? '#fff' : '#000',
+            '&:hover': {
+              backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)'
+            }
+          }}
+        >
+          <DownloadIcon />
+        </IconButton>
+      </Tooltip>
+    )
+  }
+
   return (
-    <Box
-      sx={{
-        height: { xs: '400px', sm: '500px', md: 'calc(100vh - 280px)' },
-        width: '100%',
-        overflowX: 'auto',
-        '& .MuiDataGrid-columnHeaders': { 
-          fontFamily: 'PremierLeagueBold',
-          fontSize: isMobile ? '0.75rem' : '0.875rem',
-        },
-        '& .MuiDataGrid-cell': { 
-          fontFamily: 'PremierLeagueRegular',
-          fontSize: isMobile ? '0.75rem' : '0.875rem',
-        },
-        '& .MuiDataGrid-root': {
-          fontSize: isMobile ? '0.75rem' : '0.875rem',
-        },
-        '& .MuiDataGrid-main': {
-          overflowX: 'auto',
-        },
-      }}
-    >
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        loading={loading}
-        disableSelectionOnClick
-        sortingOrder={['desc', 'asc']}
-        hideFooter
-        initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
-        autoHeight={false}
-        density={isMobile ? 'compact' : 'standard'}
+    <Box>
+      <Box
         sx={{
-          minWidth: isMobile ? 800 : '100%',
+          height: { xs: '400px', sm: '500px', md: 'calc(100vh - 280px)' },
+          width: '100%',
+          overflowX: 'auto',
+          '& .MuiDataGrid-columnHeaders': { 
+            fontFamily: 'PremierLeagueBold',
+            fontSize: isMobile ? '0.75rem' : '0.875rem',
+          },
+          '& .MuiDataGrid-cell': { 
+            fontFamily: 'PremierLeagueRegular',
+            fontSize: isMobile ? '0.75rem' : '0.875rem',
+          },
+          '& .MuiDataGrid-root': {
+            fontSize: isMobile ? '0.75rem' : '0.875rem',
+          },
+          '& .MuiDataGrid-main': {
+            overflowX: 'auto',
+          },
         }}
-      />
+      >
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          disableSelectionOnClick
+          sortingOrder={['desc', 'asc']}
+          hideFooter
+          initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
+          autoHeight={false}
+          density={isMobile ? 'compact' : 'standard'}
+          sx={{
+            minWidth: isMobile ? 800 : '100%',
+          }}
+        />
+      </Box>
     </Box>
   )
 }

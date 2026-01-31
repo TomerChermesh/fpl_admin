@@ -1,4 +1,4 @@
-import FPL_SCYTHE_LOGO_WHITE from 'assets/images/fpl-scythe-logo-white.png'
+import FPL_CHERMESH_LOGO_WHITE from 'assets/images/fpl-chermesh-logo-white.png'
 import React from 'react'
 import { NavigateFunction, useNavigate } from 'react-router-dom'
 import { generalRoutes } from 'Routing'
@@ -31,7 +31,7 @@ export const Logo: React.FC = () => {
       onClick={() => onLogoClick(generalRoutes.ROOT)}
     >
       <img
-        src={FPL_SCYTHE_LOGO_WHITE}
+        src={FPL_CHERMESH_LOGO_WHITE}
         alt='MAIN ICON'
       />
     </Box>
