@@ -13,10 +13,8 @@ interface ExportPreviewProps {
   chips: Chip[]
   totalTeams: number
   isDarkMode?: boolean
+  shirtImages?: Record<number, string>
 }
-
-const shirtUrl = (teamCode: number) =>
-  `https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_${teamCode}-66.png`
 
 const ExportPreview: React.FC<ExportPreviewProps> = ({
   leagueName,
@@ -24,7 +22,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   captains,
   chips,
   totalTeams,
-  isDarkMode = false
+  isDarkMode = false,
+  shirtImages = {}
 }) => {
   const sortedCaptains = [...captains].sort((a, b) => b.count - a.count)
   const sortedChips = [...chips].sort((a, b) => b.count - a.count)
@@ -123,13 +122,16 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
               <tr style={{ backgroundColor: headerBgColor }}>
                 <th
                   style={{
-                    padding: '8px 16px',
-                    textAlign: 'left',
+                    padding: '8px 4px',
+                    textAlign: 'center',
                     fontFamily: 'PremierLeagueBold, Arial, sans-serif',
                     fontSize: '0.875rem',
                     color: textColor,
                     fontWeight: 600,
-                    borderBottom: `1px solid ${borderColor}`
+                    borderBottom: `1px solid ${borderColor}`,
+                    width: '32px',
+                    minWidth: '32px',
+                    maxWidth: '32px'
                   }}
                 >
                   {' '}
@@ -201,23 +203,29 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                   >
                     <td
                       style={{
-                        padding: '8px 16px',
+                        padding: '8px 4px',
                         textAlign: 'center',
-                        borderBottom: `1px solid ${borderColor}`
+                        borderBottom: `1px solid ${borderColor}`,
+                        width: '32px',
+                        minWidth: '32px',
+                        maxWidth: '32px'
                       }}
                     >
-                      <img
-                        src={shirtUrl(captain.player.team_code)}
-                        alt="team shirt"
-                        crossOrigin="anonymous"
-                        style={{
-                          width: '16px',
-                          height: '16px',
-                          objectFit: 'contain',
-                          display: 'block',
-                          margin: '0 auto'
-                        }}
-                      />
+                      {shirtImages[captain.player.team_code] ? (
+                        <img
+                          src={shirtImages[captain.player.team_code]}
+                          alt="team shirt"
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            objectFit: 'contain',
+                            display: 'block',
+                            margin: '0 auto'
+                          }}
+                        />
+                      ) : (
+                        <div style={{ width: '24px', height: '24px' }} />
+                      )}
                     </td>
                     <td
                       style={{
@@ -403,8 +411,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
       <div
         style={{
           position: 'absolute',
-          bottom: '30px',
-          right: '30px',
+          top: '20px',
+          left: '20px',
           width: '50px',
           height: '50px',
           borderRadius: '50%',
@@ -420,7 +428,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
           <img
             src={FPL_CHERMESH_LOGO}
             alt="FPL Chermesh Logo"
-            crossOrigin="anonymous"
             style={{
               width: '100%',
               height: '100%',

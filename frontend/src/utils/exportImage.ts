@@ -5,6 +5,7 @@ import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import { domToPng } from 'modern-screenshot'
 import { colors } from 'constants/colors'
+import { getPLTeamShirt } from 'api/team'
 
 interface ExportData {
   leagueName: string
@@ -17,60 +18,29 @@ interface ExportData {
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
 
-// Convert image URL to base64 to avoid CORS issues
-const imageToBase64 = async (url: string): Promise<string> => {
-  try {
-    const response = await fetch(url, { mode: 'cors' })
-    const blob = await response.blob()
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onloadend = () => resolve(reader.result as string)
-      reader.onerror = reject
-      reader.readAsDataURL(blob)
-    })
-  } catch (error) {
-    console.warn('Failed to convert image to base64:', url, error)
-    // Fallback: return original URL
-    return url
-  }
-}
+// Load shirt images from API and convert to base64
+const loadShirtImages = async (captains: { player: { team_code: number } }[]): Promise<Record<number, string>> => {
+  const uniqueTeamCodes = [...new Set(captains.map(c => c.player.team_code))]
+  const shirtImages: Record<number, string> = {}
 
-// Convert all external images to base64
-const convertImagesToBase64 = async (rootEl: HTMLElement): Promise<void> => {
-  const imgs = Array.from(rootEl.querySelectorAll('img'))
   await Promise.all(
-    imgs.map(async img => {
-      const imgElement = img as HTMLImageElement
-      const src = imgElement.src
-
-      // Skip if already base64 or data URL
-      if (src.startsWith('data:') || src.startsWith('blob:')) {
-        return
-      }
-
-      // Skip if it's a local asset (already bundled)
-      if (!src.startsWith('http://') && !src.startsWith('https://')) {
-        return
-      }
-
+    uniqueTeamCodes.map(async (teamCode) => {
       try {
-        const base64 = await imageToBase64(src)
-        imgElement.src = base64
-        // Wait for the new image to load
-        await new Promise<void>((resolve) => {
-          if (imgElement.complete) {
-            resolve()
-          } else {
-            imgElement.onload = () => resolve()
-            imgElement.onerror = () => resolve()
-            setTimeout(() => resolve(), 2000)
-          }
+        const blob = await getPLTeamShirt(teamCode)
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onloadend = () => resolve(reader.result as string)
+          reader.onerror = reject
+          reader.readAsDataURL(blob)
         })
+        shirtImages[teamCode] = base64
       } catch (error) {
-        console.warn('Failed to convert image:', src, error)
+        console.warn(`Failed to load shirt for team ${teamCode}:`, error)
       }
     })
   )
+
+  return shirtImages
 }
 
 const waitImages = async (rootEl: HTMLElement) => {
@@ -108,6 +78,8 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
   const container = document.createElement('div')
 
   try {
+    const shirtImages = await loadShirtImages(data.captains)
+
     container.style.position = 'fixed'
     container.style.left = '0'
     container.style.top = '0'
@@ -125,7 +97,8 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
         captains: data.captains,
         chips: data.chips,
         totalTeams: data.totalTeams,
-        isDarkMode: data.isDarkMode ?? false
+        isDarkMode: data.isDarkMode ?? false,
+        shirtImages
       })
     )
 
@@ -139,11 +112,6 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
     const exportElement = container.querySelector('#export-preview') as HTMLElement | null
     if (!exportElement) throw new Error('Export preview element not found')
 
-    // Convert external images to base64 first
-    await convertImagesToBase64(exportElement)
-    await nextFrame()
-    
-    // Wait for all images to load
     await waitImages(exportElement)
     await nextFrame()
 
