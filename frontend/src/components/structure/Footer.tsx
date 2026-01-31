@@ -32,7 +32,7 @@ const Footer: React.FC = () => {
           lineHeight: { xs: 1.3, sm: 1.5 }
         }}
       >
-        <b>© 2025 by Tomer Chermesh</b> {isMobile ? <br /> : ' // '}All data from the official FPL API (
+        <b>© 2026 by Tomer Chermesh</b> {isMobile ? <br /> : ' // '}All data from the official FPL API (
         <Link
           href='https://medium.com/@frenzelts/fantasy-premier-league-api-endpoints-a-detailed-guide-acbd5598eb19'
           target='_blank'
