@@ -41,15 +41,22 @@ def get_league_insights(league_id: int, gw_number: int):
 
 @router.get('/shirt/{team_code}')
 async def get_shirt(team_code: int):
-    try:
-        shirt_url = f'https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{team_code}-66.png'
-        async with httpx.AsyncClient() as client:
-            fpl_response = await client.get(shirt_url)
-            if fpl_response.status_code != 200:
+    fpl_shirt_url = f'https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{team_code}-66.png'
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(fpl_shirt_url, timeout=10.0)
+            if response.status_code != 200:
                 raise HTTPException(status_code=404, detail='Shirt not found')
-
-            return Response(content=fpl_response.content, media_type='image/png')
-
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f'Failed to fetch shirt: {str(e)}')
+            
+            return Response(
+                content=response.content, 
+                media_type='image/png',
+                headers={
+                    'Access-Control-Allow-Origin': '*',
+                    'Cache-Control': 'public, max-age=86400'
+                }
+            )
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=str(e))
 
