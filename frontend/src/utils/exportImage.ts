@@ -45,21 +45,21 @@ const loadShirtImages = async (captains: { player: { team_code: number } }[]): P
 
 const waitImages = async (rootEl: HTMLElement) => {
   const imgs = Array.from(rootEl.querySelectorAll('img'))
+  
   await Promise.all(
     imgs.map(async img => {
-      try {
-        if ('decode' in img) {
-          await (img as HTMLImageElement).decode()
-          return
+      const htmlImg = img as HTMLImageElement
+      
+      if (htmlImg.complete && htmlImg.src.startsWith('data:')) return;
+
+      return new Promise<void>(resolve => {
+        htmlImg.onload = () => resolve()
+        htmlImg.onerror = () => {
+          console.warn('Image failed to load in preview:', htmlImg.src)
+          resolve()
         }
-      } catch {}
-
-      if ((img as HTMLImageElement).complete) return
-
-      await new Promise<void>(resolve => {
-        ;(img as HTMLImageElement).onload = () => resolve()
-        ;(img as HTMLImageElement).onerror = () => resolve()
-        setTimeout(() => resolve(), 2500)
+        
+        setTimeout(resolve, 3000)
       })
     })
   )
