@@ -110,8 +110,8 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                                     display: { xs: 'none', sm: 'block' }
                                 }}
                             >
-                                {helloUsername}
-                            </Typography>
+                            {helloUsername}
+                        </Typography>
                         )}
                         <ThemeSwitch 
                             sx={{

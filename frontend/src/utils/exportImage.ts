@@ -18,24 +18,50 @@ interface ExportData {
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
 
-// Load shirt images from API and convert to base64
+const loadShirtImage = async (teamCode: number): Promise<string | null> => {
+  try {
+    const blob = await getPLTeamShirt(teamCode)
+    if (!blob || blob.size === 0) return null
+
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        const result = reader.result as string
+        if (result && result.startsWith('data:image')) {
+          resolve(result)
+        } else {
+          reject(new Error('Invalid base64 result'))
+        }
+      }
+      reader.onerror = reject
+      reader.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
+}
+
 const loadShirtImages = async (captains: { player: { team_code: number } }[]): Promise<Record<number, string>> => {
   const uniqueTeamCodes = [...new Set(captains.map(c => c.player.team_code))]
   const shirtImages: Record<number, string> = {}
 
-  await Promise.all(
+  await Promise.allSettled(
     uniqueTeamCodes.map(async (teamCode) => {
-      try {
-        const blob = await getPLTeamShirt(teamCode)
-        const base64 = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onloadend = () => resolve(reader.result as string)
-          reader.onerror = reject
-          reader.readAsDataURL(blob)
-        })
-        shirtImages[teamCode] = base64
-      } catch (error) {
-        console.warn(`Failed to load shirt for team ${teamCode}:`, error)
+      // Retry up to 3 times with timeout
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const base64 = await Promise.race([
+          loadShirtImage(teamCode),
+          new Promise<string | null>(resolve => setTimeout(() => resolve(null), 10000))
+        ])
+        
+        if (base64) {
+          shirtImages[teamCode] = base64
+          return
+        }
+        
+        if (attempt < 3) {
+          await new Promise(resolve => setTimeout(resolve, 500 * attempt))
+        }
       }
     })
   )
@@ -47,22 +73,20 @@ const waitImages = async (rootEl: HTMLElement) => {
   const imgs = Array.from(rootEl.querySelectorAll('img'))
   
   await Promise.all(
-    imgs.map(async img => {
+    imgs.map((img) => {
       const htmlImg = img as HTMLImageElement
+      if (htmlImg.complete) return Promise.resolve()
       
-      if (htmlImg.complete && htmlImg.src.startsWith('data:')) return;
-
       return new Promise<void>(resolve => {
         htmlImg.onload = () => resolve()
-        htmlImg.onerror = () => {
-          console.warn('Image failed to load in preview:', htmlImg.src)
-          resolve()
-        }
-        
-        setTimeout(resolve, 3000)
+        htmlImg.onerror = () => resolve()
+        setTimeout(resolve, 2000)
       })
     })
   )
+  
+  await nextFrame()
+  await new Promise(resolve => setTimeout(resolve, 300))
 }
 
 const downloadDataUrl = (dataUrl: string, filename: string) => {

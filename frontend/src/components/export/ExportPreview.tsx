@@ -215,7 +215,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                         <img
                           src={shirtImages[captain.player.team_code]}
                           alt='team shirt'
-                          crossOrigin='anonymous'
                           style={{
                             width: '24px',
                             height: '24px',

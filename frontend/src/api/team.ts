@@ -13,7 +13,8 @@ export const getTeamData = async (teamID: number) => {
 export const getPLTeamShirt = async (teamCode: number): Promise<Blob> => {
     try {
         const response = await axios.get(`${BASE_FPL_URL}/shirt/${teamCode}`, {
-            responseType: 'blob'
+            responseType: 'blob',
+            timeout: 10000
         });
         return response.data
     } catch (error) {

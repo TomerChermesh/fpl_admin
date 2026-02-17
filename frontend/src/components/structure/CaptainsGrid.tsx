@@ -186,10 +186,10 @@ const CaptainsGrid: React.FC<Props> = ({
 
   return (
     <Box>
-      <Box
-        sx={{
+    <Box
+      sx={{
           height: { xs: '400px', sm: '500px', md: 'calc(100vh - 280px)' },
-          width: '100%',
+        width: '100%',
           overflowX: 'auto',
           '& .MuiDataGrid-columnHeaders': { 
             fontFamily: 'PremierLeagueBold',
@@ -205,22 +205,22 @@ const CaptainsGrid: React.FC<Props> = ({
           '& .MuiDataGrid-main': {
             overflowX: 'auto',
           },
-        }}
-      >
-        <DataGrid
-          rows={rows}
-          columns={columns}
-          loading={loading}
-          disableSelectionOnClick
-          sortingOrder={['desc', 'asc']}
-          hideFooter
-          initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
+      }}
+    >
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        loading={loading}
+        disableSelectionOnClick
+        sortingOrder={['desc', 'asc']}
+        hideFooter
+        initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
           autoHeight={false}
           density={isMobile ? 'compact' : 'standard'}
           sx={{
             minWidth: isMobile ? 800 : '100%',
           }}
-        />
+      />
       </Box>
     </Box>
   )
