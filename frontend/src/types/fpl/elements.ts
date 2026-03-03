@@ -71,3 +71,11 @@ export interface Captain {
   count: number
   triple: number
 }
+
+export interface PlayerSummary {
+  id: number
+  name: string
+  team_id: number
+  team_code: number
+  team_name: string
+}

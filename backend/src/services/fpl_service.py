@@ -1,7 +1,7 @@
 import os
 import time
 import threading
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import requests
 
@@ -19,11 +19,13 @@ class FPLService:
     _instance = None
     _lock: threading.Lock = threading.Lock()
     elements: list[dict] | None
+    teams: list[dict] | None
     user_leagues_dict: dict
     league_insights: list[str] = ['points', 'event_transfers', 'points_on_bench']
 
     def __init__(self):
         self.elements = None
+        self.teams = None
         self.user_leagues_dict = {}
 
     @classmethod
@@ -54,14 +56,37 @@ class FPLService:
                 time.sleep(backoff * (i + 1))
         raise RuntimeError(f'{error_msg}: {last_err}')
 
-    def get_all_players(self) -> List[Dict[str, Any]]:
+    def get_bootstrap_static(self) -> Dict[str, Any]:
         url = f'{FPL_BASE}/bootstrap-static/'
-        error_msg = 'Failed to fetch all FPL players from FPL API'
-        return self.get_request(url, error_msg).get('elements', [])
+        error_msg = 'Failed to fetch bootstrap-static from FPL API'
+        return self.get_request(url, error_msg)
+
+    def get_all_players(self) -> List[Dict[str, Any]]:
+        return self.get_bootstrap_static().get('elements', [])
 
     def ensure_bootstrap(self) -> None:
-        if self.elements is None:
-            self.elements = self.get_all_players()
+        if self.elements is None or self.teams is None:
+            data = self.get_bootstrap_static()
+            self.elements = data.get('elements', [])
+            self.teams = data.get('teams', [])
+
+    def get_players_summary(self) -> List[Dict[str, Any]]:
+        self.ensure_bootstrap()
+        teams_map: Dict[int, Dict[str, Any]] = {
+            t['id']: {'short_name': t.get('short_name', ''), 'code': t.get('code', 0)}
+            for t in (self.teams or [])
+        }
+        players = [
+            {
+                'id': p['id'],
+                'name': p['web_name'],
+                'team_id': p['team'],
+                'team_code': p['team_code'],
+                'team_name': teams_map.get(p['team'], {}).get('short_name', ''),
+            }
+            for p in (self.elements or [])
+        ]
+        return sorted(players, key=lambda x: x['name'].lower())
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
         url: str = f'{FPL_BASE}/entry/{team_id}'
@@ -107,12 +132,53 @@ class FPLService:
 
         return {}
 
-    def get_league_captains(self, league_id: int, gw_number: int) -> List[Dict[str, Any]]:
+    def get_fpl_team_captain_with_exclusions(
+        self, team_id: int, gw_number: int, excluded_ids: List[int]
+    ) -> Dict[str, Any]:
+        self.ensure_bootstrap()
+        gw_team_data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
+
+        captain_pick: Optional[Dict[str, Any]] = None
+        vice_pick: Optional[Dict[str, Any]] = None
+
+        for player_picked in gw_team_data.get('picks', []):
+            if player_picked.get('is_captain'):
+                captain_pick = player_picked
+            elif player_picked.get('is_vice_captain'):
+                vice_pick = player_picked
+
+        if captain_pick:
+            captain_player = self.get_player(captain_pick['element']) or {}
+            if captain_player.get('id') not in excluded_ids:
+                captain_player = dict(captain_player)
+                captain_player['multiplier'] = captain_pick.get('multiplier', 1)
+                return captain_player
+
+        if vice_pick:
+            vice_player = self.get_player(vice_pick['element']) or {}
+            if vice_player.get('id') not in excluded_ids:
+                vice_player = dict(vice_player)
+                vice_player['multiplier'] = vice_pick.get('multiplier', 1)
+                return vice_player
+
+        return {'web_name': 'No Captain', 'id': -1, '_no_captain': True}
+
+    def get_league_captains(self, league_id: int, gw_number: int, excluded_ids: Optional[List[int]] = None) -> List[Dict[str, Any]]:
         captains: Dict[str, Any] = {}
         data: Dict[str, Any] = self.get_league(league_id)
+        no_captain_count: int = 0
+        excluded: List[int] = excluded_ids or []
 
         for team in data['standings']['results']:
-            player: Dict[str, Any] = self.get_fpl_team_captain(team['entry'], gw_number)
+            if excluded:
+                player: Dict[str, Any] = self.get_fpl_team_captain_with_exclusions(team['entry'], gw_number, excluded)
+            else:
+                player = self.get_fpl_team_captain(team['entry'], gw_number)
+
+            if player.get('_no_captain'):
+                no_captain_count += 1
+                continue
+
             is_triple_activated: bool = self.is_triple_activated(dict(player))
             player_name: str = player.get('web_name', '')
             if not player_name:
@@ -124,8 +190,8 @@ class FPLService:
             if is_triple_activated:
                 captains[player_name]['triple'] += 1
 
-        return [
-            data for _, data in sorted(
+        result: List[Dict[str, Any]] = [
+            entry for _, entry in sorted(
                 captains.items(),
                 key=lambda kv: (
                     -kv[1].get('count', 0),
@@ -135,6 +201,15 @@ class FPLService:
                 )
             )
         ]
+
+        if no_captain_count > 0:
+            result.append({
+                'player': {'web_name': 'No Captain', 'id': -1},
+                'count': no_captain_count,
+                'triple': 0,
+            })
+
+        return result
 
     def get_league_chips(self, league_id: int, gw_number: int) -> List[Dict[str, int]]:
         chips: Dict[str, int] = {}

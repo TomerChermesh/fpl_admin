@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Query, Response
+from typing import List
 import httpx
 
 from src.services.fpl_service import FPLService
@@ -15,10 +16,18 @@ def get_entry(team_id: int):
         raise HTTPException(status_code=502, detail=str(e))
 
 
-@router.get('/captains/{league_id}/{gw_number}')
-def get_league_captains(league_id: int, gw_number: int):
+@router.get('/players')
+def get_players():
     try:
-        return fpl_service.get_league_captains(league_id, gw_number)
+        return fpl_service.get_players_summary()
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.get('/captains/{league_id}/{gw_number}')
+def get_league_captains(league_id: int, gw_number: int, excluded: List[int] = Query(default=[])):
+    try:
+        return fpl_service.get_league_captains(league_id, gw_number, excluded)
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e))
 
