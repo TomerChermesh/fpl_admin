@@ -48,7 +48,7 @@ const CaptainsGrid: React.FC<Props> = ({
         leagueName,
         gameweek,
         captains,
-        chips,
+        chips: chips ?? [],
         totalTeams,
         isDarkMode
       })
@@ -162,7 +162,7 @@ const CaptainsGrid: React.FC<Props> = ({
     },
   ]
 
-  const canExport = leagueName && gameweek && chips && chips.length > 0 && captains.length > 0
+  const canExport = leagueName && gameweek && captains.length > 0
 
   if (showHeaderButton && canExport) {
     return (

@@ -109,7 +109,7 @@ const Home: React.FC = () => {
                 >
                   Captains
                 </Typography>
-                {selectedLeague?.name && selectedGW && chips && chips.length > 0 && captains.length > 0 && (
+                {selectedLeague?.name && selectedGW && captains.length > 0 && (
                   <CaptainsGrid
                     captains={captains}
                     loading={loading}
