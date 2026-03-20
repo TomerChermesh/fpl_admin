@@ -1,20 +1,11 @@
-import React, { useEffect, useState } from 'react'
-import {
-  Autocomplete,
-  Box,
-  Button,
-  Chip,
-  MenuItem,
-  Paper,
-  Select,
-  TextField,
-  Typography,
-} from '@mui/material'
+import React from 'react'
+import { Box, Button, Paper, Typography } from '@mui/material'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
-import { getPlayers } from 'api/league'
-import { BASE_FPL_URL } from 'constants/api'
+import LeagueSelect from 'components/structure/LeagueSelect'
+import GWSelect from 'components/structure/GWSelect'
+import ExcludePlayersAutocomplete from 'components/structure/ExcludePlayersAutocomplete'
 
 interface SidebarPanelProps {
   userTeamData: TeamData | null
@@ -52,12 +43,6 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   onCalculate,
   isMobile,
 }) => {
-  const [allPlayers, setAllPlayers] = useState<PlayerSummary[]>([])
-
-  useEffect(() => {
-    getPlayers().then(setAllPlayers)
-  }, [])
-
   return (
     <>
       {/* Team Info Card */}
@@ -122,145 +107,25 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         )}
       </Paper>
 
-      {/* Leagues Card */}
-      <Paper sx={{ p: { xs: 1.5, sm: 2 }, mb: 2 }}>
-        <Typography
-          variant='subtitle1'
-          fontFamily='PremierLeagueBold'
-          sx={{ fontSize: { xs: '0.875rem', sm: '1rem' }, mb: 1 }}
-        >
-          Leagues
-        </Typography>
-        <Select
-          value={selectedLeague?.id ?? ''}
-          onChange={(e): void => {
-            const id: number = Number(e.target.value)
-            const league: ClassicLeague | null =
-              leagues.find((l): boolean => l.id === id) ?? null
-            setSelectedLeague(league)
-          }}
-          fullWidth
-          size={isMobile ? 'small' : 'medium'}
-        >
-          {leagues.map(league => (
-            <MenuItem key={league.id} value={league.id}>
-              <Typography
-                fontFamily='PremierLeagueRegular'
-                sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-              >
-                {league.name}
-              </Typography>
-            </MenuItem>
-          ))}
-        </Select>
-      </Paper>
+      <LeagueSelect
+        leagues={leagues}
+        selectedLeague={selectedLeague}
+        setSelectedLeague={setSelectedLeague}
+        isMobile={isMobile}
+      />
 
-      {/* GW Card */}
-      <Paper sx={{ p: { xs: 1.5, sm: 2 }, mb: 2 }}>
-        <Typography
-          variant='subtitle1'
-          fontFamily='PremierLeagueBold'
-          sx={{ fontSize: { xs: '0.875rem', sm: '1rem' }, mb: 1 }}
-        >
-          GW
-        </Typography>
-        <Select
-          value={selectedGW}
-          onChange={e => setSelectedGW(e.target.value)}
-          fullWidth
-          size={isMobile ? 'small' : 'medium'}
-        >
-          {gws.map(gw => (
-            <MenuItem key={gw} value={gw.toString()}>
-              <Typography
-                fontFamily='PremierLeagueRegular'
-                sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-              >
-                GW {gw}
-              </Typography>
-            </MenuItem>
-          ))}
-        </Select>
-      </Paper>
+      <GWSelect
+        gws={gws}
+        selectedGW={selectedGW}
+        setSelectedGW={setSelectedGW}
+        isMobile={isMobile}
+      />
 
-      {/* Exclude Players Card */}
-      <Paper sx={{ p: { xs: 1.5, sm: 2 }, mb: 2 }}>
-        <Typography
-          variant='subtitle1'
-          fontFamily='PremierLeagueBold'
-          sx={{ fontSize: { xs: '0.875rem', sm: '1rem' }, mb: 1 }}
-        >
-          Exclude Players
-        </Typography>
-        <Autocomplete
-          multiple
-          disableCloseOnSelect
-          options={allPlayers}
-          value={excludedPlayers}
-          onChange={(_, newValue) => setExcludedPlayers(newValue)}
-          getOptionLabel={option => option.name}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          size={isMobile ? 'small' : 'medium'}
-          renderInput={params => (
-            <TextField
-              {...params}
-              placeholder={excludedPlayers.length === 0 ? 'Search players…' : ''}
-              size={isMobile ? 'small' : 'medium'}
-              InputProps={{
-                ...params.InputProps,
-                style: { fontFamily: 'PremierLeagueRegular', fontSize: isMobile ? '0.75rem' : '0.875rem' },
-              }}
-            />
-          )}
-          renderOption={(props, option) => {
-            const { key, ...restProps } = props as any
-            return (
-              <Box component='li' key={key} {...restProps} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box
-                  component='img'
-                  src={`${BASE_FPL_URL}/shirt/${option.team_code}`}
-                  alt={option.team_name}
-                  sx={{ width: 20, height: 24, objectFit: 'contain', flexShrink: 0 }}
-                />
-                <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.875rem' }}>
-                  {option.name}
-                </Typography>
-                <Typography
-                  fontFamily='PremierLeagueRegular'
-                  sx={{ fontSize: '0.75rem', color: 'text.secondary', ml: 'auto' }}
-                >
-                  {option.team_name}
-                </Typography>
-              </Box>
-            )
-          }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue.map((option, index) => {
-              const { key, ...tagProps } = getTagProps({ index })
-              return (
-                <Chip
-                  key={key}
-                  {...tagProps}
-                  size='small'
-                  avatar={
-                    <Box
-                      component='img'
-                      src={`${BASE_FPL_URL}/shirt/${option.team_code}`}
-                      alt={option.team_name}
-                      sx={{ width: 16, height: 20, objectFit: 'contain' }}
-                    />
-                  }
-                  label={
-                    <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem' }}>
-                      {option.name}
-                    </Typography>
-                  }
-                />
-              )
-            })
-          }
-        />
-      </Paper>
+      <ExcludePlayersAutocomplete
+        excludedPlayers={excludedPlayers}
+        setExcludedPlayers={setExcludedPlayers}
+        isMobile={isMobile}
+      />
 
       {/* Get Insights Button */}
       <Box sx={{ mt: 1 }}>
@@ -285,4 +150,3 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
 }
 
 export default SidebarPanel
-
