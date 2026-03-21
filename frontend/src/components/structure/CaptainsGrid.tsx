@@ -65,6 +65,7 @@ const CaptainsGrid: React.FC<Props> = ({
 
   const rows = captains.map(c => ({
     id: c.player.id,
+    team: c.player.team,
     team_code: c.player.team_code,
     web_name: c.player.web_name,
     count: c.count,
@@ -183,26 +184,21 @@ const CaptainsGrid: React.FC<Props> = ({
   }
 
   return (
-    <Box>
     <Box
       sx={{
-          height: { xs: '400px', sm: '500px', md: 'calc(100vh - 280px)' },
         width: '100%',
-          overflowX: 'auto',
-          '& .MuiDataGrid-columnHeaders': { 
-            fontFamily: 'PremierLeagueBold',
-            fontSize: isMobile ? '0.75rem' : '0.875rem',
-          },
-          '& .MuiDataGrid-cell': { 
-            fontFamily: 'PremierLeagueRegular',
-            fontSize: isMobile ? '0.75rem' : '0.875rem',
-          },
-          '& .MuiDataGrid-root': {
-            fontSize: isMobile ? '0.75rem' : '0.875rem',
-          },
-          '& .MuiDataGrid-main': {
-            overflowX: 'auto',
-          },
+        overflowX: 'auto',
+        '& .MuiDataGrid-columnHeaders': {
+          fontFamily: 'PremierLeagueBold',
+          fontSize: isMobile ? '0.75rem' : '0.875rem',
+        },
+        '& .MuiDataGrid-cell': {
+          fontFamily: 'PremierLeagueRegular',
+          fontSize: isMobile ? '0.75rem' : '0.875rem',
+        },
+        '& .MuiDataGrid-root': {
+          fontSize: isMobile ? '0.75rem' : '0.875rem',
+        },
       }}
     >
       <DataGrid
@@ -212,14 +208,11 @@ const CaptainsGrid: React.FC<Props> = ({
         disableSelectionOnClick
         sortingOrder={['desc', 'asc']}
         hideFooter
-        initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
-          autoHeight={false}
-          density={isMobile ? 'compact' : 'standard'}
-          sx={{
-            minWidth: isMobile ? 800 : '100%',
-          }}
+        initialState={{ sorting: { sortModel: [{ field: 'count', sort: 'desc' }] } }}
+        autoHeight
+        density={isMobile ? 'compact' : 'standard'}
+        sx={{ minWidth: isMobile ? 600 : '100%' }}
       />
-      </Box>
     </Box>
   )
 }
