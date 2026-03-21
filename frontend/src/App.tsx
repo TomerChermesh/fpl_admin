@@ -1,4 +1,4 @@
-import { CssBaseline, ThemeProvider } from '@mui/material'
+import { Box, CssBaseline, ThemeProvider } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
 import Layout from 'components/structure/Layout'
 import { LIGHT_THEME } from 'constants/theme'
@@ -11,18 +11,17 @@ import Footer from "./components/structure/Footer";
 function App() {
   const [theme, setTheme] = useState<Theme>(LIGHT_THEME)
 
-
   return (
-    <div>
-      <ThemeProvider theme={theme}>
-        <CssBaseline/>
+    <ThemeProvider theme={theme}>
+      <CssBaseline/>
+      <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <MainAppBar setTheme={setTheme}/>
         <Layout>
           <Routing/>
         </Layout>
         <Footer/>
-      </ThemeProvider>
-    </div>
+      </Box>
+    </ThemeProvider>
   )
 }
 

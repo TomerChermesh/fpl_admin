@@ -98,7 +98,7 @@ const SignInSide: React.FC = () => {
   }
 
   return (
-    <Grid container component='main' sx={{ height: { xs: 'auto', sm: '93vh' }, minHeight: { xs: '100vh', sm: '93vh' } }}>
+    <Grid container component='main' sx={{ height: '100%' }}>
       {/* Left panel */}
       <Grid
         item xs={12} sm={4} md={7}
@@ -130,7 +130,7 @@ const SignInSide: React.FC = () => {
             fontFamily='PremierLeagueBold' component='h1' variant={isMobile ? 'h6' : 'h5'}
             sx={{ color: colors.MOONSTONE, textAlign: 'center', mb: 3, fontSize: isMobile ? '1rem' : '1.5rem' }}
           >
-            Sign in to FPL Insights
+            Sign in
           </Typography>
 
           {/* Mode toggle */}
@@ -192,12 +192,14 @@ const SignInSide: React.FC = () => {
 
           <Divider sx={{ width: '100%', my: 2 }} />
 
-          <Typography fontFamily='PremierLeagueRegular' fontSize='0.8rem' color='text.secondary' align='center'>
-            Don't know your Team ID?{' '}
-            <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={colors.MOONSTONE}>
-              Find it here
-            </Link>
-          </Typography>
+          { mode === 'id' && (
+            <Typography fontFamily='PremierLeagueRegular' fontSize='0.8rem' color='text.secondary' align='center'>
+              Can't find your Team ID?{' '}
+              <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={colors.MOONSTONE}>
+                Find it here
+              </Link>
+            </Typography>
+          )}
         </Box>
       </Grid>
     </Grid>

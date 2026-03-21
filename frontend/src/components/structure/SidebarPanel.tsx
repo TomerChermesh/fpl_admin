@@ -5,7 +5,7 @@ import type { TeamData } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
 import LeagueSelect from 'components/structure/LeagueSelect'
 import GWSelect from 'components/structure/GWSelect'
-import ExcludePlayersAutocomplete from 'components/structure/ExcludePlayersAutocomplete'
+import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
 
 interface SidebarPanelProps {
   userTeamData: TeamData | null
@@ -53,29 +53,29 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
               variant='h4'
               fontWeight='bold'
               fontFamily='PremierLeagueHeavy'
-              sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem', md: '2.125rem' } }}
+              sx={{ fontSize: { xs: '0.875rem', sm: '1.25rem', md: '1.5rem' } }}
             >
               {userTeamData.name} {iso2ToFlag(userTeamData.player_region_iso_code_short)}
             </Typography>
             <Typography
               variant='h6'
               fontFamily='PremierLeagueBold'
-              sx={{ fontSize: { xs: '0.875rem', sm: '1rem', md: '1.25rem' }, mt: 0.5 }}
+              sx={{ alignItems: 'middle', fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' }, mt: 0.5 }}
             >
-              {userTeamData.player_first_name} {userTeamData.player_last_name} |{' '}
-              {userTeamData.years_active} years pro
+              {userTeamData.player_first_name} {userTeamData.player_last_name}{' '}
+              <span style={{ opacity: 0.65 }}>| {userTeamData.years_active} years pro</span>
             </Typography>
             <Typography
               variant='body1'
               fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' }, mt: 1 }}
+              sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' }, mt: 0.75 }}
             >
               <b>Season Rank: </b> {formatNumber(userTeamData.summary_overall_rank)}
             </Typography>
             <Typography
               variant='body1'
               fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' } }}
+              sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' } }}
             >
               <b>Season Points:</b> {formatNumber(userTeamData.summary_overall_points)}
             </Typography>

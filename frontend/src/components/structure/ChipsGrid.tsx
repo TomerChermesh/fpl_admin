@@ -14,6 +14,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
+
   const rows: ChipRow[] = chips.map((c) => {
     return {
       id: c.chip,
@@ -61,8 +62,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
   return (
     <Box
         sx={{
-            height: { xs: 250, sm: 300 },
             width: '100%',
+            pb: 1,
             '& .MuiDataGrid-columnHeaders': { 
               fontFamily: 'PremierLeagueBold',
               fontSize: isMobile ? '0.75rem' : '0.875rem',
@@ -82,8 +83,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         disableSelectionOnClick
         hideFooter
         sortingOrder={['desc', 'asc']}
+        autoHeight
         initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
-        autoHeight={false}
         density={isMobile ? 'compact' : 'standard'}
       />
     </Box>

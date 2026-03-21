@@ -9,19 +9,14 @@ const Layout: React.FC<layoutProps> = ({ children }) => {
   return (
     <Box
       sx={{
-        width: '100%',
-        minHeight: '100vh',
+        flex: 1,
+        minHeight: 0,
+        overflowY: 'auto',
         overflowX: 'hidden',
-        pb: { xs: 8, sm: 10 }, // Space for fixed footer
-        '& .main-layout': {
-          width: '100%',
-          minHeight: '100vh'
-        }
+        pb: { xs: 8, sm: 6 }, // space above fixed footer
       }}
     >
-      <div className='main-layout'>
-        {children}
-      </div>
+      {children}
     </Box>
   )
 }

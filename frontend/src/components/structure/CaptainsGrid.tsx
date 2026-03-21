@@ -36,6 +36,7 @@ const CaptainsGrid: React.FC<Props> = ({
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
   const [exporting, setExporting] = React.useState(false)
 
+
   const handleExport = async () => {
     if (!leagueName || !gameweek || !chips || captains.length === 0) {
       return
@@ -120,7 +121,7 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'percentage',
       headerName: '%',
-      width: isMobile ? 60 : isTablet ? 90 : 120,
+      width: isMobile ? 60 : isTablet ? 90 : 100,
       align: 'left',
       headerAlign: 'left',
       type: 'number',
@@ -129,7 +130,7 @@ const CaptainsGrid: React.FC<Props> = ({
     { 
       field: 'triple', 
       headerName: 'Triple', 
-      width: isMobile ? 60 : isTablet ? 90 : 120, 
+      width: isMobile ? 60 : isTablet ? 90 : 110, 
       align: 'left', 
       headerAlign: 'left', 
       type: 'number',
@@ -137,7 +138,7 @@ const CaptainsGrid: React.FC<Props> = ({
     { 
       field: 'price', 
       headerName: 'Price', 
-      width: isMobile ? 60 : isTablet ? 90 : 120, 
+      width: isMobile ? 60 : isTablet ? 90 : 100, 
       align: 'left', 
       headerAlign: 'left', 
       type: 'number',
@@ -145,7 +146,7 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'tsb',
       headerName: 'TSB%',
-      width: isMobile ? 60 : isTablet ? 90 : 120,
+      width: isMobile ? 60 : isTablet ? 90 : 110,
       align: 'left',
       headerAlign: 'left',
       type: 'number',
@@ -187,6 +188,7 @@ const CaptainsGrid: React.FC<Props> = ({
     <Box
       sx={{
         width: '100%',
+        pb: 2.5,
         overflowX: 'auto',
         '& .MuiDataGrid-columnHeaders': {
           fontFamily: 'PremierLeagueBold',
