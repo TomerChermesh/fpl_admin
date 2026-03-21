@@ -34,6 +34,7 @@ export interface Player {
   team_join_date: string
   birth_date: string
   opta_code: string
+  shirt_url: string
   minutes: number
   goals_scored: number
   assists: number
@@ -78,4 +79,5 @@ export interface PlayerSummary {
   team_id: number
   team_code: number
   team_name: string
+  shirt_url: string
 }

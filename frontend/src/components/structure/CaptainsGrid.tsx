@@ -6,6 +6,7 @@ import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import { formatDecimal } from '../../utils/numbers'
 import { exportLeagueInsightsImage } from '../../utils/exportImage'
+import { useShirts } from 'contexts/ShirtsContext'
 
 interface Props {
   captains: Captain[]
@@ -18,8 +19,6 @@ interface Props {
   showHeaderButton?: boolean
 }
 
-const shirtUrl = (teamCode: number) =>
-  `https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_${teamCode}-66.png`
 
 const CaptainsGrid: React.FC<Props> = ({ 
   captains, 
@@ -31,6 +30,7 @@ const CaptainsGrid: React.FC<Props> = ({
   onExport,
   showHeaderButton = false
 }) => {
+  const shirts = useShirts()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -50,7 +50,8 @@ const CaptainsGrid: React.FC<Props> = ({
         captains,
         chips: chips ?? [],
         totalTeams,
-        isDarkMode
+        isDarkMode,
+        shirts
       })
       if (onExport) {
         onExport()
@@ -84,17 +85,14 @@ const CaptainsGrid: React.FC<Props> = ({
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
-      renderCell: (params) => {
-        const teamCode = params.row.team_code
-        return (
+      renderCell: (params) =>
+        shirts[String(params.row.team)] ? (
           <img
-            src={shirtUrl(teamCode)}
+            src={shirts[String(params.row.team)]}
             alt='shirt'
-            loading='lazy'
             style={{ width: isMobile ? 24 : 32, height: isMobile ? 24 : 32, objectFit: 'contain', display: 'block' }}
           />
-        )
-      },
+        ) : null,
     },
     {
       field: 'web_name',
