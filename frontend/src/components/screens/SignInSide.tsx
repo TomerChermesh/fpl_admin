@@ -192,12 +192,20 @@ const SignInSide: React.FC = () => {
 
           <Divider sx={{ width: '100%', my: 2 }} />
 
-          { mode === 'id' && (
+          {mode === 'id' && (
             <Typography fontFamily='PremierLeagueRegular' fontSize='0.8rem' color='text.secondary' align='center'>
               Can't find your Team ID?{' '}
               <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={colors.MOONSTONE}>
                 Find it here
               </Link>
+            </Typography>
+          )}
+
+          {mode === 'name' && (
+            <Typography fontFamily='PremierLeagueRegular' fontSize='0.75rem' color='text.secondary' align='center'>
+              Team Name search is available on the following regions: <b>Israel</b>.
+              <br />
+              For other regions, please sign in with your Team ID.
             </Typography>
           )}
         </Box>
