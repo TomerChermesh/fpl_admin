@@ -1,3 +1,4 @@
+import asyncio
 import os
 import time
 import threading
@@ -87,6 +88,52 @@ class FPLService:
             for p in (self.elements or [])
         ]
         return sorted(players, key=lambda x: x['name'].lower())
+
+    async def search_entries_by_name(self, name: str, max_pages: int = 300) -> List[Dict[str, Any]]:
+        import httpx as _httpx
+        query = name.lower().strip()
+
+        async def fetch_page(client: _httpx.AsyncClient, page: int) -> List[Dict[str, Any]]:
+            try:
+                r = await client.get(
+                    f'{FPL_BASE}/leagues-classic/314/standings/?page_standings={page}',
+                    timeout=10,
+                    headers=DEFAULT_HEADERS,
+                )
+                return r.json().get('standings', {}).get('results', [])
+            except Exception:
+                return []
+
+        async with _httpx.AsyncClient(follow_redirects=True) as client:
+            pages = await asyncio.gather(*[fetch_page(client, p) for p in range(1, max_pages + 1)])
+
+        matches = []
+        for page_results in pages:
+            for r in page_results:
+                if query in r['entry_name'].lower() or query in r['player_name'].lower():
+                    matches.append({
+                        'entry': r['entry'],
+                        'entry_name': r['entry_name'],
+                        'player_name': r['player_name'],
+                    })
+        return matches
+
+    def get_league_entries(self, league_id: int) -> List[Dict[str, Any]]:
+        entries: List[Dict[str, Any]] = []
+        page = 1
+        while True:
+            url = f'{FPL_BASE}/leagues-classic/{league_id}/standings/?page_standings={page}'
+            data = self.get_request(url, f'Failed to fetch league {league_id}')
+            standings = data.get('standings', {})
+            results = standings.get('results', [])
+            entries += [
+                {'entry': r['entry'], 'entry_name': r['entry_name'], 'player_name': r['player_name']}
+                for r in results
+            ]
+            if not standings.get('has_next'):
+                break
+            page += 1
+        return entries
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
         url: str = f'{FPL_BASE}/entry/{team_id}'

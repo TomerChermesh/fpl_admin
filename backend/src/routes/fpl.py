@@ -4,7 +4,7 @@ from fastapi.responses import Response
 from typing import List
 
 from src.services.fpl_service import FPLService
-from src.services.fpl_db import get_shirt_data, get_all_shirt_data
+from src.services.fpl_db import get_shirt_data, get_all_shirt_data, search_entries, entries_cached
 
 router: APIRouter = APIRouter(prefix='/fpl', tags=['fpl'])
 fpl_service: FPLService = FPLService.get_instance()
@@ -18,6 +18,24 @@ def _get_shirt(team_id: int) -> bytes | None:
         if data:
             _shirt_cache[team_id] = data
     return _shirt_cache.get(team_id)
+
+
+@router.get('/search-by-name')
+async def search_by_name(name: str = Query(..., min_length=2)):
+    try:
+        if entries_cached():
+            return search_entries(name)
+        return await fpl_service.search_entries_by_name(name)
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.get('/league-entries/{league_id}')
+def get_league_entries(league_id: int):
+    try:
+        return fpl_service.get_league_entries(league_id)
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
 
 
 @router.get('/entry/{team_id}')
