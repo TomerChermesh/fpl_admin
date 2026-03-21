@@ -211,9 +211,9 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                         maxWidth: '32px'
                       }}
                     >
-                      {shirtImages[captain.player.team_code] ? (
+                      {shirtImages[captain.player.team] ? (
                         <img
-                          src={shirtImages[captain.player.team_code]}
+                          src={shirtImages[captain.player.team]}
                           alt='team shirt'
                           style={{
                             width: '24px',
@@ -290,7 +290,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         <h3
           style={{
             margin: '0 0 16px 0',
-            fontSize: '20px',
+            fontSize: '16px',
             fontFamily: 'PremierLeagueBold, Arial, sans-serif',
             color: textColor,
             fontWeight: 500
