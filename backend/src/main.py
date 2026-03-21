@@ -8,7 +8,11 @@ from src.db import get_client
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    get_client().admin.command('ping')
+    try:
+        get_client().admin.command('ping')
+        print('MongoDB connected OK')
+    except Exception as e:
+        print(f'MongoDB connection failed at startup: {e}')
     yield
 
 
