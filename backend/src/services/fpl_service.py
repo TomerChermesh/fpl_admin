@@ -286,21 +286,24 @@ class FPLService:
             if not team_picks:
                 continue
             for insight in self.league_insights:
-                self.calc_insight(insights, insight, team['entry_name'], team_picks)
+                self.calc_insight(insights, insight, team['entry_name'], team.get('player_name', ''), team_picks)
 
         return insights
 
     @staticmethod
-    def calc_insight(insights: Dict[str, Any], key: str, team_name: str, team_picks: Dict[str, Any]) -> None:
+    def calc_insight(insights: Dict[str, Any], key: str, team_name: str, player_name: str, team_picks: Dict[str, Any]) -> None:
         if key in insights:
             if insights[key] < team_picks.get(key, 0):
                 insights[key] = team_picks.get(key, 0)
                 insights[f'most_{key}'] = team_name
+                insights[f'most_{key}_manager'] = player_name
             elif insights[key] == team_picks.get(key, 0):
                 insights[f'most_{key}'] = 'Multiple Teams'
+                insights[f'most_{key}_manager'] = ''
         else:
             insights[key] = team_picks.get(key, 0)
             insights[f'most_{key}'] = team_name
+            insights[f'most_{key}_manager'] = player_name
 
 
 if __name__ == '__main__':

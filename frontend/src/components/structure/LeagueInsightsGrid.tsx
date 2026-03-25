@@ -1,16 +1,20 @@
 import * as React from 'react'
-import { Box, Grid, Paper, Typography, useTheme, useMediaQuery } from '@mui/material'
+import { Box, Paper, Typography, useTheme } from '@mui/material'
 
 interface LeagueInsights {
   current_leader: {
     entry_name: string
+    player_name?: string
     total: number
   }
   most_points: string
+  most_points_manager?: string
   points: number
   most_event_transfers: string
+  most_event_transfers_manager?: string
   event_transfers: number
   most_points_on_bench: string
+  most_points_on_bench_manager?: string
   points_on_bench: number
 }
 
@@ -18,100 +22,122 @@ interface Props {
   insights: LeagueInsights | null
 }
 
-const boxes = [
-  { title: 'Current Leader', emoji: '👑', keyName: 'current_leader', valueKey: 'total' },
-  { title: 'Gameweek Leader', emoji: '🔥', keyName: 'most_points', valueKey: 'points' },
-  { title: 'Most Transfers', emoji: '🕹️', keyName: 'most_event_transfers', valueKey: 'event_transfers' },
-  { title: 'Most Bench Points', emoji: '🐑', keyName: 'most_points_on_bench', valueKey: 'points_on_bench' },
-]
-
 const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
   const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
   if (!insights) return null
 
+  const items = [
+    {
+      title: 'Current Leader',
+      emoji: '👑',
+      team: insights.current_leader.entry_name,
+      manager: insights.current_leader.player_name ?? '',
+      value: insights.current_leader.total,
+    },
+    {
+      title: 'GW Leader',
+      emoji: '🔥',
+      team: insights.most_points,
+      manager: insights.most_points_manager ?? '',
+      value: insights.points,
+    },
+    {
+      title: 'Most ֿGW Transfers',
+      emoji: '🕹️',
+      team: insights.most_event_transfers,
+      manager: insights.most_event_transfers_manager ?? '',
+      value: insights.event_transfers,
+    },
+    {
+      title: 'Most GWBench Pts',
+      emoji: '🐑',
+      team: insights.most_points_on_bench,
+      manager: insights.most_points_on_bench_manager ?? '',
+      value: insights.points_on_bench,
+    },
+  ]
+
   return (
-    <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-      {boxes.map((box) => {
-        const keyData =
-          box.keyName === 'current_leader'
-            ? insights.current_leader.entry_name
-            : (insights as any)[box.keyName]
-        const value =
-          box.keyName === 'current_leader'
-            ? insights.current_leader.total
-            : (insights as any)[box.valueKey]
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      {items.map((item) => (
+        <Paper
+          key={item.title}
+          sx={{
+            px: { xs: 1.5, sm: 2 },
+            py: { xs: 1, sm: 1.25 },
+            display: 'flex',
+            alignItems: 'center',
+            borderRadius: '10px',
+            border: `1px solid ${theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)'}`,
+            boxShadow: theme.palette.mode === 'dark'
+              ? '0 2px 8px rgba(255,255,255,0.04)'
+              : '0 2px 6px rgba(0,0,0,0.07)',
+          }}
+        >
+            <Typography
+            sx={{
+              fontSize: { xs: '1.3rem', sm: '1.5rem' },
+              mr: 1.5,
+              flexShrink: 0,
+              lineHeight: 1,
+            }}
+          >
+            {item.emoji}
+          </Typography>
 
-        return (
-          <Grid key={box.title} item xs={6}>
-            <Box sx={{ position: 'relative' }}>
-              <Paper
-                sx={{
-                  p: { xs: 1.5, sm: 2 },
-                  textAlign: 'center',
-                  overflow: 'visible',
-                  position: 'relative',
-                  height: { xs: 120, sm: 150 },
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  borderRadius: '12px',
-                  border: '1px solid rgba(0,0,0,0.06)',
-                  boxShadow: theme.palette.mode === 'dark'
-                    ? '0 4px 14px rgba(255,255,255,0.06)'
-                    : '0 4px 12px rgba(0,0,0,0.10)',
-                }}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              fontFamily='PremierLeagueBold'
+              sx={{
+                fontSize: { xs: '0.75rem', sm: '0.85rem' },
+                color: 'text.secondary',
+                lineHeight: 1.2,
+                mb: 0.25,
+              }}
+            >
+              {item.title}
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, minWidth: 0 }}>
+              <Typography
+                fontFamily='PremierLeagueBold'
+                noWrap
+                sx={{ fontSize: { xs: '0.85rem', sm: '0.95rem' }, lineHeight: 1.3 }}
               >
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    top: { xs: -12, sm: -18 },
-                    left: { xs: -6, sm: -8 },
-                    transform: 'rotate(-15deg)',
-                    transformOrigin: 'center',
-                    fontSize: { xs: 18, sm: 24 },
-                    zIndex: 2,
-                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
-                  }}
-                >
-                  {box.emoji}
-                </Box>
-
-                <Typography 
-                  variant='subtitle1' 
-                  fontFamily='PremierLeagueBold'
-                  sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' } }}
-                >
-                  {box.title}
-                </Typography>
-                <Typography 
-                  variant='body1' 
+                {item.team}
+              </Typography>
+              {item.manager && (
+                <Typography
                   fontFamily='PremierLeagueRegular'
-                  sx={{ 
-                    fontSize: { xs: '0.7rem', sm: '0.875rem' },
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    px: 0.5
+                  noWrap
+                  sx={{
+                    fontSize: { xs: '0.7rem', sm: '0.78rem' },
+                    color: 'text.disabled',
+                    lineHeight: 1.3,
+                    flexShrink: 1,
+                    minWidth: 0,
                   }}
                 >
-                  {keyData}
+                  {item.manager}
                 </Typography>
-                <Typography 
-                  variant='h6' 
-                  fontFamily='PremierLeagueBold'
-                  sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}
-                >
-                  {value}
-                </Typography>
-              </Paper>
+              )}
             </Box>
-          </Grid>
-        )
-      })
-    }
-    </Grid>
+          </Box>
+
+          <Typography
+            fontFamily='PremierLeagueBold'
+            sx={{
+              fontSize: { xs: '1.1rem', sm: '1.3rem' },
+              ml: 1.5,
+              flexShrink: 0,
+              color: theme.palette.mode === 'dark' ? 'primary.light' : 'black',
+            }}
+          >
+            {item.value}
+          </Typography>
+        </Paper>
+      ))}
+    </Box>
   )
 }
 
