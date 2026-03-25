@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import { CHIP_LABEL } from 'types/fpl/chips'
+import { CHIP_LABEL, CHIP_ICON } from 'types/fpl/chips'
 import { formatDecimal } from 'utils/numbers'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
@@ -369,14 +369,23 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                   >
                     <td
                       style={{
-                        padding: '8px 16px',
+                        padding: '8px 4px',
                         borderBottom: `1px solid ${borderColor}`,
                         fontFamily: 'PremierLeagueBold, Arial, sans-serif',
                         fontSize: '0.875rem',
                         color: textColor
                       }}
                     >
-                      {CHIP_LABEL[chip.chip]}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {CHIP_ICON[chip.chip] && (
+                          <img
+                            src={CHIP_ICON[chip.chip]}
+                            alt={CHIP_LABEL[chip.chip]}
+                            style={{ width: 22, height: 22, objectFit: 'contain', display: 'block' }}
+                          />
+                        )}
+                        {CHIP_LABEL[chip.chip]}
+                      </div>
                     </td>
                     <td
                       style={{

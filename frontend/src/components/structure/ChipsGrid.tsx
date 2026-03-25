@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Box, useTheme, useMediaQuery } from '@mui/material'
 import { DataGrid, GridColDef } from '@mui/x-data-grid'
-import { type Chip, CHIP_LABEL, type ChipRow } from 'types/fpl/chips'
+import { type Chip, CHIP_LABEL, CHIP_ICON, type ChipRow, type ChipType } from 'types/fpl/chips'
 import { formatDecimal } from '../../utils/numbers'
 
 interface Props {
@@ -30,12 +30,18 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'chipLabel',
         headerName: 'Chip',
         flex: 1,
-        minWidth: isMobile ? 100 : 140,
+        minWidth: isMobile ? 120 : 160,
         align: 'left',
         headerAlign: 'left',
-        renderCell: (params) => (
-        <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
-      )
+        renderCell: (params) => {
+          const icon = CHIP_ICON[params.row.chip as ChipType]
+          return (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              {icon && <img src={icon} alt={params.value} style={{ width: isMobile ? 16 : 24, height: isMobile ? 16 : 24, objectFit: 'contain' }} />}
+              <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
+            </Box>
+          )
+        },
     },
     {
         field: 'count',
