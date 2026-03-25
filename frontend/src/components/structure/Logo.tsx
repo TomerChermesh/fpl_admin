@@ -21,7 +21,7 @@ export const Logo: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         cursor: 'pointer',
-        height: { xs: '32px', sm: '40px' },
+        height: { xs: '28px', sm: '40px' },
         '& img': {
           height: '100%',
           width: 'auto',

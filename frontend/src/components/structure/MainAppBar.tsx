@@ -78,11 +78,11 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                             fontFamily='PremierLeagueBold' 
                             sx={{
                                 color: colors.WHITE,
-                                fontSize: { xs: '0.7rem', sm: '0.875rem', md: '1rem' },
+                                fontSize: { xs: '0.875rem', sm: '1rem' },
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
-                                ml: { xs: 0.5, sm: 1 }
+                                ml: { xs: 1, sm: 1 }
                             }}
                         >
                             FPL Mini-League Insights
