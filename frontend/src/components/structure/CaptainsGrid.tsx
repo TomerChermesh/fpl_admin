@@ -81,7 +81,8 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'team_code',
       headerName: '',
-      width: isMobile ? 30 : 50,
+      // 24px image + cell padding — 30px caused overflow into Player + sticky overlap
+      width: isMobile ? 44 : 50,
       align: 'center',
       headerAlign: 'center',
       sortable: false,
@@ -99,8 +100,8 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'web_name',
       headerName: 'Player',
-      width: isMobile ? 100 : isTablet ? 100 : 120,
-      minWidth: isMobile ? 80 : 120,
+      width: isMobile ? 120 : isTablet ? 100 : 120,
+      minWidth: isMobile ? 100 : 120,
       align: 'left',
       headerAlign: 'left',
       renderCell: (params) => (
@@ -184,8 +185,10 @@ const CaptainsGrid: React.FC<Props> = ({
     )
   }
 
-  const shirtColWidth = isMobile ? 40 : 50
+  // Must match column `width` for team_code — second column sticks at end of first column
+  const shirtColWidth = isMobile ? 44 : 50
   const bg = theme.palette.background.paper
+  const shadow = `2px 0 4px -2px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)'}`
 
   return (
     <Box
@@ -205,34 +208,40 @@ const CaptainsGrid: React.FC<Props> = ({
         '& .MuiDataGrid-root': {
           fontSize: isMobile ? '0.75rem' : '0.875rem',
         },
-        // Use overflow:clip (not hidden) on internal containers so they don't
-        // act as sticky containers while still clipping content visually
-        '& .MuiDataGrid-main, & .MuiDataGrid-row, & .MuiDataGrid-columnHeaders, & .MuiDataGrid-columnHeadersInner': {
+        // Rows + virtual scroller must NOT clip — otherwise sticky applies to the wrong
+        // scrollport and only headers (different subtree) appear frozen.
+        '& .MuiDataGrid-main, & .MuiDataGrid-row, & .MuiDataGrid-virtualScroller': {
+          overflow: 'visible !important',
+        },
+        '& .MuiDataGrid-columnHeaders, & .MuiDataGrid-columnHeadersInner': {
           overflow: 'clip !important',
         },
-        '& .MuiDataGrid-virtualScroller': {
-          overflowX: 'clip !important',
-        },
-        // Freeze shirt column
+        // Freeze shirt — overflow hidden keeps image inside column; no spill onto Player (wider col = 44px)
         '& .MuiDataGrid-cell[data-field="team_code"], & .MuiDataGrid-columnHeader[data-field="team_code"]': {
           position: 'sticky',
           left: 0,
-          zIndex: 4,
+          zIndex: 6,
           backgroundColor: bg,
         },
-        '& .MuiDataGrid-columnHeader[data-field="team_code"]': {
-          zIndex: 5,
+        '& .MuiDataGrid-cell[data-field="team_code"]': {
+          overflow: 'hidden',
         },
-        // Freeze player name column
+        '& .MuiDataGrid-columnHeader[data-field="team_code"]': {
+          zIndex: 8,
+        },
         '& .MuiDataGrid-cell[data-field="web_name"], & .MuiDataGrid-columnHeader[data-field="web_name"]': {
           position: 'sticky',
           left: shirtColWidth,
-          zIndex: 4,
+          zIndex: 5,
           backgroundColor: bg,
-          boxShadow: `2px 0 4px -2px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)'}`,
+          boxShadow: shadow,
+        },
+        '& .MuiDataGrid-cell[data-field="web_name"]': {
+          overflow: 'visible',
+          textOverflow: 'clip',
         },
         '& .MuiDataGrid-columnHeader[data-field="web_name"]': {
-          zIndex: 5,
+          zIndex: 7,
         },
       }}
     >
@@ -246,7 +255,14 @@ const CaptainsGrid: React.FC<Props> = ({
         initialState={{ sorting: { sortModel: [{ field: 'count', sort: 'desc' }] } }}
         autoHeight
         density={isMobile ? 'compact' : 'standard'}
-        sx={{ minWidth: isMobile ? 540 : 800 }}
+        sx={{
+          minWidth: isMobile ? 580 : 800,
+          ...(isMobile && {
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 1,
+          }),
+        }}
       />
     </Box>
   )

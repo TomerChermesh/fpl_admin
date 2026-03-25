@@ -96,10 +96,10 @@ const Home: React.FC = () => {
           />
         </Grid>
 
-        <Grid item xs={6} sm={9}>
+        <Grid item xs={12} sm={9}>
           <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
-            <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 0, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: { xs: '100%', sm: 'auto' } }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, px: { xs: 1.5, sm: 0 } }}>
+            <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: isMobile ? '100%' : 'auto' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography
                   variant='h6'
                   sx={{
@@ -137,7 +137,7 @@ const Home: React.FC = () => {
               )}
             </Paper>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 2 }, width: isMobile ? '100%' : 380 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2 }, width: isMobile ? '100%' : 380 }}>
               <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
                 <Typography
                   variant='h6'

@@ -47,8 +47,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'count',
         headerName: 'Count',
         width: isMobile ? 100 : 120,
-        align: 'left',
-        headerAlign: 'left',
+        align: 'center',
+        headerAlign: 'center',
         type: 'number',
         renderCell: (params) => (
         <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
@@ -58,8 +58,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'percentage',
         headerName: '%',
         width: isMobile ? 90 : 110,
-        align: 'left',
-        headerAlign: 'left',
+        align: 'center',
+        headerAlign: 'center',
         type: 'number',
         valueFormatter: (p) => `${p.value}%`,
     }
