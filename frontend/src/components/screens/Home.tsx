@@ -158,7 +158,7 @@ const Home: React.FC = () => {
                 <Typography
                   variant='h6'
                   sx={{
-                    mb: 2,
+                    mb: 1,
                     fontFamily: 'PremierLeagueBold',
                     fontSize: { xs: '1rem', sm: '1.25rem' }
                   }}

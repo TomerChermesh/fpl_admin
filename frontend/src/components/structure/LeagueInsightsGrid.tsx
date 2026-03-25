@@ -50,7 +50,7 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
       value: insights.event_transfers,
     },
     {
-      title: 'Most GWBench Pts',
+      title: 'Most GW Bench Pts',
       emoji: '🐑',
       team: insights.most_points_on_bench,
       manager: insights.most_points_on_bench_manager ?? '',
@@ -64,7 +64,7 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
         <Paper
           key={item.title}
           sx={{
-            px: { xs: 1.5, sm: 2 },
+            px: { xs: 1, sm: 2 },
             py: { xs: 1, sm: 1.25 },
             display: 'flex',
             alignItems: 'center',
@@ -77,7 +77,7 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
         >
             <Typography
             sx={{
-              fontSize: { xs: '1.3rem', sm: '1.5rem' },
+              fontSize: { xs: '1.1rem', sm: '1.3rem' },
               mr: 1.5,
               flexShrink: 0,
               lineHeight: 1,
@@ -127,7 +127,7 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
           <Typography
             fontFamily='PremierLeagueBold'
             sx={{
-              fontSize: { xs: '1.1rem', sm: '1.3rem' },
+              fontSize: { xs: '0.9rem', sm: '1.1rem' },
               ml: 1.5,
               flexShrink: 0,
               color: theme.palette.mode === 'dark' ? 'primary.light' : 'black',
