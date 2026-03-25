@@ -33,6 +33,13 @@ const LeagueSelect: React.FC<LeagueSelectProps> = ({
         }}
         fullWidth
         size={isMobile ? 'small' : 'medium'}
+        sx={{
+          '& .MuiSelect-select': {
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          },
+        }}
       >
         {leagues.map(league => (
           <MenuItem key={league.id} value={league.id}>

@@ -43,108 +43,158 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   onCalculate,
   isMobile,
 }) => {
+  const teamInfoContent = userTeamData ? (
+    <>
+      <Typography
+        variant='h4'
+        fontWeight='bold'
+        fontFamily='PremierLeagueHeavy'
+        sx={{ fontSize: { xs: '0.875rem', sm: '1.25rem', md: '1.5rem' } }}
+      >
+        {userTeamData.name} {iso2ToFlag(userTeamData.player_region_iso_code_short)}
+      </Typography>
+      <Typography
+        variant='h6'
+        fontFamily='PremierLeagueBold'
+        sx={{ alignItems: 'middle', fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' }, mt: 0.5 }}
+      >
+        {userTeamData.player_first_name} {userTeamData.player_last_name}{' '}
+        <span style={{ opacity: 0.65 }}>| {userTeamData.years_active} years pro</span>
+      </Typography>
+      <Typography
+        variant='body1'
+        fontFamily='PremierLeagueRegular'
+        sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' }, mt: 0.75 }}
+      >
+        <b>Season Rank: </b> {formatNumber(userTeamData.summary_overall_rank)}
+      </Typography>
+      <Typography
+        variant='body1'
+        fontFamily='PremierLeagueRegular'
+        sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' } }}
+      >
+        <b>Season Points:</b> {formatNumber(userTeamData.summary_overall_points)}
+      </Typography>
+    </>
+  ) : (
+    <Box sx={{ textAlign: 'center', py: 1 }}>
+      <Typography
+        variant='h6'
+        fontFamily='PremierLeagueBold'
+        sx={{ mb: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}
+      >
+        No Team Loaded
+      </Typography>
+      <Typography
+        variant='body1'
+        fontFamily='PremierLeagueRegular'
+        sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+      >
+        Return to the sign-in page to enter your FPL Team ID.
+      </Typography>
+      <Typography
+        variant='body1'
+        fontFamily='PremierLeagueRegular'
+        sx={{ mt: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+      >
+        (or click the website logo)
+      </Typography>
+    </Box>
+  )
+
+  const calculateButton = (
+    <Button
+      variant='contained'
+      onClick={onCalculate}
+      fullWidth
+      sx={{
+        fontFamily: 'PremierLeagueBold',
+        bgcolor: '#2e7d32',
+        color: '#fff',
+        '&:hover': { bgcolor: '#1b5e20' },
+        fontSize: { xs: '0.875rem', sm: '1rem' },
+        py: { xs: 1, sm: 1.5 },
+      }}
+    >
+      Get Insights
+    </Button>
+  )
+
+  if (isMobile) {
+    return (
+      <>
+        {/* 10-col grid, 2 equal-height rows */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(10, 1fr)',
+            gridTemplateRows: '1fr 1fr',
+            height: 200,
+            gap: 1,
+            mb: 1,
+            '& > *': { mb: '0 !important', minHeight: 0 },
+            '& .MuiPaper-root': { height: '100%', boxSizing: 'border-box' },
+          }}
+        >
+          {/* Row 1: 50% | 50% */}
+          <Box sx={{ gridColumn: 'span 5' }}>
+            <Paper sx={{ p: 1.5, height: '80%', boxSizing: 'border-box', overflow: 'hidden' }}>
+              {teamInfoContent}
+            </Paper>
+          </Box>
+          <Box sx={{ gridColumn: 'span 5' }}>
+            <LeagueSelect
+              leagues={leagues}
+              selectedLeague={selectedLeague}
+              setSelectedLeague={setSelectedLeague}
+              isMobile={isMobile}
+            />
+          </Box>
+
+          {/* Row 2: 30% | 70% */}
+          <Box sx={{ gridColumn: 'span 3' }}>
+            <GWSelect
+              gws={gws}
+              selectedGW={selectedGW}
+              setSelectedGW={setSelectedGW}
+              isMobile={isMobile}
+            />
+          </Box>
+          <Box sx={{ gridColumn: 'span 7' }}>
+            <ExcludePlayersAutocomplete
+              excludedPlayers={excludedPlayers}
+              setExcludedPlayers={setExcludedPlayers}
+              isMobile={isMobile}
+            />
+          </Box>
+        </Box>
+
+        {calculateButton}
+      </>
+    )
+  }
+
   return (
     <>
-      {/* Team Info Card */}
-      <Paper sx={{ p: { xs: 1.5, sm: 2 }, mb: 2 }}>
-        {userTeamData ? (
-          <>
-            <Typography
-              variant='h4'
-              fontWeight='bold'
-              fontFamily='PremierLeagueHeavy'
-              sx={{ fontSize: { xs: '0.875rem', sm: '1.25rem', md: '1.5rem' } }}
-            >
-              {userTeamData.name} {iso2ToFlag(userTeamData.player_region_iso_code_short)}
-            </Typography>
-            <Typography
-              variant='h6'
-              fontFamily='PremierLeagueBold'
-              sx={{ alignItems: 'middle', fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' }, mt: 0.5 }}
-            >
-              {userTeamData.player_first_name} {userTeamData.player_last_name}{' '}
-              <span style={{ opacity: 0.65 }}>| {userTeamData.years_active} years pro</span>
-            </Typography>
-            <Typography
-              variant='body1'
-              fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' }, mt: 0.75 }}
-            >
-              <b>Season Rank: </b> {formatNumber(userTeamData.summary_overall_rank)}
-            </Typography>
-            <Typography
-              variant='body1'
-              fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' } }}
-            >
-              <b>Season Points:</b> {formatNumber(userTeamData.summary_overall_points)}
-            </Typography>
-          </>
-        ) : (
-          <Box sx={{ textAlign: 'center', py: 1 }}>
-            <Typography
-              variant='h6'
-              fontFamily='PremierLeagueBold'
-              sx={{ mb: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}
-            >
-              No Team Loaded
-            </Typography>
-            <Typography
-              variant='body1'
-              fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-            >
-              Return to the sign-in page to enter your FPL Team ID.
-            </Typography>
-            <Typography
-              variant='body1'
-              fontFamily='PremierLeagueRegular'
-              sx={{ mt: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-            >
-              (or click the website logo)
-            </Typography>
-          </Box>
-        )}
-      </Paper>
-
+      <Paper sx={{ p: 2, mb: 2 }}>{teamInfoContent}</Paper>
       <LeagueSelect
         leagues={leagues}
         selectedLeague={selectedLeague}
         setSelectedLeague={setSelectedLeague}
         isMobile={isMobile}
       />
-
       <GWSelect
         gws={gws}
         selectedGW={selectedGW}
         setSelectedGW={setSelectedGW}
         isMobile={isMobile}
       />
-
       <ExcludePlayersAutocomplete
         excludedPlayers={excludedPlayers}
         setExcludedPlayers={setExcludedPlayers}
         isMobile={isMobile}
       />
-
-      {/* Get Insights Button */}
-      <Box sx={{ mt: 1 }}>
-        <Button
-          variant='contained'
-          onClick={onCalculate}
-          fullWidth
-          sx={{
-            fontFamily: 'PremierLeagueBold',
-            bgcolor: '#2e7d32',
-            color: '#fff',
-            '&:hover': { bgcolor: '#1b5e20' },
-            fontSize: { xs: '0.875rem', sm: '1rem' },
-            py: { xs: 1, sm: 1.5 },
-          }}
-        >
-          Get Insights
-        </Button>
-      </Box>
+      <Box sx={{ mt: 1 }}>{calculateButton}</Box>
     </>
   )
 }
