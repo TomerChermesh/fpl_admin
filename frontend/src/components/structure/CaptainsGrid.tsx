@@ -81,9 +81,9 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'team_code',
       headerName: '',
-      width: isMobile ? 40 : 50,
-      align: 'left',
-      headerAlign: 'left',
+      width: isMobile ? 30 : 50,
+      align: 'center',
+      headerAlign: 'center',
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
@@ -99,7 +99,7 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'web_name',
       headerName: 'Player',
-      width: isMobile ? 100 : isTablet ? 140 : 175,
+      width: isMobile ? 100 : isTablet ? 100 : 120,
       minWidth: isMobile ? 80 : 120,
       align: 'left',
       headerAlign: 'left',
@@ -110,9 +110,9 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'count',
       headerName: 'Count',
-      width: isMobile ? 90 : 120,
-      align: 'left',
-      headerAlign: 'left',
+      width: isMobile ? 90 : 110,
+      align: 'center',
+      headerAlign: 'center',
       type: 'number',
       renderCell: (params) => (
         <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
@@ -121,9 +121,9 @@ const CaptainsGrid: React.FC<Props> = ({
     {
       field: 'percentage',
       headerName: '%',
-      width: isMobile ? 60 : isTablet ? 90 : 100,
-      align: 'left',
-      headerAlign: 'left',
+      width: isMobile ? 70 : isTablet ? 70 : 80,
+      align: 'center',
+      headerAlign: 'center',
       type: 'number',
       valueFormatter: (p) => `${p.value}%`,
     },
@@ -131,33 +131,33 @@ const CaptainsGrid: React.FC<Props> = ({
       field: 'triple', 
       headerName: 'Triple', 
       width: isMobile ? 60 : isTablet ? 90 : 110, 
-      align: 'left', 
-      headerAlign: 'left', 
+      align: 'center', 
+      headerAlign: 'center', 
       type: 'number',
     },
     { 
       field: 'price', 
       headerName: 'Price', 
       width: isMobile ? 60 : isTablet ? 90 : 100, 
-      align: 'left', 
-      headerAlign: 'left', 
+      align: 'center', 
+      headerAlign: 'center', 
       type: 'number',
     },
     {
       field: 'tsb',
       headerName: 'TSB%',
       width: isMobile ? 60 : isTablet ? 90 : 110,
-      align: 'left',
-      headerAlign: 'left',
+      align: 'center',
+      headerAlign: 'center',
       type: 'number',
-      valueFormatter: (p) => `${p.value}%`,
+      valueFormatter: (p) => `${p.value.toFixed(1)}%`,
     },
     { 
       field: 'gwPoints', 
       headerName: 'GW Pts.', 
       width: isMobile ? 70 : isTablet ? 100 : 120, 
-      align: 'left', 
-      headerAlign: 'left', 
+      align: 'center', 
+      headerAlign: 'center', 
       type: 'number',
     },
   ]
@@ -184,11 +184,16 @@ const CaptainsGrid: React.FC<Props> = ({
     )
   }
 
+  const shirtColWidth = isMobile ? 40 : 50
+  const bg = theme.palette.background.paper
+
   return (
     <Box
       sx={{
         width: '100%',
         pb: 2.5,
+        overflowX: 'auto',
+        touchAction: 'pan-x pan-y',
         '& .MuiDataGrid-columnHeaders': {
           fontFamily: 'PremierLeagueBold',
           fontSize: isMobile ? '0.75rem' : '0.875rem',
@@ -200,28 +205,49 @@ const CaptainsGrid: React.FC<Props> = ({
         '& .MuiDataGrid-root': {
           fontSize: isMobile ? '0.75rem' : '0.875rem',
         },
+        // Use overflow:clip (not hidden) on internal containers so they don't
+        // act as sticky containers while still clipping content visually
+        '& .MuiDataGrid-main, & .MuiDataGrid-row, & .MuiDataGrid-columnHeaders, & .MuiDataGrid-columnHeadersInner': {
+          overflow: 'clip !important',
+        },
+        '& .MuiDataGrid-virtualScroller': {
+          overflowX: 'clip !important',
+        },
+        // Freeze shirt column
+        '& .MuiDataGrid-cell[data-field="team_code"], & .MuiDataGrid-columnHeader[data-field="team_code"]': {
+          position: 'sticky',
+          left: 0,
+          zIndex: 4,
+          backgroundColor: bg,
+        },
+        '& .MuiDataGrid-columnHeader[data-field="team_code"]': {
+          zIndex: 5,
+        },
+        // Freeze player name column
+        '& .MuiDataGrid-cell[data-field="web_name"], & .MuiDataGrid-columnHeader[data-field="web_name"]': {
+          position: 'sticky',
+          left: shirtColWidth,
+          zIndex: 4,
+          backgroundColor: bg,
+          boxShadow: `2px 0 4px -2px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)'}`,
+        },
+        '& .MuiDataGrid-columnHeader[data-field="web_name"]': {
+          zIndex: 5,
+        },
       }}
     >
-      <Box
-        sx={{
-          overflowX: 'auto',
-          WebkitOverflowScrolling: 'touch',
-          touchAction: 'pan-x pan-y',
-        }}
-      >
-        <DataGrid
-          rows={rows}
-          columns={columns}
-          loading={loading}
-          disableSelectionOnClick
-          sortingOrder={['desc', 'asc']}
-          hideFooter
-          initialState={{ sorting: { sortModel: [{ field: 'count', sort: 'desc' }] } }}
-          autoHeight
-          density={isMobile ? 'compact' : 'standard'}
-          sx={{ minWidth: isMobile ? 560 : '100%' }}
-        />
-      </Box>
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        loading={loading}
+        disableSelectionOnClick
+        sortingOrder={['desc', 'asc']}
+        hideFooter
+        initialState={{ sorting: { sortModel: [{ field: 'count', sort: 'desc' }] } }}
+        autoHeight
+        density={isMobile ? 'compact' : 'standard'}
+        sx={{ minWidth: isMobile ? 540 : 890 }}
+      />
     </Box>
   )
 }

@@ -30,7 +30,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'chipLabel',
         headerName: 'Chip',
         flex: 1,
-        minWidth: isMobile ? 120 : 160,
+        minWidth: isMobile ? 100 : 160,
         align: 'left',
         headerAlign: 'left',
         renderCell: (params) => {
@@ -46,7 +46,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'count',
         headerName: 'Count',
-        width: isMobile ? 90 : 120,
+        width: isMobile ? 100 : 120,
         align: 'left',
         headerAlign: 'left',
         type: 'number',
@@ -57,7 +57,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'percentage',
         headerName: '%',
-        width: isMobile ? 70 : 100,
+        width: isMobile ? 90 : 110,
         align: 'left',
         headerAlign: 'left',
         type: 'number',
