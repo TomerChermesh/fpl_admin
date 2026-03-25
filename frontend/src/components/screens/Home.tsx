@@ -98,8 +98,8 @@ const Home: React.FC = () => {
 
         <Grid item xs={12} sm={9}>
           <Box sx={{ display: 'flex', gap: { xs: 2, sm: 3 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
-            <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 0, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: { xs: '100%', sm: 'auto' }, overflow: 'hidden' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, px: { xs: 1.5, sm: 0 } }}>
                 <Typography
                   variant='h6'
                   sx={{
