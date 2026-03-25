@@ -246,7 +246,7 @@ const CaptainsGrid: React.FC<Props> = ({
         initialState={{ sorting: { sortModel: [{ field: 'count', sort: 'desc' }] } }}
         autoHeight
         density={isMobile ? 'compact' : 'standard'}
-        sx={{ minWidth: isMobile ? 540 : 890 }}
+        sx={{ minWidth: isMobile ? 540 : 800 }}
       />
     </Box>
   )
