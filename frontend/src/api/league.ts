@@ -33,6 +33,15 @@ export const getLeagueInsights = async (leagueID: number, gwID: number) => {
     }
 }
 
+export const getLeagueTransferStats = async (leagueID: number, gwID: number) => {
+    try {
+        const response = await axios.get(`${BASE_FPL_URL}/transfers/${leagueID}/${gwID}`)
+        return response.data
+    } catch (error) {
+        return console.log(error)
+    }
+}
+
 
 export const getPlayers = async (): Promise<PlayerSummary[]> => {
     try {
@@ -43,3 +52,4 @@ export const getPlayers = async (): Promise<PlayerSummary[]> => {
         return []
     }
 }
+

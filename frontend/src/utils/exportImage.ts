@@ -3,18 +3,19 @@ import { createRoot } from 'react-dom/client'
 import ExportPreview from '../components/export/ExportPreview'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { ShirtsMap } from 'contexts/ShirtsContext'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { domToPng } from 'modern-screenshot'
 import { colors } from 'constants/colors'
+import { shirtImageSrc } from 'utils/shirtSrc'
 
 interface ExportData {
   leagueName: string
   gameweek: string
   captains: Captain[]
   chips: Chip[]
+  transferStats?: LeagueTransferStats | null
   totalTeams: number
   isDarkMode?: boolean
-  shirts: ShirtsMap
 }
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
@@ -52,9 +53,13 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
   const container = document.createElement('div')
 
   try {
-    const shirtImages: Record<number, string> = Object.fromEntries(
-      Object.entries(data.shirts).map(([k, v]) => [Number(k), v])
-    )
+    const shirtImages: Record<number, string> = {}
+    for (const c of data.captains) {
+      const tid = c.player.team
+      if (typeof tid === 'number') {
+        shirtImages[tid] = shirtImageSrc(tid)
+      }
+    }
 
     container.style.position = 'fixed'
     container.style.left = '0'
@@ -72,6 +77,7 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
         gameweek: data.gameweek,
         captains: data.captains,
         chips: data.chips,
+        transferStats: data.transferStats ?? null,
         totalTeams: data.totalTeams,
         isDarkMode: data.isDarkMode ?? false,
         shirtImages

@@ -3,12 +3,13 @@ import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
-import { getLeagueCaptains, getLeagueChips, getLeagueInsights } from 'api/league'
+import { getLeagueCaptains, getLeagueChips, getLeagueTransferStats } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
 import ChipsGrid from 'components/structure/ChipsGrid'
-import LeagueInsightsGrid from 'components/structure/LeagueInsightsGrid'
+import TransfersGrid from 'components/structure/TransfersGrid'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import type { ClassicLeague } from '../../types/fpl/leagues'
 
@@ -34,8 +35,7 @@ const Home: React.FC = () => {
   const [error, setError] = useState<string>('')
   const [captains, setCaptains] = useState<Captain[]>([])
   const [chips, setChips] = useState<Chip[]>([])
-  const [insights, setInsights] = useState<any | null>(null)
-
+  const [transferStats, setTransferStats] = useState<LeagueTransferStats | null>(null)
 
   const handleCalculate = async () => {
     if (!selectedLeague || !selectedGW) return
@@ -46,25 +46,25 @@ const Home: React.FC = () => {
       const gwId: number = Number(selectedGW)
       const excludedIds: number[] = excludedPlayers.map(p => p.id)
 
-      const [captainsRes, chipsRes, insightsRes] = await Promise.all([
+      const [captainsRes, chipsRes, transfersRes] = await Promise.all([
           getLeagueCaptains(leagueId, gwId, excludedIds),
           getLeagueChips(leagueId, gwId),
-          getLeagueInsights(leagueId, gwId)
+          getLeagueTransferStats(leagueId, gwId)
         ])
 
 
-      if (!captainsRes) throw new Error('No captains data')
-      if (!chipsRes) throw new Error('No chips data')
-      if (!insightsRes) throw new Error('No insights data')
+      if (!captainsRes) throw new Error('No GW data')
+      if (!chipsRes) throw new Error('No GW data')
+      if (!transfersRes) throw new Error('No GW stats')
 
       setCaptains(captainsRes)
       setChips(chipsRes)
-      setInsights(insightsRes)
+      setTransferStats(transfersRes)
     } catch (e: any) {
       setError(e?.message || 'Failed to fetch')
       setCaptains([])
       setChips([])
-      setInsights([])
+      setTransferStats(null)
     } finally {
       setLoading(false)
     }
@@ -117,6 +117,7 @@ const Home: React.FC = () => {
                     leagueName={selectedLeague.name}
                     gameweek={selectedGW}
                     chips={chips}
+                    transferStats={transferStats}
                     showHeaderButton={true}
                   />
                 )}
@@ -133,6 +134,7 @@ const Home: React.FC = () => {
                   leagueName={selectedLeague?.name}
                   gameweek={selectedGW}
                   chips={chips}
+                  transferStats={transferStats}
                 />
               )}
             </Paper>
@@ -157,20 +159,17 @@ const Home: React.FC = () => {
               <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
                 <Typography
                   variant='h6'
-                  sx={{
-                    mb: 1,
-                    fontFamily: 'PremierLeagueBold',
-                    fontSize: { xs: '1rem', sm: '1.25rem' }
-                  }}
+                  fontFamily='PremierLeagueBold'
+                  sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}
                 >
-                  Insights
+                  Transfers
                 </Typography>
                 {error ? (
                   <Typography color='error' sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
                     {error}
                   </Typography>
                 ) : (
-                  <LeagueInsightsGrid insights={insights}/>
+                  <TransfersGrid stats={transferStats} loading={loading} />
                 )}
               </Paper>
             </Box>

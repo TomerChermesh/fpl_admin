@@ -30,7 +30,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'chipLabel',
         headerName: 'Chip',
         flex: 1,
-        minWidth: isMobile ? 100 : 160,
+        minWidth: isMobile ? 100 : 120,
         align: 'left',
         headerAlign: 'left',
         renderCell: (params) => {

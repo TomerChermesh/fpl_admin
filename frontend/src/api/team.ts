@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { BASE_ENTRIES_URL, BASE_FPL_URL, SHIRT_URL } from 'constants/api'
+import { BASE_ENTRIES_URL, BASE_FPL_URL } from 'constants/api'
 
 export interface EntrySearchResult {
   entry: number
@@ -24,17 +24,4 @@ export const searchByName = async (name: string): Promise<EntrySearchResult[]> =
 export const getLeagueEntries = async (leagueId: number): Promise<EntrySearchResult[]> => {
   const response = await axios.get<EntrySearchResult[]>(`${BASE_FPL_URL}/league-entries/${leagueId}`)
   return response.data
-}
-
-export const getPLTeamShirt = async (teamId: number): Promise<Blob> => {
-    try {
-        const response = await axios.get(SHIRT_URL(teamId), {
-            responseType: 'blob',
-            timeout: 10000
-        });
-        return response.data
-    } catch (error) {
-        console.error('Failed to get team shirt:', error)
-        throw error
-    }
 }

@@ -4,9 +4,10 @@ import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import DownloadIcon from '@mui/icons-material/Download'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { formatDecimal } from '../../utils/numbers'
 import { exportLeagueInsightsImage } from '../../utils/exportImage'
-import { useShirts } from 'contexts/ShirtsContext'
+import { shirtImageSrc } from 'utils/shirtSrc'
 
 interface Props {
   captains: Captain[]
@@ -15,6 +16,7 @@ interface Props {
   leagueName?: string
   gameweek?: string
   chips?: Chip[]
+  transferStats?: LeagueTransferStats | null
   onExport?: () => void
   showHeaderButton?: boolean
 }
@@ -27,10 +29,10 @@ const CaptainsGrid: React.FC<Props> = ({
   leagueName,
   gameweek,
   chips,
+  transferStats,
   onExport,
   showHeaderButton = false
 }) => {
-  const shirts = useShirts()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -50,9 +52,9 @@ const CaptainsGrid: React.FC<Props> = ({
         gameweek,
         captains,
         chips: chips ?? [],
+        transferStats: transferStats ?? null,
         totalTeams,
         isDarkMode,
-        shirts
       })
       if (onExport) {
         onExport()
@@ -88,14 +90,17 @@ const CaptainsGrid: React.FC<Props> = ({
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
-      renderCell: (params) =>
-        shirts[String(params.row.team)] ? (
+      renderCell: (params) => {
+        const tid = params.row.team as number
+        if (tid == null) return null
+        return (
           <img
-            src={shirts[String(params.row.team)]}
+            src={shirtImageSrc(tid)}
             alt='shirt'
             style={{ width: isMobile ? 24 : 32, height: isMobile ? 24 : 32, objectFit: 'contain', display: 'block' }}
           />
-        ) : null,
+        )
+      },
     },
     {
       field: 'web_name',

@@ -11,7 +11,7 @@ import {
 import type { PlayerSummary } from 'types/fpl/elements'
 import { getPlayers } from 'api/league'
 import { filterPlayers } from 'utils/players'
-import { useShirts } from 'contexts/ShirtsContext'
+import { shirtImageSrc } from 'utils/shirtSrc'
 
 interface ExcludePlayersAutocompleteProps {
   excludedPlayers: PlayerSummary[]
@@ -24,7 +24,6 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
   setExcludedPlayers,
   isMobile,
 }) => {
-  const shirts = useShirts()
   const [allPlayers, setAllPlayers] = useState<PlayerSummary[]>([])
 
   useEffect(() => {
@@ -77,14 +76,12 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <Checkbox checked={selected} size='small' sx={{ p: 0.5 }} />
-              {shirts[String(option.team_id)] && (
-                <Box
-                  component='img'
-                  src={shirts[String(option.team_id)]}
-                  alt={option.team_name}
-                  sx={{ width: 20, height: 24, objectFit: 'contain', flexShrink: 0 }}
-                />
-              )}
+              <Box
+                component='img'
+                src={shirtImageSrc(option.team_id)}
+                alt={option.team_name}
+                sx={{ width: 20, height: 24, objectFit: 'contain', flexShrink: 0 }}
+              />
               <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.875rem' }}>
                 {option.name}
               </Typography>
@@ -106,14 +103,12 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
                 {...tagProps}
                 size='small'
                 avatar={
-                  shirts[String(option.team_id)] ? (
-                    <Box
-                      component='img'
-                      src={shirts[String(option.team_id)]}
-                      alt={option.team_name}
-                      sx={{ width: 16, height: 20, objectFit: 'contain' }}
-                    />
-                  ) : undefined
+                  <Box
+                    component='img'
+                    src={shirtImageSrc(option.team_id)}
+                    alt={option.team_name}
+                    sx={{ width: 16, height: 20, objectFit: 'contain' }}
+                  />
                 }
                 label={
                   <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem' }}>

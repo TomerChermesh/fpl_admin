@@ -2,7 +2,9 @@ import asyncio
 import os
 import time
 import threading
-from typing import Any, Dict, List, Optional
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
@@ -150,6 +152,33 @@ class FPLService:
         error_msg: str = f'Failed to fetch picks for team {team_id} for gw {gw_number} from FPL API'
         return self.get_request(url, error_msg)
 
+    def get_entry_history(self, team_id: int) -> Dict[str, Any]:
+        url: str = f'{FPL_BASE}/entry/{team_id}/history/'
+        error_msg: str = f'Failed to fetch history for team {team_id} from FPL API'
+        return self.get_request(url, error_msg)
+
+    def get_entry_transfers_list(self, entry_id: int) -> List[Dict[str, Any]]:
+        url: str = f'{FPL_BASE}/entry/{entry_id}/transfers/'
+        error_msg: str = f'Failed to fetch transfers for entry {entry_id}'
+        data: Any = self.get_request(url, error_msg)
+        return data if isinstance(data, list) else []
+
+    @staticmethod
+    def _free_transfers_at_start_of_gw(history_by_event: Dict[int, Dict[str, Any]], gw: int) -> int:
+        """Free transfers available at the start of gameweek `gw` (before making moves), max 5."""
+        if gw <= 1:
+            return 1
+        if not history_by_event:
+            return 1
+        first_event: int = min(history_by_event.keys())
+        ft: int = 1
+        for ev in range(first_event, gw):
+            row = history_by_event.get(ev)
+            transfers: int = int(row.get('event_transfers') or 0) if row else 0
+            free_used: int = min(transfers, ft)
+            ft = min(ft - free_used + 1, 5)
+        return ft
+
     def get_player(self, player_id: int) -> Dict[str, Any] | None:
         self.ensure_bootstrap()
         for player in self.elements or []:
@@ -274,6 +303,136 @@ class FPLService:
             key=lambda x: x['count'],
             reverse=True
         )
+
+    def _gw_transfer_element_ids(
+        self, entry_id: int, gw_number: int
+    ) -> Tuple[List[int], List[int]]:
+        try:
+            raw = self.get_entry_transfers_list(entry_id)
+        except Exception:
+            return [], []
+        ins: List[int] = []
+        outs: List[int] = []
+        for t in raw:
+            if int(t.get('event', 0)) != gw_number:
+                continue
+            ins.append(int(t['element_in']))
+            outs.append(int(t['element_out']))
+        return ins, outs
+
+    def _aggregate_league_transfer_moves(
+        self, entry_ids: List[int], gw_number: int
+    ) -> Tuple[Counter[int], Counter[int]]:
+        in_counts: Counter[int] = Counter()
+        out_counts: Counter[int] = Counter()
+        if not entry_ids:
+            return in_counts, out_counts
+        max_workers = min(12, len(entry_ids))
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = [pool.submit(self._gw_transfer_element_ids, eid, gw_number) for eid in entry_ids]
+            for fut in as_completed(futures):
+                ins, outs = fut.result()
+                for i in ins:
+                    in_counts[i] += 1
+                for o in outs:
+                    out_counts[o] += 1
+        return in_counts, out_counts
+
+    @staticmethod
+    def _counter_top(ctr: Counter[int]) -> Dict[str, Any]:
+        if not ctr:
+            return {'player_ids': [], 'count': 0}
+        _, top_cnt = ctr.most_common(1)[0]
+        top_ids = [pid for pid, cnt in ctr.items() if cnt == top_cnt]
+        return {'player_ids': top_ids, 'count': int(top_cnt)}
+
+    def get_league_transfer_stats(self, league_id: int, gw_number: int) -> Dict[str, Any]:
+        data: Dict[str, Any] = self.get_league(league_id)
+        results = data['standings']['results']
+        n: int = len(results)
+        save_count: int = 0
+        penalties_count: int = 0
+        sum_transfers: int = 0
+        sum_penalty_cost: int = 0
+        gw_transfer_rows: List[Tuple[int, str, str]] = []
+
+        for team in results:
+            entry: int = team['entry']
+            hist: Dict[str, Any] = self.get_entry_history(entry)
+            current: List[Dict[str, Any]] = hist.get('current') or []
+            by_ev: Dict[int, Dict[str, Any]] = {int(r['event']): r for r in current}
+
+            row: Dict[str, Any] | None = by_ev.get(gw_number)
+            transfers: int = int(row.get('event_transfers') or 0) if row else 0
+            cost_pts: int = int(row.get('event_transfers_cost') or 0) if row else 0
+
+            sum_transfers += transfers
+            gw_transfer_rows.append(
+                (transfers, team['entry_name'], team.get('player_name', '') or '')
+            )
+
+            if transfers == 0:
+                ft_start: int = self._free_transfers_at_start_of_gw(by_ev, gw_number)
+                if ft_start < 5:
+                    save_count += 1
+
+            if cost_pts > 0:
+                penalties_count += 1
+                sum_penalty_cost += cost_pts
+
+        avg_transfers: float = round(sum_transfers / n, 2) if n else 0.0
+        avg_penalty: float = -1 * (
+            round(sum_penalty_cost / n, 2) if penalties_count else 0.0
+        )
+        save_pct: float = round((save_count / n) * 100, 2) if n else 0.0
+        pen_pct: float = round((penalties_count / n) * 100, 2) if n else 0.0
+
+        max_gw = max((r[0] for r in gw_transfer_rows), default=0)
+        top_gw = [r for r in gw_transfer_rows if r[0] == max_gw]
+        if max_gw == 0:
+            most_gw_transfers: Dict[str, Any] = {'count': 0, 'entry_name': '', 'manager_name': ''}
+        elif len(top_gw) == 1:
+            most_gw_transfers = {
+                'count': max_gw,
+                'entry_name': top_gw[0][1],
+                'manager_name': top_gw[0][2],
+            }
+        else:
+            most_gw_transfers = {
+                'count': max_gw,
+                'entry_name': f'{len(top_gw)} Teams',
+                'manager_name': '',
+            }
+
+        entry_ids = [team['entry'] for team in results]
+        in_counts, out_counts = self._aggregate_league_transfer_moves(entry_ids, gw_number)
+        self.ensure_bootstrap()
+
+        def resolve_players(raw: Dict[str, Any]) -> Dict[str, Any]:
+            players = []
+            for pid in raw['player_ids'][:5]:
+                pl = self.get_player(int(pid)) or {}
+                players.append({
+                    'player_id': int(pid),
+                    'web_name': pl.get('web_name', ''),
+                    'team_id': int(pl.get('team', 0)),
+                })
+            return {'players': players, 'count': raw['count']}
+
+        most_in = resolve_players(self._counter_top(in_counts))
+        most_out = resolve_players(self._counter_top(out_counts))
+
+        return {
+            'save_transfer_count': save_count,
+            'save_transfer_pct': save_pct,
+            'avg_transfers': avg_transfers,
+            'penalties_count': penalties_count,
+            'penalties_pct': pen_pct,
+            'avg_penalty_points': avg_penalty,
+            'most_gw_transfers': most_gw_transfers,
+            'most_transferred_in': most_in,
+            'most_transferred_out': most_out,
+        }
 
     def get_league_insights(self, league_id: int, gw_number: int) -> Dict[str, Any]:
         insights: Dict[str, Any] = {}
