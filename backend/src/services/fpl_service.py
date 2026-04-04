@@ -91,34 +91,28 @@ class FPLService:
         ]
         return sorted(players, key=lambda x: x['name'].lower())
 
-    async def search_entries_by_name(self, name: str, max_pages: int = 300) -> List[Dict[str, Any]]:
-        import httpx as _httpx
-        query = name.lower().strip()
-
-        async def fetch_page(client: _httpx.AsyncClient, page: int) -> List[Dict[str, Any]]:
-            try:
-                r = await client.get(
-                    f'{FPL_BASE}/leagues-classic/314/standings/?page_standings={page}',
-                    timeout=10,
-                    headers=DEFAULT_HEADERS,
-                )
-                return r.json().get('standings', {}).get('results', [])
-            except Exception:
-                return []
-
-        async with _httpx.AsyncClient(follow_redirects=True) as client:
-            pages = await asyncio.gather(*[fetch_page(client, p) for p in range(1, max_pages + 1)])
-
-        matches = []
-        for page_results in pages:
-            for r in page_results:
-                if query in r['entry_name'].lower() or query in r['player_name'].lower():
-                    matches.append({
-                        'entry': r['entry'],
-                        'entry_name': r['entry_name'],
-                        'player_name': r['player_name'],
-                    })
-        return matches
+    def search_entries_by_name(self, name: str, limit: int = 20) -> List[Dict[str, Any]]:
+        from src.db import get_collection
+        query = name.strip()
+        col = get_collection('fpl_users')
+        results = col.find(
+            {
+                'country': 'IL',
+                '$or': [
+                    {'team_name':         {'$regex': query, '$options': 'i'}},
+                    {'team_manager_name': {'$regex': query, '$options': 'i'}},
+                ],
+            },
+            {'_id': 0, 'team_id': 1, 'team_name': 1, 'team_manager_name': 1},
+        ).limit(limit)
+        return [
+            {
+                'entry':       r['team_id'],
+                'entry_name':  r['team_name'],
+                'player_name': r['team_manager_name'],
+            }
+            for r in results
+        ]
 
     def get_league_entries(self, league_id: int) -> List[Dict[str, Any]]:
         entries: List[Dict[str, Any]] = []

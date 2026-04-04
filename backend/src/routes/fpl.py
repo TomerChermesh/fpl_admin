@@ -8,10 +8,10 @@ fpl_service: FPLService = FPLService.get_instance()
 
 
 @router.get('/search-by-name')
-async def search_by_name(name: str = Query(..., min_length=2)):
+def search_by_name(name: str = Query(..., min_length=2)):
     try:
-        return await fpl_service.search_entries_by_name(name)
-    except RuntimeError as e:
+        return fpl_service.search_entries_by_name(name)
+    except Exception as e:
         raise HTTPException(status_code=502, detail=str(e))
 
 
