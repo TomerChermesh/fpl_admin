@@ -12,6 +12,7 @@ import CaptainsGrid from 'components/structure/CaptainsGrid'
 import ChipsGrid from 'components/structure/ChipsGrid'
 import TransfersGrid from 'components/structure/TransfersGrid'
 import SidebarPanel from 'components/structure/SidebarPanel'
+import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import type { ClassicLeague } from '../../types/fpl/leagues'
 
 
@@ -101,81 +102,58 @@ const Home: React.FC = () => {
         </Grid>
 
         <Grid item xs={12} sm={9}>
-          <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
-            <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: isMobile ? '100%' : 'auto' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography
-                  variant='h6'
-                  sx={{
-                    fontFamily: 'PremierLeagueBold',
-                    fontSize: { xs: '1rem', sm: '1.25rem' }
-                  }}
-                >
-                  Captains
-                </Typography>
-                {selectedLeague?.name && selectedGW && captains.length > 0 && (
-                  <CaptainsGrid
-                    captains={captains}
-                    loading={loading}
-                    totalTeams={selectedLeague.rank_count ?? 0}
-                    leagueName={selectedLeague.name}
-                    gameweek={selectedGW}
-                    chips={chips}
-                    showHeaderButton={true}
-                  />
-                )}
-              </Box>
-              {error ? (
-                <Typography color='error' sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
-                  {error}
-                </Typography>
-              ) : (
+          {(loading || captains.length === 0 || error) ? (
+            <Paper sx={{ width: '100%' }}>
+              <RightPanelOverlay loading={loading} hasData={captains.length > 0} error={error} />
+            </Paper>
+          ) : (
+            <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
+              <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: isMobile ? '100%' : 'auto' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography
+                    variant='h6'
+                    sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}
+                  >
+                    Captains
+                  </Typography>
+                  {selectedLeague?.name && selectedGW && (
+                    <CaptainsGrid
+                      captains={captains}
+                      loading={false}
+                      totalTeams={selectedLeague.rank_count ?? 0}
+                      leagueName={selectedLeague.name}
+                      gameweek={selectedGW}
+                      chips={chips}
+                      showHeaderButton={true}
+                    />
+                  )}
+                </Box>
                 <CaptainsGrid
                   captains={captains}
-                  loading={loading}
+                  loading={false}
                   totalTeams={selectedLeague?.rank_count ?? 0}
                   leagueName={selectedLeague?.name}
                   gameweek={selectedGW}
                   chips={chips}
                 />
-              )}
-            </Paper>
+              </Paper>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2 }, width: isMobile ? '100%' : 380 }}>
-              <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
-                <Typography
-                  variant='h6'
-                  fontFamily='PremierLeagueBold'
-                  sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}
-                >
-                  Chips
-                </Typography>
-                {error ? (
-                  <Typography color='error' sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
-                    {error}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2 }, width: isMobile ? '100%' : 380 }}>
+                <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
+                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
+                    Chips
                   </Typography>
-                ) : (
-                  <ChipsGrid chips={chips} loading={loading} totalTeams={selectedLeague?.rank_count ?? 0} />
-                )}
-              </Paper>
-              <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
-                <Typography
-                  variant='h6'
-                  fontFamily='PremierLeagueBold'
-                  sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}
-                >
-                  Transfers
-                </Typography>
-                {error ? (
-                  <Typography color='error' sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
-                    {error}
+                  <ChipsGrid chips={chips} loading={false} totalTeams={selectedLeague?.rank_count ?? 0} />
+                </Paper>
+                <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
+                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
+                    Transfers
                   </Typography>
-                ) : (
-                  <TransfersGrid stats={transferStats} loading={loading} />
-                )}
-              </Paper>
+                  <TransfersGrid stats={transferStats} loading={false} />
+                </Paper>
+              </Box>
             </Box>
-          </Box>
+          )}
         </Grid>
       </Grid>
     </Container>

@@ -7,6 +7,7 @@ import type { Chip } from 'types/fpl/chips'
 import { formatDecimal } from '../../utils/numbers'
 import { exportLeagueInsightsImage } from '../../utils/exportImage'
 import { shirtImageSrc } from 'utils/shirtSrc'
+import { colors } from 'constants/colors'
 
 interface Props {
   captains: Captain[]
@@ -31,6 +32,7 @@ const CaptainsGrid: React.FC<Props> = ({
   showHeaderButton = false
 }) => {
   const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
   const [exporting, setExporting] = React.useState(false)
@@ -43,14 +45,13 @@ const CaptainsGrid: React.FC<Props> = ({
 
     setExporting(true)
     try {
-      const isDarkMode = theme.palette.mode === 'dark'
       await exportLeagueInsightsImage({
         leagueName,
         gameweek,
         captains,
         chips: chips ?? [],
         totalTeams,
-        isDarkMode,
+        isDarkMode: isDark,
       })
       if (onExport) {
         onExport()
@@ -177,9 +178,9 @@ const CaptainsGrid: React.FC<Props> = ({
           disabled={exporting || loading}
           size="small"
           sx={{
-            color: theme.palette.mode === 'dark' ? '#fff' : '#000',
+            color: isDark ? colors.WHITE : colors.ALMOST_BLACK,
             '&:hover': {
-              backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)'
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)'
             }
           }}
         >
@@ -191,8 +192,6 @@ const CaptainsGrid: React.FC<Props> = ({
 
   // Must match column `width` for team_code — second column sticks at end of first column
   const shirtColWidth = isMobile ? 36 : 48
-  const bg = theme.palette.background.paper
-  const shadow = `2px 0 4px -2px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)'}`
 
   return (
     <Box
@@ -224,8 +223,7 @@ const CaptainsGrid: React.FC<Props> = ({
         '& .MuiDataGrid-cell[data-field="team_code"], & .MuiDataGrid-columnHeader[data-field="team_code"]': {
           position: 'sticky',
           left: 0,
-          zIndex: 6,
-          backgroundColor: bg,
+          zIndex: 6
         },
         '& .MuiDataGrid-cell[data-field="team_code"]': {
           overflow: 'hidden',
@@ -236,9 +234,7 @@ const CaptainsGrid: React.FC<Props> = ({
         '& .MuiDataGrid-cell[data-field="web_name"], & .MuiDataGrid-columnHeader[data-field="web_name"]': {
           position: 'sticky',
           left: shirtColWidth,
-          zIndex: 5,
-          backgroundColor: bg,
-          boxShadow: shadow,
+          zIndex: 5
         },
         '& .MuiDataGrid-cell[data-field="web_name"]': {
           overflow: 'visible',
