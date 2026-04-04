@@ -1,5 +1,12 @@
 import type { ClassicLeague } from './leagues'
 
+export interface TeamSummary {
+  id: number
+  name: string
+  short_name: string
+  code: number
+}
+
 export interface TeamData {
   id: number,
   joined_time: string,

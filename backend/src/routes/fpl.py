@@ -39,10 +39,23 @@ def get_players():
         raise HTTPException(status_code=502, detail=str(e))
 
 
-@router.get('/captains/{league_id}/{gw_number}')
-def get_league_captains(league_id: int, gw_number: int, excluded: List[int] = Query(default=[])):
+@router.get('/teams')
+def get_teams():
     try:
-        return fpl_service.get_league_captains(league_id, gw_number, excluded)
+        return fpl_service.get_teams_summary()
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.get('/captains/{league_id}/{gw_number}')
+def get_league_captains(
+    league_id: int,
+    gw_number: int,
+    excluded: List[int] = Query(default=[]),
+    excluded_teams: List[int] = Query(default=[]),
+):
+    try:
+        return fpl_service.get_league_captains(league_id, gw_number, excluded, excluded_teams)
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e))
 

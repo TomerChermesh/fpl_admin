@@ -87,13 +87,16 @@ const CaptainsGrid: React.FC<Props> = ({
       filterable: false,
       disableColumnMenu: true,
       renderCell: (params) => {
-        const tid = params.row.team as number
-        if (tid == null) return null
+        const tid = params.row.team as number | undefined
+        const shirtId = tid ?? 0
+        const scale = shirtId === 0 ? 1.6 : 1
+        const w = Math.round((isMobile ? 16 : 22) * scale)
+        const h = Math.round((isMobile ? 20 : 28) * scale)
         return (
           <img
-            src={shirtImageSrc(tid)}
+            src={shirtImageSrc(shirtId)}
             alt='shirt'
-            style={{ width: isMobile ? 16 : 24, height: isMobile ? 16 : 24, objectFit: 'contain', display: 'block' }}
+            style={{ width: w, height: h, objectFit: 'contain', display: 'block' }}
           />
         )
       },

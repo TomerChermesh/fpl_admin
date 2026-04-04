@@ -91,6 +91,19 @@ class FPLService:
         ]
         return sorted(players, key=lambda x: x['name'].lower())
 
+    def get_teams_summary(self) -> List[Dict[str, Any]]:
+        self.ensure_bootstrap()
+        teams = [
+            {
+                'id': t['id'],
+                'name': t.get('name', ''),
+                'short_name': t.get('short_name', ''),
+                'code': t.get('code', 0),
+            }
+            for t in (self.teams or [])
+        ]
+        return sorted(teams, key=lambda x: x['name'].lower())
+
     def search_entries_by_name(self, name: str, limit: int = 20) -> List[Dict[str, Any]]:
         from src.db import get_collection
         query = name.strip()
@@ -202,11 +215,21 @@ class FPLService:
 
         return {}
 
+    def _is_excluded(
+        self, player: Dict[str, Any], excluded_ids: List[int], excluded_team_ids: List[int]
+    ) -> bool:
+        return player.get('id') in excluded_ids or player.get('team') in excluded_team_ids
+
     def get_fpl_team_captain_with_exclusions(
-        self, team_id: int, gw_number: int, excluded_ids: List[int]
+        self,
+        team_id: int,
+        gw_number: int,
+        excluded_ids: List[int],
+        excluded_team_ids: Optional[List[int]] = None,
     ) -> Dict[str, Any]:
         self.ensure_bootstrap()
         gw_team_data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
+        exc_teams: List[int] = excluded_team_ids or []
 
         captain_pick: Optional[Dict[str, Any]] = None
         vice_pick: Optional[Dict[str, Any]] = None
@@ -219,29 +242,38 @@ class FPLService:
 
         if captain_pick:
             captain_player = self.get_player(captain_pick['element']) or {}
-            if captain_player.get('id') not in excluded_ids:
+            if not self._is_excluded(captain_player, excluded_ids, exc_teams):
                 captain_player = dict(captain_player)
                 captain_player['multiplier'] = captain_pick.get('multiplier', 1)
                 return captain_player
 
         if vice_pick:
             vice_player = self.get_player(vice_pick['element']) or {}
-            if vice_player.get('id') not in excluded_ids:
+            if not self._is_excluded(vice_player, excluded_ids, exc_teams):
                 vice_player = dict(vice_player)
                 vice_player['multiplier'] = vice_pick.get('multiplier', 1)
                 return vice_player
 
         return {'web_name': 'No Captain', 'id': -1, '_no_captain': True}
 
-    def get_league_captains(self, league_id: int, gw_number: int, excluded_ids: Optional[List[int]] = None) -> List[Dict[str, Any]]:
+    def get_league_captains(
+        self,
+        league_id: int,
+        gw_number: int,
+        excluded_ids: Optional[List[int]] = None,
+        excluded_team_ids: Optional[List[int]] = None,
+    ) -> List[Dict[str, Any]]:
         captains: Dict[str, Any] = {}
         data: Dict[str, Any] = self.get_league(league_id)
         no_captain_count: int = 0
         excluded: List[int] = excluded_ids or []
+        exc_teams: List[int] = excluded_team_ids or []
 
         for team in data['standings']['results']:
-            if excluded:
-                player: Dict[str, Any] = self.get_fpl_team_captain_with_exclusions(team['entry'], gw_number, excluded)
+            if excluded or exc_teams:
+                player: Dict[str, Any] = self.get_fpl_team_captain_with_exclusions(
+                    team['entry'], gw_number, excluded, exc_teams
+                )
             else:
                 player = self.get_fpl_team_captain(team['entry'], gw_number)
 

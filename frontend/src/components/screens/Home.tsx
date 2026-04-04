@@ -5,6 +5,7 @@ import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
 import { getLeagueCaptains, getLeagueChips, getLeagueTransferStats } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
+import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
@@ -30,6 +31,7 @@ const Home: React.FC = () => {
   const [selectedLeague, setSelectedLeague] = useState<ClassicLeague | null>(leagues.length > 0 ? leagues[0] as ClassicLeague : null)
   const [selectedGW, setSelectedGW] = useState<string>(gws.length > 0 ? gws[0].toString() : '')
   const [excludedPlayers, setExcludedPlayers] = useState<PlayerSummary[]>([])
+  const [excludedTeams, setExcludedTeams] = useState<TeamSummary[]>([])
 
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
@@ -45,9 +47,10 @@ const Home: React.FC = () => {
       const leagueId: number = Number(selectedLeague.id)
       const gwId: number = Number(selectedGW)
       const excludedIds: number[] = excludedPlayers.map(p => p.id)
+      const excludedTeamIds: number[] = excludedTeams.map(t => t.id)
 
       const [captainsRes, chipsRes, transfersRes] = await Promise.all([
-          getLeagueCaptains(leagueId, gwId, excludedIds),
+          getLeagueCaptains(leagueId, gwId, excludedIds, excludedTeamIds),
           getLeagueChips(leagueId, gwId),
           getLeagueTransferStats(leagueId, gwId),
         ])
@@ -90,6 +93,8 @@ const Home: React.FC = () => {
             setSelectedGW={setSelectedGW}
             excludedPlayers={excludedPlayers}
             setExcludedPlayers={setExcludedPlayers}
+            excludedTeams={excludedTeams}
+            setExcludedTeams={setExcludedTeams}
             onCalculate={handleCalculate}
             isMobile={isMobile}
           />

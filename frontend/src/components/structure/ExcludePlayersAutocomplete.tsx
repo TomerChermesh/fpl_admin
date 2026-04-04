@@ -12,6 +12,7 @@ import type { PlayerSummary } from 'types/fpl/elements'
 import { getPlayers } from 'api/league'
 import { filterPlayers } from 'utils/players'
 import { shirtImageSrc } from 'utils/shirtSrc'
+import { colors } from 'constants/colors'
 
 interface ExcludePlayersAutocompleteProps {
   excludedPlayers: PlayerSummary[]
@@ -95,29 +96,37 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
           )
         }}
         renderTags={(tagValue, getTagProps) =>
-          tagValue.map((option, index) => {
-            const { key, ...tagProps } = getTagProps({ index })
-            return (
-              <Chip
-                key={key}
-                {...tagProps}
-                size='small'
-                avatar={
-                  <Box
-                    component='img'
-                    src={shirtImageSrc(option.team_id)}
-                    alt={option.team_name}
-                    sx={{ width: 16, height: 20, objectFit: 'contain' }}
-                  />
-                }
-                label={
-                  <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem' }}>
-                    {option.name}
-                  </Typography>
-                }
-              />
-            )
-          })
+          tagValue.length <= 2 ? (
+            tagValue.map((option, index) => {
+              const { key, ...tagProps } = getTagProps({ index })
+              return (
+                <Chip
+                  key={key}
+                  {...tagProps}
+                  size='small'
+                  avatar={
+                    <Box
+                      component='img'
+                      src={shirtImageSrc(option.team_id)}
+                      alt={option.team_name}
+                      sx={{ width: 16, height: 20, objectFit: 'contain' }}
+                    />
+                  }
+                  label={
+                    <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem' }}>
+                      {option.name}
+                    </Typography>
+                  }
+                />
+              )
+            })
+          ) : (
+            <Box sx={{ display: 'flex', backgroundColor: '#f0f0f0', borderRadius: 3, alignItems: 'center', gap: 0.25, ml: 0.5 }}>
+              <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.8em', color: colors.ALMOST_BLACK, lineHeight: 1, p: 1 }}>
+                {tagValue.length} players excluded
+              </Typography>
+            </Box>
+          )
         }
       />
     </Paper>

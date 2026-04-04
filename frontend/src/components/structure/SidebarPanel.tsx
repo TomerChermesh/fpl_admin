@@ -1,11 +1,12 @@
 import React from 'react'
 import { Box, Button, Paper, Typography } from '@mui/material'
 import type { ClassicLeague } from 'types/fpl/leagues'
-import type { TeamData } from 'types/fpl/teams'
+import type { TeamData, TeamSummary } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
 import LeagueSelect from 'components/structure/LeagueSelect'
 import GWSelect from 'components/structure/GWSelect'
 import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
+import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
 
 interface SidebarPanelProps {
   userTeamData: TeamData | null
@@ -17,6 +18,8 @@ interface SidebarPanelProps {
   setSelectedGW: (gw: string) => void
   excludedPlayers: PlayerSummary[]
   setExcludedPlayers: (players: PlayerSummary[]) => void
+  excludedTeams: TeamSummary[]
+  setExcludedTeams: (teams: TeamSummary[]) => void
   onCalculate: () => void
   isMobile: boolean
 }
@@ -40,6 +43,8 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   setSelectedGW,
   excludedPlayers,
   setExcludedPlayers,
+  excludedTeams,
+  setExcludedTeams,
   onCalculate,
   isMobile,
 }) => {
@@ -151,7 +156,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
             />
           </Box>
 
-          {/* Row 2: 30% | 70% */}
+          {/* Row 2: GW | Exclude Teams */}
           <Box sx={{ gridColumn: 'span 3' }}>
             <GWSelect
               gws={gws}
@@ -161,13 +166,19 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
             />
           </Box>
           <Box sx={{ gridColumn: 'span 7' }}>
-            <ExcludePlayersAutocomplete
-              excludedPlayers={excludedPlayers}
-              setExcludedPlayers={setExcludedPlayers}
+            <ExcludeTeamsAutocomplete
+              excludedTeams={excludedTeams}
+              setExcludedTeams={setExcludedTeams}
               isMobile={isMobile}
             />
           </Box>
         </Box>
+
+        <ExcludePlayersAutocomplete
+          excludedPlayers={excludedPlayers}
+          setExcludedPlayers={setExcludedPlayers}
+          isMobile={isMobile}
+        />
 
         {calculateButton}
       </>
@@ -183,12 +194,23 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         setSelectedLeague={setSelectedLeague}
         isMobile={isMobile}
       />
-      <GWSelect
-        gws={gws}
-        selectedGW={selectedGW}
-        setSelectedGW={setSelectedGW}
-        isMobile={isMobile}
-      />
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'stretch', mb: 2 }}>
+        <Box sx={{ flexShrink: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
+          <GWSelect
+            gws={gws}
+            selectedGW={selectedGW}
+            setSelectedGW={setSelectedGW}
+            isMobile={isMobile}
+          />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
+          <ExcludeTeamsAutocomplete
+            excludedTeams={excludedTeams}
+            setExcludedTeams={setExcludedTeams}
+            isMobile={isMobile}
+          />
+        </Box>
+      </Box>
       <ExcludePlayersAutocomplete
         excludedPlayers={excludedPlayers}
         setExcludedPlayers={setExcludedPlayers}
