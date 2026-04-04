@@ -80,7 +80,7 @@ const CaptainsGrid: React.FC<Props> = ({
       field: 'team_code',
       headerName: '',
       // 24px image + cell padding — 30px caused overflow into Player + sticky overlap
-      width: isMobile ? 44 : 50,
+      width: isMobile ? 36 : 48,
       align: 'center',
       headerAlign: 'center',
       sortable: false,
@@ -93,7 +93,7 @@ const CaptainsGrid: React.FC<Props> = ({
           <img
             src={shirtImageSrc(tid)}
             alt='shirt'
-            style={{ width: isMobile ? 24 : 32, height: isMobile ? 24 : 32, objectFit: 'contain', display: 'block' }}
+            style={{ width: isMobile ? 16 : 24, height: isMobile ? 16 : 24, objectFit: 'contain', display: 'block' }}
           />
         )
       },
@@ -187,7 +187,7 @@ const CaptainsGrid: React.FC<Props> = ({
   }
 
   // Must match column `width` for team_code — second column sticks at end of first column
-  const shirtColWidth = isMobile ? 44 : 50
+  const shirtColWidth = isMobile ? 36 : 48
   const bg = theme.palette.background.paper
   const shadow = `2px 0 4px -2px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)'}`
 
@@ -255,7 +255,7 @@ const CaptainsGrid: React.FC<Props> = ({
         hideFooter
         initialState={{ sorting: { sortModel: [{ field: 'count', sort: 'desc' }] } }}
         autoHeight
-        density={isMobile ? 'compact' : 'standard'}
+        rowHeight={isMobile ? 36 : 44}
         sx={{
           minWidth: isMobile ? 580 : 800,
           ...(isMobile && {

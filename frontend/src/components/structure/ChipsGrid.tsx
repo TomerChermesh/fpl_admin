@@ -91,7 +91,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         sortingOrder={['desc', 'asc']}
         autoHeight
         initialState={{sorting: { sortModel: [{ field: 'count', sort: 'desc' }] }}}
-        density={isMobile ? 'compact' : 'standard'}
+        rowHeight={isMobile ? 36 : 44}
       />
     </Box>
   )
