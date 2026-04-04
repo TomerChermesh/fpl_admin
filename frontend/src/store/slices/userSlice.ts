@@ -12,10 +12,13 @@ export const userSlice = createSlice({
   reducers: {
     setTeamData: (state, action: PayloadAction<TeamData>): void => {
       state.teamData = action.payload
-    }
+    },
+    clearTeamData: (state): void => {
+      state.teamData = null
+    },
   }
 })
 
-export const { setTeamData } = userSlice.actions
+export const { setTeamData, clearTeamData } = userSlice.actions
 
 export default userSlice.reducer
