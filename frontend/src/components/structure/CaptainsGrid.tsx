@@ -4,7 +4,6 @@ import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import DownloadIcon from '@mui/icons-material/Download'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { formatDecimal } from '../../utils/numbers'
 import { exportLeagueInsightsImage } from '../../utils/exportImage'
 import { shirtImageSrc } from 'utils/shirtSrc'
@@ -16,7 +15,6 @@ interface Props {
   leagueName?: string
   gameweek?: string
   chips?: Chip[]
-  transferStats?: LeagueTransferStats | null
   onExport?: () => void
   showHeaderButton?: boolean
 }
@@ -29,7 +27,6 @@ const CaptainsGrid: React.FC<Props> = ({
   leagueName,
   gameweek,
   chips,
-  transferStats,
   onExport,
   showHeaderButton = false
 }) => {
@@ -52,7 +49,6 @@ const CaptainsGrid: React.FC<Props> = ({
         gameweek,
         captains,
         chips: chips ?? [],
-        transferStats: transferStats ?? null,
         totalTeams,
         isDarkMode,
       })

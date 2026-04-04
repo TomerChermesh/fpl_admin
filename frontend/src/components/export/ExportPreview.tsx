@@ -1,7 +1,6 @@
 import React from 'react'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { CHIP_LABEL, CHIP_ICON } from 'types/fpl/chips'
 import { formatDecimal } from 'utils/numbers'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
@@ -12,7 +11,6 @@ interface ExportPreviewProps {
   gameweek: string
   captains: Captain[]
   chips: Chip[]
-  transferStats?: LeagueTransferStats | null
   totalTeams: number
   isDarkMode?: boolean
   shirtImages?: Record<number, string>
@@ -23,7 +21,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   gameweek,
   captains,
   chips,
-  transferStats = null,
   totalTeams,
   isDarkMode = false,
   shirtImages = {}
@@ -289,7 +286,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
           padding: '16px',
           boxShadow: paperShadow,
           display: 'flex',
-          flexDirection: transferStats ? 'row' : 'column',
+          flexDirection: 'column',
           gap: '14px',
           alignItems: 'flex-start'
         }}
@@ -425,106 +422,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
           </div>
         </div>
 
-        {transferStats && (
-          <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
-            <h3
-              style={{
-                margin: '0 0 10px 0',
-                fontSize: '16px',
-                fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-                color: textColor,
-                fontWeight: 500
-              }}
-            >
-              Transfers
-            </h3>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: '8px'
-              }}
-            >
-              {[
-                {
-                  key: 'save',
-                  label: 'Save transfer',
-                  value: `${transferStats.save_transfer_count} / ${formatDecimal(transferStats.save_transfer_pct)}%`,
-                  bg: isDarkMode ? 'rgba(49,175,180,0.2)' : 'rgba(49,175,180,0.2)',
-                  border: '1px solid rgba(49,175,180,0.35)'
-                },
-                {
-                  key: 'avgtr',
-                  label: 'Avg. Transfers made',
-                  value: formatDecimal(transferStats.avg_transfers),
-                  bg: isDarkMode ? 'rgba(91,127,209,0.18)' : 'rgba(91,127,209,0.18)',
-                  border: '1px solid rgba(91,127,209,0.35)'
-                },
-                {
-                  key: 'pen',
-                  label: 'Penalties taken',
-                  value: `${transferStats.penalties_count} / ${formatDecimal(transferStats.penalties_pct)}%`,
-                  bg: isDarkMode ? 'rgba(180,54,49,0.22)' : 'rgba(180,54,49,0.22)',
-                  border: '1px solid rgba(180,54,49,0.35)'
-                },
-                {
-                  key: 'avgpen',
-                  label: 'Avg. penalty taken',
-                  value:
-                    transferStats.penalties_count > 0
-                      ? formatDecimal(transferStats.avg_penalty_points)
-                      : '—',
-                  bg: isDarkMode ? 'rgba(255,183,77,0.18)' : 'rgba(255,183,77,0.22)',
-                  border: '1px solid rgba(255,183,77,0.35)'
-                }
-              ].map((tile) => (
-                <div
-                  key={tile.key}
-                  style={{
-                    borderRadius: '12px',
-                    padding: '10px 10px 12px',
-                    backgroundColor: tile.bg,
-                    border: tile.border,
-                    boxSizing: 'border-box',
-                    minHeight: '86px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between'
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: '9px',
-                      fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.04em',
-                      color: textColor,
-                      opacity: 0.85,
-                      lineHeight: 1.2
-                    }}
-                  >
-                    {tile.label}
-                  </div>
-                  <div
-                    style={{
-                      marginTop: '8px',
-                      borderRadius: '999px',
-                      padding: '6px 10px',
-                      display: 'inline-block',
-                      alignSelf: 'flex-start',
-                      backgroundColor: isDarkMode ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.75)',
-                      fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-                      fontSize: '0.8125rem',
-                      color: textColor
-                    }}
-                  >
-                    {tile.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       <div

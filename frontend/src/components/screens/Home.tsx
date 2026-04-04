@@ -3,13 +3,11 @@ import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
-import { getLeagueCaptains, getLeagueChips, getLeagueTransferStats } from 'api/league'
+import { getLeagueCaptains, getLeagueChips } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
 import ChipsGrid from 'components/structure/ChipsGrid'
-import TransfersGrid from 'components/structure/TransfersGrid'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import type { ClassicLeague } from '../../types/fpl/leagues'
 
@@ -35,7 +33,6 @@ const Home: React.FC = () => {
   const [error, setError] = useState<string>('')
   const [captains, setCaptains] = useState<Captain[]>([])
   const [chips, setChips] = useState<Chip[]>([])
-  const [transferStats, setTransferStats] = useState<LeagueTransferStats | null>(null)
 
   const handleCalculate = async () => {
     if (!selectedLeague || !selectedGW) return
@@ -46,25 +43,20 @@ const Home: React.FC = () => {
       const gwId: number = Number(selectedGW)
       const excludedIds: number[] = excludedPlayers.map(p => p.id)
 
-      const [captainsRes, chipsRes, transfersRes] = await Promise.all([
+      const [captainsRes, chipsRes] = await Promise.all([
           getLeagueCaptains(leagueId, gwId, excludedIds),
           getLeagueChips(leagueId, gwId),
-          getLeagueTransferStats(leagueId, gwId)
         ])
-
 
       if (!captainsRes) throw new Error('No GW data')
       if (!chipsRes) throw new Error('No GW data')
-      if (!transfersRes) throw new Error('No GW stats')
 
       setCaptains(captainsRes)
       setChips(chipsRes)
-      setTransferStats(transfersRes)
     } catch (e: any) {
       setError(e?.message || 'Failed to fetch')
       setCaptains([])
       setChips([])
-      setTransferStats(null)
     } finally {
       setLoading(false)
     }
@@ -117,7 +109,6 @@ const Home: React.FC = () => {
                     leagueName={selectedLeague.name}
                     gameweek={selectedGW}
                     chips={chips}
-                    transferStats={transferStats}
                     showHeaderButton={true}
                   />
                 )}
@@ -134,7 +125,6 @@ const Home: React.FC = () => {
                   leagueName={selectedLeague?.name}
                   gameweek={selectedGW}
                   chips={chips}
-                  transferStats={transferStats}
                 />
               )}
             </Paper>
@@ -154,22 +144,6 @@ const Home: React.FC = () => {
                   </Typography>
                 ) : (
                   <ChipsGrid chips={chips} loading={loading} totalTeams={selectedLeague?.rank_count ?? 0} />
-                )}
-              </Paper>
-              <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
-                <Typography
-                  variant='h6'
-                  fontFamily='PremierLeagueBold'
-                  sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}
-                >
-                  Transfers
-                </Typography>
-                {error ? (
-                  <Typography color='error' sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
-                    {error}
-                  </Typography>
-                ) : (
-                  <TransfersGrid stats={transferStats} loading={loading} />
                 )}
               </Paper>
             </Box>

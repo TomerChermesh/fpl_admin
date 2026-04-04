@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import ExportPreview from '../components/export/ExportPreview'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { domToPng } from 'modern-screenshot'
 import { colors } from 'constants/colors'
 import { shirtImageSrc } from 'utils/shirtSrc'
@@ -13,7 +12,6 @@ interface ExportData {
   gameweek: string
   captains: Captain[]
   chips: Chip[]
-  transferStats?: LeagueTransferStats | null
   totalTeams: number
   isDarkMode?: boolean
 }
@@ -77,7 +75,6 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
         gameweek: data.gameweek,
         captains: data.captains,
         chips: data.chips,
-        transferStats: data.transferStats ?? null,
         totalTeams: data.totalTeams,
         isDarkMode: data.isDarkMode ?? false,
         shirtImages
