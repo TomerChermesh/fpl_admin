@@ -1,4 +1,4 @@
-import { Avatar, Box, Paper, Typography } from '@mui/material'
+import { Avatar, Box, Paper, Typography, useTheme } from '@mui/material'
 import { colors } from 'constants/colors'
 import React from 'react'
 
@@ -8,7 +8,11 @@ interface FeatureCardProps {
   description: string
 }
 
-const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) => (
+const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
+
+  return (
   <Paper
     elevation={2}
     sx={{
@@ -18,6 +22,8 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) =
       display: 'flex',
       flexDirection: 'column',
       gap: 1,
+      backgroundColor: isDark ? colors.ALMOST_BLACK : colors.WHITE,
+      backgroundImage: 'none',
       transition: 'box-shadow 0.2s',
       '&:hover': { boxShadow: 6 },
     }}
@@ -47,6 +53,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) =
       {description}
     </Typography>
   </Paper>
-)
+  )
+}
 
 export default FeatureCard

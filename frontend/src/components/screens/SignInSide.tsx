@@ -69,7 +69,7 @@ const SignInSide: React.FC = () => {
         </Typography>
         <Typography
           fontFamily='PremierLeagueBold'
-          sx={{ fontSize: { xs: '0.9rem', sm: '1rem' }, color: 'text.primary' }}
+          sx={{ fontSize: { xs: '0.9rem', sm: '1rem' }, color: isDark ? colors.MOONSTONE : colors.ALMOST_BLACK, }}
         >
           Get your FPL mini-leagues gameweek insights easily
         </Typography>

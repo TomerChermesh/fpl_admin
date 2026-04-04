@@ -11,6 +11,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  useTheme,
 } from '@mui/material'
 import { getTeamData, searchByName, type EntrySearchResult } from 'api/team'
 import { colors } from 'constants/colors'
@@ -36,6 +37,9 @@ const LoginCard: React.FC = () => {
   const [searching, setSearching] = useState(false)
   const [loggingIn, setLoggingIn] = useState(false)
   const [error, setError] = useState('')
+
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -97,16 +101,16 @@ const LoginCard: React.FC = () => {
         flex: 1,
         borderRadius: 3,
         p: { xs: 3, sm: 4 },
-        borderTop: `5px solid ${colors.MOONSTONE}`,
         display: 'flex',
         flexDirection: 'column',
         backgroundImage: 'none',
+        backgroundColor: isDark ? colors.ALMOST_BLACK : colors.WHITE,
       }}
     >
       <Typography
         fontFamily='PremierLeagueBold'
         component='h2'
-        sx={{ color: colors.MOONSTONE, textAlign: 'center', mb: 2.5, fontSize: '1.35rem' }}
+        sx={{ color: isDark ? colors.WHITE : colors.ALMOST_BLACK, textAlign: 'center', mb: 2.5, fontSize: '1.35rem' }}
       >
         Access Your Mini-League
       </Typography>
