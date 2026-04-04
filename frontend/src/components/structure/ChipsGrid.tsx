@@ -32,7 +32,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         flex: 1,
         minWidth: isMobile ? 100 : 120,
         align: 'left',
-        headerAlign: 'left',
+        headerAlign: 'center',
         renderCell: (params) => {
           const icon = CHIP_ICON[params.row.chip as ChipType]
           return (
