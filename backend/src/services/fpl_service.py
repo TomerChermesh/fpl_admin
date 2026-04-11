@@ -10,6 +10,9 @@ import requests
 
 from src.constants.fpl import TRIPLE_CAPTAIN_MULTIPLIER
 from src.db import get_collection
+from src.logger import AppLogger
+
+logger = AppLogger.get()
 
 
 DEFAULT_HEADERS = {
@@ -52,6 +55,7 @@ class FPLService:
                 response: requests.Response = requests.get(url, headers=DEFAULT_HEADERS, timeout=10)
                 if response.status_code == 200:
                     return response.json()
+                logger.warning(f'HTTP {response.status_code} for {url} (attempt {i+1}/{retries})')
                 if response.status_code in (403, 429) or 500 <= response.status_code < 600:
                     last_err = RuntimeError(f'{error_msg}: HTTP {response.status_code}')
                     time.sleep(backoff * (i + 1))
@@ -59,8 +63,10 @@ class FPLService:
                 response.raise_for_status()
                 return response.json()
             except requests.RequestException as e:
+                logger.warning(f'Request failed for {url} (attempt {i+1}/{retries}): {e}')
                 last_err = e
                 time.sleep(backoff * (i + 1))
+        logger.error(f'All retries exhausted for {url}: {last_err}')
         raise RuntimeError(f'{error_msg}: {last_err}')
 
     def get_bootstrap_static(self) -> Dict[str, Any]:
@@ -73,9 +79,11 @@ class FPLService:
 
     def ensure_bootstrap(self) -> None:
         if self.elements is None or self.teams is None:
+            logger.info('Fetching bootstrap-static from FPL')
             data = self.get_bootstrap_static()
             self.elements = data.get('elements', [])
             self.teams = data.get('teams', [])
+            logger.info(f'Loaded {len(self.elements or [])} players, {len(self.teams or [])} teams')
 
     def get_players_summary(self) -> List[Dict[str, Any]]:
         self.ensure_bootstrap()
@@ -109,7 +117,6 @@ class FPLService:
         return sorted(teams, key=lambda x: x['name'].lower())
 
     def search_entries_by_name(self, name: str, limit: int = 20) -> List[Dict[str, Any]]:
-        from src.db import get_collection
         query = name.strip()
         col = get_collection('fpl_users')
         results = col.find(
@@ -122,7 +129,7 @@ class FPLService:
             },
             {'_id': 0, 'team_id': 1, 'team_name': 1, 'team_manager_name': 1},
         ).limit(limit)
-        return [
+        entries = [
             {
                 'entry':       r['team_id'],
                 'entry_name':  r['team_name'],
@@ -130,6 +137,7 @@ class FPLService:
             }
             for r in results
         ]
+        return entries
 
     def get_league_entries(self, league_id: int) -> List[Dict[str, Any]]:
         entries: List[Dict[str, Any]] = []
@@ -146,6 +154,7 @@ class FPLService:
             if not standings.get('has_next'):
                 break
             page += 1
+        logger.info(f'league {league_id}: {len(entries)} entries fetched')
         return entries
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
@@ -155,18 +164,19 @@ class FPLService:
             {'_id': 0},
         )
         if cached:
+            logger.info(f'team_id={team_id} served from DB cache')
             cached.pop('cached_at', None)
             return cached
 
+        logger.info(f'team_id={team_id} fetching from FPL')
         url: str = f'{FPL_BASE}/entry/{team_id}'
         error_msg: str = f'Failed to fetch team {team_id} from FPL API'
         data = self.get_request(url, error_msg)
 
-        col.update_one(
-            {'id': team_id},
-            {'$set': {**data, 'cached_at': time.time()}},
-            upsert=True,
-        )
+        if not data.get('id'):
+            logger.warning(f'FPL returned no id for team_id={team_id}: {data}')
+
+        col.update_one({'id': team_id}, {'$set': {**data, 'cached_at': time.time()}}, upsert=True)
         get_collection('fpl_users').update_one(
             {'team_id': team_id},
             {'$set': {
@@ -176,6 +186,7 @@ class FPLService:
             }},
             upsert=True,
         )
+        logger.info(f'team_id={team_id} fetched and cached: "{data.get("name", "")}"')
         return data
 
     def get_league(self, league_id: int) -> Dict[str, Any]:
@@ -186,6 +197,8 @@ class FPLService:
         url: str = f'{FPL_BASE}/leagues-classic/{league_id}/standings'
         error_msg: str = f'Failed to fetch league {league_id} from FPL API'
         data = self.get_request(url, error_msg)
+        n_teams = len(data.get('standings', {}).get('results', []))
+        logger.info(f'league_id={league_id} fetched: {n_teams} teams')
         self._league_cache[league_id] = {'data': data, 'fetched_at': now}
         return data
 
@@ -533,10 +546,14 @@ class FPLService:
         excluded_ids: Optional[List[int]] = None,
         excluded_team_ids: Optional[List[int]] = None,
     ) -> Dict[str, Any]:
+        logger.info(f'league_id={league_id} gw={gw_number} started')
+        start = time.time()
         results = self.get_league(league_id)['standings']['results']
         captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
         chips = self.get_league_chips(league_id, gw_number, results=results)
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
+        elapsed = (time.time() - start) * 1000
+        logger.info(f'league_id={league_id} gw={gw_number} done in {elapsed:.0f}ms')
         return {'captains': captains, 'chips': chips, 'transfers': transfers}
 
 

@@ -1,7 +1,12 @@
-from fastapi import FastAPI
+import time
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.routes import fpl
+from src.logger import AppLogger
+
+logger = AppLogger.get()
 
 
 def create_app() -> FastAPI:
@@ -15,6 +20,15 @@ def create_app() -> FastAPI:
         allow_headers=['*'],
     )
 
+    @fast_api_app.middleware('http')
+    async def log_requests(request: Request, call_next):
+        start = time.time()
+        logger.info(f'→ {request.method} {request.url.path}')
+        response = await call_next(request)
+        elapsed = (time.time() - start) * 1000
+        logger.info(f'← {request.method} {request.url.path} {response.status_code} ({elapsed:.0f}ms)')
+        return response
+
     fast_api_app.include_router(fpl.router)
 
     @fast_api_app.get('/')
@@ -23,6 +37,7 @@ def create_app() -> FastAPI:
 
     @fast_api_app.get('/health')
     def _health_check() -> dict:
+        logger.info('Health check called')
         return {'status': 'healthy'}
 
     return fast_api_app
