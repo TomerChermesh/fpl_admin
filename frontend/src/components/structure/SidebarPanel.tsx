@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Button, Paper, Typography } from '@mui/material'
+import { Box, Button, Paper, Typography, useTheme } from '@mui/material'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData, TeamSummary } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
@@ -7,6 +7,7 @@ import LeagueSelect from 'components/structure/LeagueSelect'
 import GWSelect from 'components/structure/GWSelect'
 import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
 import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
+import { colors } from 'constants/colors'
 
 interface SidebarPanelProps {
   userTeamData: TeamData | null
@@ -22,6 +23,8 @@ interface SidebarPanelProps {
   setExcludedTeams: (teams: TeamSummary[]) => void
   onCalculate: () => void
   isMobile: boolean
+  lastUpdated: number | null
+  fromCache: boolean
 }
 
 const iso2ToFlag = (iso2?: string): string => {
@@ -47,7 +50,11 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   setExcludedTeams,
   onCalculate,
   isMobile,
+  lastUpdated,
+  fromCache,
 }) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
   const teamInfoContent = userTeamData ? (
     <>
       <Typography
@@ -107,22 +114,36 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
     </Box>
   )
 
-  const calculateButton = (
-    <Button
-      variant='contained'
-      onClick={onCalculate}
-      fullWidth
-      sx={{
-        fontFamily: 'PremierLeagueBold',
-        bgcolor: '#2e7d32',
-        color: '#fff',
-        '&:hover': { bgcolor: '#1b5e20' },
-        fontSize: { xs: '0.875rem', sm: '1rem' },
-        py: { xs: 1, sm: 1.5 },
-      }}
+  const lastUpdatedText = fromCache && lastUpdated !== null ? (
+    <Typography
+      variant='caption'
+      fontFamily='PremierLeagueRegular'
+      color={isDark ? colors.WHITE : colors.ALMOST_BLACK}
+      sx={{ display: 'block', textAlign: 'center', mt: 0.75, fontSize: { xs: '0.65rem', sm: '0.7rem' } }}
     >
-      Get Insights
-    </Button>
+      Last updated: {new Date(lastUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at {new Date(lastUpdated).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+    </Typography>
+  ) : null
+
+  const calculateButton = (
+    <Box>
+      <Button
+        variant='contained'
+        onClick={onCalculate}
+        fullWidth
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          bgcolor: '#2e7d32',
+          color: '#fff',
+          '&:hover': { bgcolor: '#1b5e20' },
+          fontSize: { xs: '0.875rem', sm: '1rem' },
+          py: { xs: 1, sm: 1.5 },
+        }}
+      >
+        Get Insights
+      </Button>
+      {lastUpdatedText}
+    </Box>
   )
 
   if (isMobile) {

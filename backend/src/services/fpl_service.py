@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from src.constants.fpl import TRIPLE_CAPTAIN_MULTIPLIER
+from src.db import get_collection
 
 
 DEFAULT_HEADERS = {
@@ -18,18 +19,21 @@ DEFAULT_HEADERS = {
 
 FPL_BASE = os.getenv('FPL_BASE', 'https://fantasy.premierleague.com/api')
 
+LEAGUE_CACHE_TTL = 3600  # seconds
+
+
 class FPLService:
     _instance = None
     _lock: threading.Lock = threading.Lock()
     elements: list[dict] | None
     teams: list[dict] | None
-    user_leagues_dict: dict
+    _league_cache: dict
     league_insights: list[str] = ['points', 'event_transfers', 'points_on_bench']
 
     def __init__(self):
         self.elements = None
         self.teams = None
-        self.user_leagues_dict = {}
+        self._league_cache = {}  # {league_id: {"data": {...}, "fetched_at": float}}
 
     @classmethod
     def get_instance(cls):
@@ -145,14 +149,45 @@ class FPLService:
         return entries
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
+        col = get_collection('fpl_entries')
+        cached = col.find_one(
+            {'id': team_id, 'cached_at': {'$gt': time.time() - LEAGUE_CACHE_TTL}},
+            {'_id': 0},
+        )
+        if cached:
+            cached.pop('cached_at', None)
+            return cached
+
         url: str = f'{FPL_BASE}/entry/{team_id}'
         error_msg: str = f'Failed to fetch team {team_id} from FPL API'
-        return self.get_request(url, error_msg)
+        data = self.get_request(url, error_msg)
+
+        col.update_one(
+            {'id': team_id},
+            {'$set': {**data, 'cached_at': time.time()}},
+            upsert=True,
+        )
+        get_collection('fpl_users').update_one(
+            {'team_id': team_id},
+            {'$set': {
+                'team_id': team_id,
+                'team_name': data.get('name', ''),
+                'team_manager_name': f"{data.get('player_first_name', '')} {data.get('player_last_name', '')}".strip(),
+            }},
+            upsert=True,
+        )
+        return data
 
     def get_league(self, league_id: int) -> Dict[str, Any]:
+        now = time.time()
+        cached = self._league_cache.get(league_id)
+        if cached and now - cached['fetched_at'] < LEAGUE_CACHE_TTL:
+            return cached['data']
         url: str = f'{FPL_BASE}/leagues-classic/{league_id}/standings'
         error_msg: str = f'Failed to fetch league {league_id} from FPL API'
-        return self.get_request(url, error_msg)
+        data = self.get_request(url, error_msg)
+        self._league_cache[league_id] = {'data': data, 'fetched_at': now}
+        return data
 
     def get_fpl_team_picks_by_gw(self, team_id: int, gw_number: int) -> Dict[str, Any]:
         url: str = f'{FPL_BASE}/entry/{team_id}/event/{gw_number}/picks/'
@@ -262,14 +297,15 @@ class FPLService:
         gw_number: int,
         excluded_ids: Optional[List[int]] = None,
         excluded_team_ids: Optional[List[int]] = None,
+        results: Optional[List[Dict[str, Any]]] = None,
     ) -> List[Dict[str, Any]]:
         captains: Dict[str, Any] = {}
-        data: Dict[str, Any] = self.get_league(league_id)
+        entries = results if results is not None else self.get_league(league_id)['standings']['results']
         no_captain_count: int = 0
         excluded: List[int] = excluded_ids or []
         exc_teams: List[int] = excluded_team_ids or []
 
-        for team in data['standings']['results']:
+        for team in entries:
             if excluded or exc_teams:
                 player: Dict[str, Any] = self.get_fpl_team_captain_with_exclusions(
                     team['entry'], gw_number, excluded, exc_teams
@@ -313,11 +349,11 @@ class FPLService:
 
         return result
 
-    def get_league_chips(self, league_id: int, gw_number: int) -> List[Dict[str, int]]:
+    def get_league_chips(self, league_id: int, gw_number: int, results: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, int]]:
         chips: Dict[str, int] = {}
-        data: Dict[str, Any] = self.get_league(league_id)
+        entries = results if results is not None else self.get_league(league_id)['standings']['results']
 
-        for team in data['standings']['results']:
+        for team in entries:
             chip = self.get_fpl_team_picks_by_gw(team['entry'], gw_number).get('active_chip')
             if chip in chips:
                 chips[chip] += 1
@@ -372,17 +408,16 @@ class FPLService:
         top_ids = [pid for pid, cnt in ctr.items() if cnt == top_cnt]
         return {'player_ids': top_ids, 'count': int(top_cnt)}
 
-    def get_league_transfer_stats(self, league_id: int, gw_number: int) -> Dict[str, Any]:
-        data: Dict[str, Any] = self.get_league(league_id)
-        results = data['standings']['results']
-        n: int = len(results)
+    def get_league_transfer_stats(self, league_id: int, gw_number: int, results: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+        entries = results if results is not None else self.get_league(league_id)['standings']['results']
+        n: int = len(entries)
         save_count: int = 0
         penalties_count: int = 0
         sum_transfers: int = 0
         sum_penalty_cost: int = 0
         gw_transfer_rows: List[Tuple[int, str, str]] = []
 
-        for team in results:
+        for team in entries:
             entry: int = team['entry']
             hist: Dict[str, Any] = self.get_entry_history(entry)
             current: List[Dict[str, Any]] = hist.get('current') or []
@@ -430,7 +465,7 @@ class FPLService:
                 'manager_name': '',
             }
 
-        entry_ids = [team['entry'] for team in results]
+        entry_ids = [team['entry'] for team in entries]
         in_counts, out_counts = self._aggregate_league_transfer_moves(entry_ids, gw_number)
         self.ensure_bootstrap()
 
@@ -489,6 +524,20 @@ class FPLService:
             insights[key] = team_picks.get(key, 0)
             insights[f'most_{key}'] = team_name
             insights[f'most_{key}_manager'] = player_name
+
+
+    def get_league_all(
+        self,
+        league_id: int,
+        gw_number: int,
+        excluded_ids: Optional[List[int]] = None,
+        excluded_team_ids: Optional[List[int]] = None,
+    ) -> Dict[str, Any]:
+        results = self.get_league(league_id)['standings']['results']
+        captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
+        chips = self.get_league_chips(league_id, gw_number, results=results)
+        transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
+        return {'captains': captains, 'chips': chips, 'transfers': transfers}
 
 
 if __name__ == '__main__':

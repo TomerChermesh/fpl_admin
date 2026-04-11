@@ -1,9 +1,9 @@
 import { useMediaQuery, useTheme, Box, Container, Grid, Paper, Typography } from '@mui/material'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
-import { getLeagueCaptains, getLeagueChips, getLeagueTransferStats } from 'api/league'
+import { getLeagueAll } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
@@ -14,6 +14,7 @@ import TransfersGrid from 'components/structure/TransfersGrid'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import type { ClassicLeague } from '../../types/fpl/leagues'
+import { buildCacheKey, getCachedInsights, setCachedInsights } from 'utils/insightsCache'
 
 
 const Home: React.FC = () => {
@@ -39,35 +40,79 @@ const Home: React.FC = () => {
   const [captains, setCaptains] = useState<Captain[]>([])
   const [chips, setChips] = useState<Chip[]>([])
   const [transferStats, setTransferStats] = useState<LeagueTransferStats | null>(null)
+  const [lastUpdated, setLastUpdated] = useState<number | null>(null)
+  const [fromCache, setFromCache] = useState<boolean>(false)
 
-  const handleCalculate = async () => {
-    if (!selectedLeague || !selectedGW) return
+  useEffect(() => {
+    if (!selectedLeague || !selectedGW || !userTeamData) {
+      setCaptains([])
+      setChips([])
+      setTransferStats(null)
+      setError('')
+      setLastUpdated(null)
+      setFromCache(false)
+      return
+    }
+    const excludedIds = excludedPlayers.map(p => p.id)
+    const excludedTeamIds = excludedTeams.map(t => t.id)
+    const cacheKey = buildCacheKey(userTeamData.id, Number(selectedLeague.id), Number(selectedGW), excludedIds, excludedTeamIds)
+    const cached = getCachedInsights(cacheKey)
+    if (cached) {
+      setCaptains(cached.captains)
+      setChips(cached.chips)
+      setTransferStats(cached.transfers)
+      setLastUpdated(cached.timestamp)
+      setFromCache(true)
+      setError('')
+    } else {
+      setCaptains([])
+      setChips([])
+      setTransferStats(null)
+      setError('')
+      setLastUpdated(null)
+      setFromCache(false)
+    }
+  }, [selectedLeague?.id, selectedGW])
+
+  const handleCalculate = async (forceRefresh = false) => {
+    if (!selectedLeague || !selectedGW || !userTeamData) return
+
+    const leagueId: number = Number(selectedLeague.id)
+    const gwId: number = Number(selectedGW)
+    const excludedIds: number[] = excludedPlayers.map(p => p.id)
+    const excludedTeamIds: number[] = excludedTeams.map(t => t.id)
+    const cacheKey = buildCacheKey(userTeamData.id, leagueId, gwId, excludedIds, excludedTeamIds)
+
+    if (!forceRefresh) {
+      const cached = getCachedInsights(cacheKey)
+      if (cached) {
+        setCaptains(cached.captains)
+        setChips(cached.chips)
+        setTransferStats(cached.transfers)
+        setLastUpdated(cached.timestamp)
+        setFromCache(true)
+        return
+      }
+    }
+
     setLoading(true)
     setError('')
+    setFromCache(false)
     try {
-      const leagueId: number = Number(selectedLeague.id)
-      const gwId: number = Number(selectedGW)
-      const excludedIds: number[] = excludedPlayers.map(p => p.id)
-      const excludedTeamIds: number[] = excludedTeams.map(t => t.id)
+      const result = await getLeagueAll(leagueId, gwId, excludedIds, excludedTeamIds)
+      if (!result) throw new Error('No GW data')
 
-      const [captainsRes, chipsRes, transfersRes] = await Promise.all([
-          getLeagueCaptains(leagueId, gwId, excludedIds, excludedTeamIds),
-          getLeagueChips(leagueId, gwId),
-          getLeagueTransferStats(leagueId, gwId),
-        ])
-
-      if (!captainsRes) throw new Error('No GW data')
-      if (!chipsRes) throw new Error('No GW data')
-      if (!transfersRes) throw new Error('No GW stats')
-
-      setCaptains(captainsRes)
-      setChips(chipsRes)
-      setTransferStats(transfersRes)
+      setCaptains(result.captains)
+      setChips(result.chips)
+      setTransferStats(result.transfers)
+      setCachedInsights(cacheKey, result)
+      setLastUpdated(Date.now())
     } catch (e: any) {
       setError(e?.message || 'Failed to fetch')
       setCaptains([])
       setChips([])
       setTransferStats(null)
+      setLastUpdated(null)
     } finally {
       setLoading(false)
     }
@@ -98,6 +143,8 @@ const Home: React.FC = () => {
             setExcludedTeams={setExcludedTeams}
             onCalculate={handleCalculate}
             isMobile={isMobile}
+            lastUpdated={lastUpdated}
+            fromCache={fromCache}
           />
         </Grid>
 
@@ -108,51 +155,51 @@ const Home: React.FC = () => {
             </Paper>
           ) : (
             <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
-              <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: isMobile ? '100%' : 'auto' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography
-                    variant='h6'
-                    sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}
-                  >
-                    Captains
-                  </Typography>
-                  {selectedLeague?.name && selectedGW && (
-                    <CaptainsGrid
-                      captains={captains}
-                      loading={false}
-                      totalTeams={selectedLeague.rank_count ?? 0}
-                      leagueName={selectedLeague.name}
-                      gameweek={selectedGW}
-                      chips={chips}
-                      showHeaderButton={true}
-                    />
-                  )}
-                </Box>
-                <CaptainsGrid
-                  captains={captains}
-                  loading={false}
-                  totalTeams={selectedLeague?.rank_count ?? 0}
-                  leagueName={selectedLeague?.name}
-                  gameweek={selectedGW}
-                  chips={chips}
-                />
-              </Paper>
+                <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: isMobile ? '100%' : 'auto' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography
+                      variant='h6'
+                      sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}
+                    >
+                      Captains
+                    </Typography>
+                    {selectedLeague?.name && selectedGW && (
+                      <CaptainsGrid
+                        captains={captains}
+                        loading={false}
+                        totalTeams={selectedLeague.rank_count ?? 0}
+                        leagueName={selectedLeague.name}
+                        gameweek={selectedGW}
+                        chips={chips}
+                        showHeaderButton={true}
+                      />
+                    )}
+                  </Box>
+                  <CaptainsGrid
+                    captains={captains}
+                    loading={false}
+                    totalTeams={selectedLeague?.rank_count ?? 0}
+                    leagueName={selectedLeague?.name}
+                    gameweek={selectedGW}
+                    chips={chips}
+                  />
+                </Paper>
 
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2 }, width: isMobile ? '100%' : 380 }}>
-                <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
-                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
-                    Chips
-                  </Typography>
-                  <ChipsGrid chips={chips} loading={false} totalTeams={selectedLeague?.rank_count ?? 0} />
-                </Paper>
-                <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
-                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
-                    Transfers
-                  </Typography>
-                  <TransfersGrid stats={transferStats} loading={false} />
-                </Paper>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2 }, width: isMobile ? '100%' : 380 }}>
+                  <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
+                    <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
+                      Chips
+                    </Typography>
+                    <ChipsGrid chips={chips} loading={false} totalTeams={selectedLeague?.rank_count ?? 0} />
+                  </Paper>
+                  <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
+                    <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
+                      Transfers
+                    </Typography>
+                    <TransfersGrid stats={transferStats} loading={false} />
+                  </Paper>
+                </Box>
               </Box>
-            </Box>
           )}
         </Grid>
       </Grid>

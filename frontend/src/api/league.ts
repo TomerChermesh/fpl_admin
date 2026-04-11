@@ -1,7 +1,36 @@
 import axios from 'axios'
 import { BASE_FPL_URL } from 'constants/api'
-import type { PlayerSummary } from 'types/fpl/elements'
+import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
+import type { Chip } from 'types/fpl/chips'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
+
+export interface LeagueAllResult {
+  captains: Captain[]
+  chips: Chip[]
+  transfers: LeagueTransferStats
+}
+
+export const getLeagueAll = async (
+    leagueID: number,
+    gwID: number,
+    excludedIds: number[] = [],
+    excludedTeamIds: number[] = [],
+): Promise<LeagueAllResult | null> => {
+    try {
+        const params = new URLSearchParams()
+        excludedIds.forEach(id => params.append('excluded', String(id)))
+        excludedTeamIds.forEach(id => params.append('excluded_teams', String(id)))
+        const queryStr = params.toString()
+        const url = `${BASE_FPL_URL}/all/${leagueID}/${gwID}${queryStr ? `?${queryStr}` : ''}`
+        const response = await axios.get(url)
+        return response.data
+    } catch (error) {
+        console.log(error)
+        return null
+    }
+}
+
 
 export const getLeagueCaptains = async (
     leagueID: number,
