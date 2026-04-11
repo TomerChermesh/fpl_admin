@@ -31,7 +31,9 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
     const isTablet = useMediaQuery(theme.breakpoints.down('md'))
     const userTeamData: TeamData | null = useSelector((state: RootState) => state.user.teamData)
-    const [themeChecked, setThemeChecked] = useState<boolean>(false)
+    const [themeChecked, setThemeChecked] = useState<boolean>(
+        window.matchMedia('(prefers-color-scheme: dark)').matches
+    )
     const [appBarBGColor, setAppBarBGColor] = useState<string>(colors.RICH_BLACK)
 
     useEffect(() => {
