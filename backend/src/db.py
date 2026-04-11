@@ -1,5 +1,6 @@
 import os
 
+import certifi
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.collection import Collection
@@ -12,5 +13,5 @@ _client: MongoClient | None = None
 def get_collection(name: str) -> Collection:
     global _client
     if _client is None:
-        _client = MongoClient(os.getenv('MONGO_URI'))
+        _client = MongoClient(os.getenv('MONGO_URI'), tlsCAFile=certifi.where())
     return _client[os.getenv('MONGO_DB', 'fpl')][name]
