@@ -1,3 +1,4 @@
+import logging
 import time
 
 from fastapi import FastAPI, Request
@@ -7,6 +8,11 @@ from src.routes import fpl
 from src.logger import AppLogger
 
 logger = AppLogger.get()
+
+# suppress uvicorn's own access log — we handle request logging ourselves
+logging.getLogger('uvicorn.access').setLevel(logging.WARNING)
+
+_SILENT_PATHS = {'/', '/health'}
 
 
 def create_app() -> FastAPI:
@@ -22,11 +28,14 @@ def create_app() -> FastAPI:
 
     @fast_api_app.middleware('http')
     async def log_requests(request: Request, call_next):
+        if request.url.path in _SILENT_PATHS:
+            return await call_next(request)
         start = time.time()
         logger.info(f'→ {request.method} {request.url.path}')
         response = await call_next(request)
         elapsed = (time.time() - start) * 1000
-        logger.info(f'← {request.method} {request.url.path} {response.status_code} ({elapsed:.0f}ms)')
+        level = 'error' if response.status_code >= 500 else 'info'
+        getattr(logger, level)(f'← {request.method} {request.url.path} {response.status_code} ({elapsed:.0f}ms)')
         return response
 
     fast_api_app.include_router(fpl.router)
@@ -37,7 +46,6 @@ def create_app() -> FastAPI:
 
     @fast_api_app.get('/health')
     def _health_check() -> dict:
-        logger.info('Health check called')
         return {'status': 'healthy'}
 
     return fast_api_app
