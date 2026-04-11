@@ -42,20 +42,29 @@ const LoginCard: React.FC = () => {
   const isDark = theme.palette.mode === 'dark'
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     setResults([])
     setError('')
-    if (!query.trim()) return
+
+    // cancel any in-flight request immediately
+    abortRef.current?.abort()
+    abortRef.current = null
 
     if (debounceRef.current) clearTimeout(debounceRef.current)
+    if (!query.trim()) return
+
     debounceRef.current = setTimeout(async () => {
+      const controller = new AbortController()
+      abortRef.current = controller
+
       setSearching(true)
       try {
         if (mode === 'id') {
           const id = parseInt(query.trim(), 10)
           if (isNaN(id)) { setError('Enter a valid number'); return }
-          const team: TeamData = await getTeamData(id)
+          const team: TeamData = await getTeamData(id, controller.signal)
           if (team?.id) {
             setResults([{ entry: team.id, entry_name: team.name, player_name: `${team.player_first_name} ${team.player_last_name}` }])
           } else {
@@ -63,15 +72,21 @@ const LoginCard: React.FC = () => {
           }
         } else {
           if (query.trim().length < 2) return
-          const found = await searchByName(query.trim())
+          const found = await searchByName(query.trim(), controller.signal)
           setResults(found)
           if (found.length === 0) setError('No teams found')
         }
-      } catch { setError('Something went wrong') }
-      finally { setSearching(false) }
+      } catch (e: any) {
+        if (e?.code !== 'ERR_CANCELED') setError('Something went wrong')
+      } finally {
+        setSearching(false)
+      }
     }, DEBOUNCE_MS[mode])
 
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+      abortRef.current?.abort()
+    }
   }, [query, mode])
 
   const handleModeChange = (_: React.MouseEvent, newMode: Mode | null) => {
