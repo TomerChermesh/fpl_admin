@@ -77,7 +77,12 @@ const LoginCard: React.FC = () => {
           if (found.length === 0) setError('No teams found')
         }
       } catch (e: any) {
-        if (e?.code !== 'ERR_CANCELED') setError('Something went wrong')
+        if (e?.code === 'ERR_CANCELED') { /* aborted — ignore */ }
+        else if (e?.response?.status === 404) setError('Team not found')
+        else if (e?.response?.status >= 500 || e?.code === 'ERR_NETWORK' || e?.code === 'ECONNABORTED') {
+          setError('Server is starting up, please try again in a few seconds')
+        }
+        else setError('Something went wrong')
       } finally {
         setSearching(false)
       }
@@ -105,8 +110,13 @@ const LoginCard: React.FC = () => {
       if (!teamData?.id) throw new Error()
       dispatch(setTeamData(teamData))
       redirect(navigate, generalRoutes.HOME)
-    } catch { setError('Failed to sign in') }
-    finally { setLoggingIn(false) }
+    } catch (e: any) {
+      if (e?.response?.status >= 500 || e?.code === 'ERR_NETWORK' || e?.code === 'ECONNABORTED') {
+        setError('Server is starting up, please try again in a few seconds')
+      } else {
+        setError('Failed to sign in')
+      }
+    } finally { setLoggingIn(false) }
   }
 
   return (

@@ -1,5 +1,9 @@
 import axios from 'axios'
-import { BASE_ENTRIES_URL, BASE_FPL_URL } from 'constants/api'
+import { BASE_API_URL, BASE_ENTRIES_URL, BASE_FPL_URL } from 'constants/api'
+
+export const pingBackend = (): void => {
+  axios.get(`${BASE_API_URL}/health`).catch(() => {/* fire-and-forget */})
+}
 
 export interface EntrySearchResult {
   entry: number
@@ -8,12 +12,8 @@ export interface EntrySearchResult {
 }
 
 export const getTeamData = async (teamID: number, signal?: AbortSignal) => {
-    try {
-        const response = await axios.get(`${BASE_ENTRIES_URL}/${teamID}`, { signal })
-        return response.data
-    } catch (error) {
-        return console.log(error);
-    }
+    const response = await axios.get(`${BASE_ENTRIES_URL}/${teamID}`, { signal })
+    return response.data
 }
 
 export const searchByName = async (name: string, signal?: AbortSignal): Promise<EntrySearchResult[]> => {
