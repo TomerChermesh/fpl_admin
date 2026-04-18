@@ -1,4 +1,3 @@
-import logging
 import time
 
 from fastapi import FastAPI, Request
@@ -8,9 +7,6 @@ from src.routes import fpl
 from src.logger import AppLogger
 
 logger = AppLogger.get()
-
-# suppress uvicorn's own access log — we handle request logging ourselves
-logging.getLogger('uvicorn.access').setLevel(logging.WARNING)
 
 _SILENT_PATHS = {'/', '/health'}
 
