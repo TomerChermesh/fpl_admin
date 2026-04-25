@@ -11,6 +11,7 @@ import requests
 from src.constants.fpl import TRIPLE_CAPTAIN_MULTIPLIER
 from src.db import get_collection
 from src.logger import AppLogger
+from src.services.ai_service import generate_gw_interest_score
 
 logger = AppLogger.get()
 
@@ -549,12 +550,22 @@ class FPLService:
         logger.info(f'league_id={league_id} gw={gw_number} started')
         start = time.time()
         results = self.get_league(league_id)['standings']['results']
+        total_teams = len(results)
         captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
         chips = self.get_league_chips(league_id, gw_number, results=results)
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
+
+        interest: Optional[Dict[str, Any]] = None
+        try:
+            logger.info(f'league_id={league_id} gw={gw_number} generating AI interest score')
+            interest = generate_gw_interest_score(captains, chips, total_teams, gw_number)
+            logger.info(f'league_id={league_id} gw={gw_number} interest score={interest.get("total_interest_score")}')
+        except Exception as e:
+            logger.warning(f'league_id={league_id} gw={gw_number} AI interest score failed: {e}')
+
         elapsed = (time.time() - start) * 1000
         logger.info(f'league_id={league_id} gw={gw_number} done in {elapsed:.0f}ms')
-        return {'captains': captains, 'chips': chips, 'transfers': transfers}
+        return {'captains': captains, 'chips': chips, 'transfers': transfers, 'interest': interest}
 
 
 if __name__ == '__main__':

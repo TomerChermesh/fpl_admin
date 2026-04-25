@@ -5,10 +5,22 @@ import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 
+export type InterestVerdict = 'boring' | 'ok' | 'interesting' | 'spicy'
+
+export interface InterestScore {
+  captain_diversity: number
+  chips_usability: number
+  differentials_captains: number
+  total_interest_score: number
+  summary: string
+  verdict: InterestVerdict
+}
+
 export interface LeagueAllResult {
   captains: Captain[]
   chips: Chip[]
   transfers: LeagueTransferStats
+  interest: InterestScore | null
 }
 
 export const getLeagueAll = async (

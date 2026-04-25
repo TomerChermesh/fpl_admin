@@ -4,13 +4,14 @@ import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
 import { getLeagueAll } from 'api/league'
+import type { InterestScore } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
 import ChipsGrid from 'components/structure/ChipsGrid'
-import TransfersGrid from 'components/structure/TransfersGrid'
+import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import type { ClassicLeague } from '../../types/fpl/leagues'
@@ -40,6 +41,7 @@ const Home: React.FC = () => {
   const [captains, setCaptains] = useState<Captain[]>([])
   const [chips, setChips] = useState<Chip[]>([])
   const [transferStats, setTransferStats] = useState<LeagueTransferStats | null>(null)
+  const [interest, setInterest] = useState<InterestScore | null>(null)
   const [lastUpdated, setLastUpdated] = useState<number | null>(null)
   const [fromCache, setFromCache] = useState<boolean>(false)
 
@@ -61,6 +63,7 @@ const Home: React.FC = () => {
       setCaptains(cached.captains)
       setChips(cached.chips)
       setTransferStats(cached.transfers)
+      setInterest(cached.interest ?? null)
       setLastUpdated(cached.timestamp)
       setFromCache(true)
       setError('')
@@ -68,6 +71,7 @@ const Home: React.FC = () => {
       setCaptains([])
       setChips([])
       setTransferStats(null)
+      setInterest(null)
       setError('')
       setLastUpdated(null)
       setFromCache(false)
@@ -89,6 +93,7 @@ const Home: React.FC = () => {
         setCaptains(cached.captains)
         setChips(cached.chips)
         setTransferStats(cached.transfers)
+        setInterest(cached.interest ?? null)
         setLastUpdated(cached.timestamp)
         setFromCache(true)
         return
@@ -105,6 +110,7 @@ const Home: React.FC = () => {
       setCaptains(result.captains)
       setChips(result.chips)
       setTransferStats(result.transfers)
+      setInterest(result.interest ?? null)
       setCachedInsights(cacheKey, result)
       setLastUpdated(Date.now())
     } catch (e: any) {
@@ -112,6 +118,7 @@ const Home: React.FC = () => {
       setCaptains([])
       setChips([])
       setTransferStats(null)
+      setInterest(null)
       setLastUpdated(null)
     } finally {
       setLoading(false)
@@ -171,6 +178,7 @@ const Home: React.FC = () => {
                         leagueName={selectedLeague.name}
                         gameweek={selectedGW}
                         chips={chips}
+                        interest={interest}
                         showHeaderButton={true}
                       />
                     )}
@@ -193,10 +201,10 @@ const Home: React.FC = () => {
                     <ChipsGrid chips={chips} loading={false} totalTeams={selectedLeague?.rank_count ?? 0} />
                   </Paper>
                   <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
-                    <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
-                      Transfers
+                    <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1.5 }}>
+                      GW Interest Score
                     </Typography>
-                    <TransfersGrid stats={transferStats} loading={false} />
+                    <InterestScoreCard interest={interest} loading={loading} />
                   </Paper>
                 </Box>
               </Box>

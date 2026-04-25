@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import ExportPreview from '../components/export/ExportPreview'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
+import type { InterestScore } from 'api/league'
 import { domToPng } from 'modern-screenshot'
 import { colors } from 'constants/colors'
 import { shirtImageSrc } from 'utils/shirtSrc'
@@ -14,6 +15,7 @@ interface ExportData {
   chips: Chip[]
   totalTeams: number
   isDarkMode?: boolean
+  interest?: InterestScore | null
 }
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
@@ -62,7 +64,7 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
     container.style.position = 'fixed'
     container.style.left = '0'
     container.style.top = '0'
-    container.style.width = '600px'
+    container.style.width = '1100px'
     container.style.opacity = '0'
     container.style.pointerEvents = 'none'
     container.style.zIndex = '-1'
@@ -77,7 +79,8 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
         chips: data.chips,
         totalTeams: data.totalTeams,
         isDarkMode: data.isDarkMode ?? false,
-        shirtImages
+        shirtImages,
+        interest: data.interest,
       })
     )
 
