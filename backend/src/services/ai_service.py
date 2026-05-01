@@ -1,9 +1,27 @@
-from openai import OpenAI
 import os
 import json
+import requests
 from typing import List, Dict, Any
 
-client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions'
+
+
+def _call_openai(messages: list, temperature: float = 0.35, json_mode: bool = True) -> str:
+    api_key = os.getenv('OPENAI_API_KEY', '')
+    headers = {
+        'Authorization': f'Bearer {api_key}',
+        'Content-Type': 'application/json',
+    }
+    body: Dict[str, Any] = {
+        'model': 'gpt-4o-mini',
+        'messages': messages,
+        'temperature': temperature,
+    }
+    if json_mode:
+        body['response_format'] = {'type': 'json_object'}
+    resp = requests.post(OPENAI_API_URL, headers=headers, json=body, timeout=25)
+    resp.raise_for_status()
+    return resp.json()['choices'][0]['message']['content']
 
 
 def generate_gw_interest_score(
@@ -102,17 +120,13 @@ Chips activated:
 Score this gameweek. Remember: captain_diversity carries the most weight in total_interest_score.\
 """
 
-    response = client.chat.completions.create(
-        model='gpt-4o-mini',
+    content = _call_openai(
         messages=[
             {'role': 'system', 'content': system_prompt},
             {'role': 'user', 'content': user_prompt},
         ],
         temperature=0.35,
-        response_format={'type': 'json_object'},
     )
-
-    content = response.choices[0].message.content
     try:
         return json.loads(content)
     except Exception:
@@ -143,16 +157,11 @@ Return ONLY JSON in this format:
 }}
 """
 
-    response = client.chat.completions.create(
-        model='gpt-4o-mini',
-        messages=[
-            {'role': 'user', 'content': prompt}
-        ],
-        temperature=0.3
+    content = _call_openai(
+        messages=[{'role': 'user', 'content': prompt}],
+        temperature=0.3,
+        json_mode=False,
     )
-
-    content = response.choices[0].message.content
-
     try:
         return json.loads(content)
     except Exception:
