@@ -7,7 +7,7 @@ OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions'
 
 
 def _call_openai(messages: list, temperature: float = 0.35, json_mode: bool = True) -> str:
-    api_key = os.getenv('OPENAI_API_KEY', '')
+    api_key = os.getenv('OPENAI_API_KEY', '').strip()
     headers = {
         'Authorization': f'Bearer {api_key}',
         'Content-Type': 'application/json',
