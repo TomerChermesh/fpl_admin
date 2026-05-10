@@ -239,11 +239,17 @@ const CaptainsGrid: React.FC<Props> = ({
               const myMult = id > 0 ? userPickMultipliers[id] ?? 0 : 0
               /** 100% per squad slot, doubled/tripled when armband applies (FPL multiplier) */
               const userStakePct = myMult > 0 ? 100 * myMult : 0
-              let peerLeagueAvg = leagueEffectiveNum
-              if (useHolderEffective) {
+              const peerBackend =
+                typeof c.importance_peer_effective_pct === 'number' ? c.importance_peer_effective_pct : null
+              let peerLeagueAvg = peerBackend !== null ? peerBackend : leagueEffectiveNum
+              if (peerBackend === null && useHolderEffective) {
                 const h = holderSum as number
                 if (viewerInLeague && totalTeams > 1) {
-                  peerLeagueAvg = (Math.max(0, h - myMult) / (totalTeams - 1)) * 100
+                  if (myMult > 0) {
+                    peerLeagueAvg = (Math.max(0, h - myMult) / (totalTeams - 1)) * 100
+                  } else {
+                    peerLeagueAvg = (h / totalTeams) * 100
+                  }
                 } else if (viewerInLeague && totalTeams === 1) {
                   peerLeagueAvg = 0
                 } else {
@@ -345,7 +351,7 @@ const CaptainsGrid: React.FC<Props> = ({
                               gap: { xs: 1, sm: 1.25 },
                             }}
                           >
-                            <CaptainDetailLine label="Price" value={`£${price}m`} />
+                            <CaptainDetailLine label="Current Price" value={`£${price}m`} />
                             <CaptainDetailLine label="League selected by" value={leagueSelectedByValue} />
                             <CaptainDetailLine label={`GW ${gwLabel} pts`} value={String(gwPts)} />
                             <CaptainDetailLine label="Total selected by" value={`${tsbGlobal.toFixed(1)}%`} />

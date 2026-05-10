@@ -81,6 +81,11 @@ export interface Captain {
   league_selected_by_pct?: number
   /** (holder_weight_sum / league_size) × 100 — computed on backend */
   league_selected_effective_pct?: number
+  /**
+   * Avg effective league exposure others use for Importance: if you hold the player, (sum−yourMult)/(n−1);
+   * if you do not hold them while in the league, sum/n (full n).
+   */
+  importance_peer_effective_pct?: number
 }
 
 export interface PlayerSummary {

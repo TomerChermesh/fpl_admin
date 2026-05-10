@@ -602,6 +602,40 @@ class FPLService:
             insights[f'most_{key}_manager'] = player_name
 
 
+    def _apply_importance_peer_effective_pct(
+        self,
+        captains: List[Dict[str, Any]],
+        results: List[Dict[str, Any]],
+        gw_number: int,
+        viewer_entry_id: Optional[int],
+        viewer_in_league: bool,
+    ) -> None:
+        """Peer league 'effective holding' % for Importance: /n if viewer does not hold the player, else /(n-1) after removing their weight."""
+        n_teams: int = len(results)
+        viewer_mult: Dict[int, int] = {}
+        if viewer_entry_id is not None:
+            try:
+                for p in self.get_entry_picks_with_multipliers(int(viewer_entry_id), gw_number):
+                    viewer_mult[int(p['element'])] = int(p.get('multiplier', 1))
+            except Exception as e:
+                logger.warning(f'viewer picks for importance_peer failed entry={viewer_entry_id}: {e}')
+        for cap in captains:
+            pl = cap.get('player') or {}
+            pid = pl.get('id')
+            if not isinstance(pid, int) or pid <= 0 or n_teams <= 0:
+                cap['importance_peer_effective_pct'] = 0.0
+                continue
+            h = int(cap.get('holder_weight_sum', 0))
+            my_m = int(viewer_mult.get(pid, 0))
+            if n_teams == 1:
+                cap['importance_peer_effective_pct'] = 0.0
+            elif viewer_in_league and my_m > 0:
+                cap['importance_peer_effective_pct'] = round(max(0, h - my_m) / (n_teams - 1) * 100, 1)
+            elif viewer_in_league:
+                cap['importance_peer_effective_pct'] = round(h / n_teams * 100, 1)
+            else:
+                cap['importance_peer_effective_pct'] = round(h / n_teams * 100, 1)
+
     def get_league_all(
         self,
         league_id: int,
@@ -618,6 +652,9 @@ class FPLService:
         if viewer_entry_id is not None:
             viewer_in_league = any(int(r.get('entry', 0)) == int(viewer_entry_id) for r in results)
         captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
+        self._apply_importance_peer_effective_pct(
+            captains, results, gw_number, viewer_entry_id, viewer_in_league
+        )
         chips = self.get_league_chips(league_id, gw_number, results=results)
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
 
