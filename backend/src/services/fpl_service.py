@@ -25,6 +25,17 @@ FPL_BASE = os.getenv('FPL_BASE', 'https://fantasy.premierleague.com/api')
 
 LEAGUE_CACHE_TTL = 3600  # seconds
 
+# FPL starting XI shape: 1 GKP, DEF/MID/FWD counts (sum to 10 outfield + 1 GK = 11)
+_LEAGUE_TEMPLATE_FORMATIONS: Tuple[Tuple[int, int, int], ...] = (
+    (3, 5, 2),
+    (3, 4, 3),
+    (4, 3, 3),
+    (4, 4, 2),
+    (4, 5, 1),
+    (5, 3, 2),
+    (5, 4, 1),
+)
+
 
 class FPLService:
     _instance = None
@@ -345,14 +356,15 @@ class FPLService:
         exc_teams: List[int] = excluded_team_ids or []
         return self._captain_from_picks_exclusions(gw_team_data, excluded_ids, exc_teams)
 
-    def get_league_captains(
+    def _league_captains_with_xi_sets(
         self,
         league_id: int,
         gw_number: int,
         excluded_ids: Optional[List[int]] = None,
         excluded_team_ids: Optional[List[int]] = None,
         results: Optional[List[Dict[str, Any]]] = None,
-    ) -> List[Dict[str, Any]]:
+    ) -> Tuple[List[Dict[str, Any]], List[frozenset], Dict[int, int]]:
+        """Captain table, one frozen XI set per league row (``entries`` order), and XI start counts."""
         captains: Dict[str, Any] = {}
         entries = results if results is not None else self.get_league(league_id)['standings']['results']
         no_captain_count: int = 0
@@ -361,9 +373,11 @@ class FPLService:
 
         starts_weights: Dict[int, int] = {}
         starts_counts: Dict[int, int] = {}
+        xi_sets: List[FrozenSet[int]] = []
 
         for team in entries:
             gw_team_data = self.get_fpl_team_picks_by_gw(team['entry'], gw_number)
+            xi_ids: List[int] = []
             for p in gw_team_data.get('picks', []):
                 el = p.get('element')
                 if el is None:
@@ -374,6 +388,8 @@ class FPLService:
                 w = self.pick_effective_multiplier(p)
                 starts_weights[eid] = starts_weights.get(eid, 0) + w
                 starts_counts[eid] = starts_counts.get(eid, 0) + 1
+                xi_ids.append(eid)
+            xi_sets.append(frozenset(xi_ids))
 
             if excluded or exc_teams:
                 player = self._captain_from_picks_exclusions(gw_team_data, excluded, exc_teams)
@@ -442,7 +458,91 @@ class FPLService:
                 entry['starts_league_pct'] = 0.0
                 entry['starts_league_effective_pct'] = 0.0
 
-        return result
+        return result, xi_sets, starts_counts
+
+    def get_league_captains(
+        self,
+        league_id: int,
+        gw_number: int,
+        excluded_ids: Optional[List[int]] = None,
+        excluded_team_ids: Optional[List[int]] = None,
+        results: Optional[List[Dict[str, Any]]] = None,
+    ) -> List[Dict[str, Any]]:
+        captains, _, _ = self._league_captains_with_xi_sets(
+            league_id, gw_number, excluded_ids, excluded_team_ids, results=results
+        )
+        return captains
+
+    @staticmethod
+    def _mean_pairwise_jaccard(sets_list: List[frozenset]) -> float:
+        n = len(sets_list)
+        if n < 2:
+            return 0.0
+        total = 0.0
+        pairs = 0
+        for i in range(n):
+            for j in range(i + 1, n):
+                a, b = sets_list[i], sets_list[j]
+                inter = len(a & b)
+                union = len(a | b)
+                if union == 0:
+                    continue
+                total += inter / union
+                pairs += 1
+        if pairs == 0:
+            return 0.0
+        return round(total / pairs, 4)
+
+    def build_league_template_xi(self, starts_counts: Dict[int, int], n_teams: int) -> Dict[str, Any]:
+        """Most popular valid FPL XI: maximize sum of league start counts under formation rules."""
+        self.ensure_bootstrap()
+        pools: Dict[int, List[Tuple[int, int]]] = {1: [], 2: [], 3: [], 4: []}
+        for eid, cnt in starts_counts.items():
+            pl = self.get_player(int(eid)) or {}
+            et = int(pl.get('element_type', 0) or 0)
+            if et not in pools:
+                continue
+            pools[et].append((int(eid), int(cnt)))
+        for k in pools:
+            pools[k].sort(key=lambda t: (-t[1], t[0]))
+
+        best_score = -1
+        best_rows: List[Dict[str, Any]] = []
+        best_line: str = ''
+
+        for ndef, nmid, nfwd in _LEAGUE_TEMPLATE_FORMATIONS:
+            gk_pool = pools[1]
+            if len(gk_pool) < 1 or len(pools[2]) < ndef or len(pools[3]) < nmid or len(pools[4]) < nfwd:
+                continue
+            chosen: List[Tuple[int, int]] = []
+            chosen.extend(gk_pool[:1])
+            chosen.extend(pools[2][:ndef])
+            chosen.extend(pools[3][:nmid])
+            chosen.extend(pools[4][:nfwd])
+            score = sum(c for _, c in chosen)
+            if score > best_score:
+                best_score = score
+                best_line = f'{ndef}-{nmid}-{nfwd}'
+                best_rows = []
+                for eid, cnt in chosen:
+                    prow = dict(self.get_player(eid) or {})
+                    best_rows.append({
+                        'player': prow,
+                        'starts_league_count': cnt,
+                        'starts_league_pct': round((cnt / n_teams) * 100, 1) if n_teams else 0.0,
+                    })
+
+        if not best_rows or best_score < 0:
+            return {
+                'formation': '',
+                'players': [],
+                'template_start_sum': 0,
+            }
+        return {
+            'formation': best_line,
+            'players': best_rows,
+            'template_start_sum': int(best_score),
+        }
 
     def get_league_chips(self, league_id: int, gw_number: int, results: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, int]]:
         chips: Dict[str, int] = {}
@@ -679,17 +779,39 @@ class FPLService:
         viewer_in_league: bool = False
         if viewer_entry_id is not None:
             viewer_in_league = any(int(r.get('entry', 0)) == int(viewer_entry_id) for r in results)
-        captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
+        captains, xi_sets, starts_counts = self._league_captains_with_xi_sets(
+            league_id, gw_number, excluded_ids, excluded_team_ids, results=results
+        )
         self._apply_importance_for_starts_league(
             captains, results, gw_number, viewer_entry_id, viewer_in_league
         )
         chips = self.get_league_chips(league_id, gw_number, results=results)
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
 
+        league_template = self.build_league_template_xi(starts_counts, total_teams)
+
+        indexed = sorted(enumerate(results), key=lambda t: int(t[1].get('rank', 10**9)))
+        top_idx = [i for i, _ in indexed[:10]]
+        xi_top10 = [xi_sets[i] for i in top_idx if i < len(xi_sets)]
+        xi_jaccard_league = self._mean_pairwise_jaccard(xi_sets)
+        xi_jaccard_top10 = self._mean_pairwise_jaccard(xi_top10) if len(xi_top10) >= 2 else 0.0
+
+        templatiness_ctx: Dict[str, Any] = {
+            'xi_jaccard_avg_league': xi_jaccard_league,
+            'xi_jaccard_avg_top10': xi_jaccard_top10,
+            'template_formation': league_template.get('formation', ''),
+            'template_players': [
+                (r.get('player') or {}).get('web_name', '')
+                for r in (league_template.get('players') or [])[:11]
+            ],
+        }
+
         interest: Optional[Dict[str, Any]] = None
         try:
             logger.info(f'league_id={league_id} gw={gw_number} generating AI interest score')
-            interest = generate_gw_interest_score(captains, chips, total_teams, gw_number)
+            interest = generate_gw_interest_score(
+                captains, chips, total_teams, gw_number, templatiness_ctx=templatiness_ctx
+            )
             logger.info(f'league_id={league_id} gw={gw_number} interest score={interest.get("total_interest_score")}')
         except Exception as e:
             logger.warning(f'league_id={league_id} gw={gw_number} AI interest score failed: {e}')
@@ -704,6 +826,11 @@ class FPLService:
             'interest': interest,
             'captain_multiplier_total': captain_multiplier_total,
             'viewer_in_league': viewer_in_league,
+            'league_template': league_template,
+            'templatiness': {
+                'xi_jaccard_avg_league': xi_jaccard_league,
+                'xi_jaccard_avg_top10': xi_jaccard_top10,
+            },
         }
 
 

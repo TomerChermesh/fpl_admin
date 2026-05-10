@@ -1,7 +1,7 @@
 import os
 import json
 import requests
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions'
 
@@ -29,6 +29,7 @@ def generate_gw_interest_score(
     chips: List[Dict[str, Any]],
     total_teams: int,
     gw_number: int,
+    templatiness_ctx: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     captain_lines = []
     for c in captains[:12]:
@@ -54,6 +55,13 @@ def generate_gw_interest_score(
     captain_text = '\n'.join(captain_lines) if captain_lines else '- No captain data'
     chips_text = '\n'.join(chip_lines) if chip_lines else '- No chips activated this week'
     chips_pct = round((total_chips_used / total_teams) * 100, 1) if total_teams else 0
+
+    ctx = templatiness_ctx or {}
+    jac_l = float(ctx.get('xi_jaccard_avg_league') or 0)
+    jac_t10 = float(ctx.get('xi_jaccard_avg_top10') or 0)
+    tform = ctx.get('template_formation') or '—'
+    tnames = ctx.get('template_players') or []
+    template_line = f"Formation {tform}: {', '.join(n for n in tnames if n)}" if tnames else 'Template XI unavailable'
 
     system_prompt = """\
 You are a sharp, witty FPL (Fantasy Premier League) tactical analyst. \
@@ -88,9 +96,19 @@ differentials_captains (0–10):
   7–8 → Notable captains chosen with TSB <15%, brave differentials in play.
   9–10 → Captains with TSB <8% being captained by significant portions — bold moves.
 
+templatiness (0–10):
+  How similar starting XIs are across the league (cookie-cutter / "template" league).
+  Use the supplied Jaccard averages: league-wide and top-10-by-standings.
+  0–2 → XIs diverge a lot; managers are running different shapes and picks.
+  3–4 → Moderate overlap; some hive-mind but plenty of variety.
+  5–6 → Noticeable template behaviour; core picks repeat across many teams.
+  7–8 → Strong overlap; most teams share a big chunk of the same XI.
+  9–10 → Near-clone XIs; the league is basically one mega-template (often top teams too).
+
 total_interest_score (0–100):
-  Weighted formula: (captain_diversity × 5.0) + (differentials_captains × 3.0) + (chips_usability × 2.0)
+  Weighted formula: (captain_diversity × 4.5) + (differentials_captains × 3.0) + (chips_usability × 2.0) + ((10 − templatiness) × 0.5)
   Round to nearest integer. Do NOT just average — use this exact formula.
+  Higher templatiness (more similar XIs) lowers the score via (10 − templatiness).
 
 verdict:
   "boring"      → total_interest_score 0–39
@@ -104,7 +122,7 @@ summary:
   Keep it sharp and opinionated — no corporate waffle.
 
 Return ONLY valid JSON with these exact fields:
-captain_diversity, chips_usability, differentials_captains, total_interest_score, summary, verdict\
+captain_diversity, chips_usability, differentials_captains, templatiness, total_interest_score, summary, verdict\
 """
 
     user_prompt = f"""\
@@ -117,7 +135,13 @@ Captain choices (ranked by count):
 Chips activated:
 {chips_text}
 
-Score this gameweek. Remember: captain_diversity carries the most weight in total_interest_score.\
+Starting XI similarity (Jaccard index, 0–1 mean over all team pairs; higher = more alike):
+- League-wide average: {jac_l}
+- Among current top 10 in the standings: {jac_t10}
+
+League "template XI" (most-started valid formation this GW): {template_line}
+
+Score this gameweek. Remember: captain_diversity carries the most weight in total_interest_score; templatiness pulls the score down when everyone runs the same XI.\
 """
 
     content = _call_openai(
@@ -128,12 +152,16 @@ Score this gameweek. Remember: captain_diversity carries the most weight in tota
         temperature=0.35,
     )
     try:
-        return json.loads(content)
+        out = json.loads(content)
+        if isinstance(out, dict) and 'templatiness' not in out:
+            out['templatiness'] = 5.0
+        return out
     except Exception:
         return {
             'captain_diversity': 5.0,
             'chips_usability': 5.0,
             'differentials_captains': 5.0,
+            'templatiness': 5.0,
             'total_interest_score': 50,
             'summary': 'Analysis unavailable.',
             'verdict': 'ok',

@@ -124,6 +124,18 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         value={interest.chips_usability}
         color={getScoreColor(interest.chips_usability * 10)}
       />
+      {(() => {
+        const raw = interest.templatiness
+        const t = typeof raw === 'number' ? raw : Number(raw)
+        if (Number.isNaN(t)) return null
+        return (
+          <MetricRow
+            label="Templatiness"
+            value={t}
+            color={getScoreColor((10 - t) * 10)}
+          />
+        )
+      })()}
 
       {/* ── Summary ── */}
       <Box

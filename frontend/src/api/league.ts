@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { BASE_FPL_URL } from 'constants/api'
-import type { Captain, PlayerSummary } from 'types/fpl/elements'
+import type { Captain, Player, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
@@ -11,9 +11,30 @@ export interface InterestScore {
   captain_diversity: number
   chips_usability: number
   differentials_captains: number
+  /** 0–10: higher = more similar XIs across the league (cookie-cutter) */
+  templatiness?: number
   total_interest_score: number
   summary: string
   verdict: InterestVerdict
+}
+
+export interface LeagueTemplatePlayerRow {
+  player: Player
+  starts_league_count: number
+  starts_league_pct: number
+}
+
+export interface LeagueTemplate {
+  formation: string
+  players: LeagueTemplatePlayerRow[]
+  /** Sum of league XI start counts for the 11 chosen players */
+  template_start_sum: number
+}
+
+export interface TemplatinessStats {
+  /** Mean pairwise Jaccard on starting XI sets (0–1) */
+  xi_jaccard_avg_league: number
+  xi_jaccard_avg_top10: number
 }
 
 export interface LeagueAllResult {
@@ -25,6 +46,8 @@ export interface LeagueAllResult {
   captain_multiplier_total?: number
   /** True if viewer_entry is one of the teams in this league (for importance n-1 self-exclusion) */
   viewer_in_league?: boolean
+  league_template?: LeagueTemplate | null
+  templatiness?: TemplatinessStats | null
 }
 
 export interface GwPickRow {

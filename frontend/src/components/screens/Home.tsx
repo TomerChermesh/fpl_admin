@@ -4,12 +4,13 @@ import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
 import { getLeagueAll, getGwUserPicks, gwPicksToMultiplierMap } from 'api/league'
-import type { InterestScore } from 'api/league'
+import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
+import LeagueTemplateCard from 'components/structure/LeagueTemplateCard'
 import ChipsGrid from 'components/structure/ChipsGrid'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
@@ -47,6 +48,8 @@ const Home: React.FC = () => {
   const [captainMultiplierTotal, setCaptainMultiplierTotal] = useState(0)
   const [userPickMultipliers, setUserPickMultipliers] = useState<Record<number, number>>({})
   const [viewerInLeague, setViewerInLeague] = useState(false)
+  const [leagueTemplate, setLeagueTemplate] = useState<LeagueTemplate | null>(null)
+  const [templatinessStats, setTemplatinessStats] = useState<TemplatinessStats | null>(null)
 
   const applyCachedInsights = React.useCallback((cached: CachedInsights) => {
     setCaptains(cached.captains)
@@ -56,6 +59,8 @@ const Home: React.FC = () => {
     setLastUpdated(cached.timestamp)
     setCaptainMultiplierTotal(cached.captain_multiplier_total ?? 0)
     setViewerInLeague(Boolean(cached.viewer_in_league))
+    setLeagueTemplate(cached.league_template ?? null)
+    setTemplatinessStats(cached.templatiness ?? null)
     if (Array.isArray(cached.userGwPicks)) {
       setUserPickMultipliers(gwPicksToMultiplierMap(cached.userGwPicks))
     } else if (cached.userPickElementIds?.length) {
@@ -78,6 +83,8 @@ const Home: React.FC = () => {
       setCaptainMultiplierTotal(0)
       setUserPickMultipliers({})
       setViewerInLeague(false)
+      setLeagueTemplate(null)
+      setTemplatinessStats(null)
       return
     }
     const excludedIds = excludedPlayers.map(p => p.id)
@@ -106,6 +113,8 @@ const Home: React.FC = () => {
       setCaptainMultiplierTotal(0)
       setUserPickMultipliers({})
       setViewerInLeague(false)
+      setLeagueTemplate(null)
+      setTemplatinessStats(null)
     }
   }, [selectedLeague?.id, selectedGW, userTeamData, applyCachedInsights, excludedPlayers, excludedTeams])
 
@@ -150,6 +159,8 @@ const Home: React.FC = () => {
       setInterest(result.interest ?? null)
       setCaptainMultiplierTotal(result.captain_multiplier_total ?? 0)
       setViewerInLeague(Boolean(result.viewer_in_league))
+      setLeagueTemplate(result.league_template ?? null)
+      setTemplatinessStats(result.templatiness ?? null)
       setUserPickMultipliers(gwPicksToMultiplierMap(userPicks))
       setCachedInsights(cacheKey, { ...result, userGwPicks: userPicks })
       setLastUpdated(Date.now())
@@ -163,6 +174,8 @@ const Home: React.FC = () => {
       setCaptainMultiplierTotal(0)
       setUserPickMultipliers({})
       setViewerInLeague(false)
+      setLeagueTemplate(null)
+      setTemplatinessStats(null)
     } finally {
       setLoading(false)
     }
@@ -205,42 +218,54 @@ const Home: React.FC = () => {
             </Paper>
           ) : (
             <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
-                <Paper sx={{ flex: 1, pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: isMobile ? '100%' : 'auto' }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                    <Typography
-                      variant='h6'
-                      sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}
-                    >
-                      Captains
-                    </Typography>
-                    {selectedLeague?.name && selectedGW && (
-                      <CaptainsGrid
-                        captains={captains}
-                        loading={false}
-                        totalTeams={selectedLeague.rank_count ?? 0}
-                        leagueName={selectedLeague.name}
-                        gameweek={selectedGW}
-                        chips={chips}
-                        interest={interest}
-                        showHeaderButton={true}
-                        captainMultiplierTotal={captainMultiplierTotal}
-                        userPickMultipliers={userPickMultipliers}
-                        viewerInLeague={viewerInLeague}
+                <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, width: isMobile ? '100%' : 'auto' }}>
+                  <Paper sx={{ pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, minHeight: 260, width: '100%' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                      <Typography
+                        variant='h6'
+                        sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}
+                      >
+                        Captains
+                      </Typography>
+                      {selectedLeague?.name && selectedGW && (
+                        <CaptainsGrid
+                          captains={captains}
+                          loading={false}
+                          totalTeams={selectedLeague.rank_count ?? 0}
+                          leagueName={selectedLeague.name}
+                          gameweek={selectedGW}
+                          chips={chips}
+                          interest={interest}
+                          showHeaderButton={true}
+                          captainMultiplierTotal={captainMultiplierTotal}
+                          userPickMultipliers={userPickMultipliers}
+                          viewerInLeague={viewerInLeague}
+                        />
+                      )}
+                    </Box>
+                    <CaptainsGrid
+                      captains={captains}
+                      loading={false}
+                      totalTeams={selectedLeague?.rank_count ?? 0}
+                      leagueName={selectedLeague?.name}
+                      gameweek={selectedGW}
+                      chips={chips}
+                      captainMultiplierTotal={captainMultiplierTotal}
+                      userPickMultipliers={userPickMultipliers}
+                      viewerInLeague={viewerInLeague}
+                    />
+                  </Paper>
+
+                  {leagueTemplate?.players?.length ? (
+                    <Paper sx={{ pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: { xs: 1.5, sm: 2 }, width: '100%' }}>
+                      <LeagueTemplateCard
+                        template={leagueTemplate}
+                        templatiness={templatinessStats}
+                        totalTeams={selectedLeague?.rank_count ?? captains.length}
                       />
-                    )}
-                  </Box>
-                  <CaptainsGrid
-                    captains={captains}
-                    loading={false}
-                    totalTeams={selectedLeague?.rank_count ?? 0}
-                    leagueName={selectedLeague?.name}
-                    gameweek={selectedGW}
-                    chips={chips}
-                    captainMultiplierTotal={captainMultiplierTotal}
-                    userPickMultipliers={userPickMultipliers}
-                    viewerInLeague={viewerInLeague}
-                  />
-                </Paper>
+                    </Paper>
+                  ) : null}
+                </Box>
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 2 }, width: isMobile ? '100%' : 380 }}>
                   <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
