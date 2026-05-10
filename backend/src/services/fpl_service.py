@@ -222,7 +222,7 @@ class FPLService:
                 continue
             out.append({
                 'element': int(el),
-                'multiplier': int(p.get('multiplier', 1)),
+                'multiplier': self.pick_effective_multiplier(p),
             })
         return out
 
@@ -268,6 +268,20 @@ class FPLService:
     def is_triple_activated(player_picked: Dict[str, Any]) -> bool:
         multiplier: int = player_picked.pop('multiplier', 1)
         return multiplier == TRIPLE_CAPTAIN_MULTIPLIER
+
+    @staticmethod
+    def pick_effective_multiplier(pick: Dict[str, Any]) -> int:
+        """Weight for league holding stats: 1 squad, 2+ captain, 3 triple. FPL may return multiplier 1 on captain rows for past GWs."""
+        raw: int = int(pick.get('multiplier', 1) or 1)
+        if pick.get('is_captain'):
+            return max(raw, 2)
+        return raw
+
+    @staticmethod
+    def pick_is_xi_starter(pick: Dict[str, Any]) -> bool:
+        """FPL pick positions 1–11 are the starting XI for that GW."""
+        pos = int(pick.get('position', 99) or 99)
+        return 1 <= pos <= 11
 
     def _captain_from_picks_plain(self, gw_team_data: Dict[str, Any]) -> Dict[str, Any]:
         for player_picked in gw_team_data.get('picks', []):
@@ -345,8 +359,8 @@ class FPLService:
         excluded: List[int] = excluded_ids or []
         exc_teams: List[int] = excluded_team_ids or []
 
-        holder_weights: Dict[int, int] = {}
-        holder_counts: Dict[int, int] = {}
+        starts_weights: Dict[int, int] = {}
+        starts_counts: Dict[int, int] = {}
 
         for team in entries:
             gw_team_data = self.get_fpl_team_picks_by_gw(team['entry'], gw_number)
@@ -354,9 +368,12 @@ class FPLService:
                 el = p.get('element')
                 if el is None:
                     continue
+                if not self.pick_is_xi_starter(p):
+                    continue
                 eid = int(el)
-                holder_weights[eid] = holder_weights.get(eid, 0) + int(p.get('multiplier', 1))
-                holder_counts[eid] = holder_counts.get(eid, 0) + 1
+                w = self.pick_effective_multiplier(p)
+                starts_weights[eid] = starts_weights.get(eid, 0) + w
+                starts_counts[eid] = starts_counts.get(eid, 0) + 1
 
             if excluded or exc_teams:
                 player = self._captain_from_picks_exclusions(gw_team_data, excluded, exc_teams)
@@ -400,8 +417,10 @@ class FPLService:
                 'count': no_captain_count,
                 'triple': 0,
                 'multiplier_sum': 0,
-                'holder_weight_sum': 0,
-                'holder_count': 0,
+                'starts_league_count': 0,
+                'starts_league_weight_sum': 0,
+                'starts_league_pct': 0.0,
+                'starts_league_effective_pct': 0.0,
             })
 
         n_teams: int = len(entries)
@@ -409,19 +428,19 @@ class FPLService:
             pl = entry.get('player') or {}
             pid = pl.get('id')
             if isinstance(pid, int) and pid > 0:
-                entry['holder_weight_sum'] = holder_weights.get(pid, 0)
-                entry['holder_count'] = holder_counts.get(pid, 0)
+                entry['starts_league_count'] = starts_counts.get(pid, 0)
+                entry['starts_league_weight_sum'] = starts_weights.get(pid, 0)
             else:
-                entry['holder_weight_sum'] = 0
-                entry['holder_count'] = 0
+                entry['starts_league_count'] = 0
+                entry['starts_league_weight_sum'] = 0
             if n_teams > 0:
-                hc = int(entry.get('holder_count', 0))
-                hw = int(entry.get('holder_weight_sum', 0))
-                entry['league_selected_by_pct'] = round((hc / n_teams) * 100, 1)
-                entry['league_selected_effective_pct'] = round((hw / n_teams) * 100, 1)
+                sc = int(entry.get('starts_league_count', 0))
+                sw = int(entry.get('starts_league_weight_sum', 0))
+                entry['starts_league_pct'] = round((sc / n_teams) * 100, 1)
+                entry['starts_league_effective_pct'] = round((sw / n_teams) * 100, 1)
             else:
-                entry['league_selected_by_pct'] = 0.0
-                entry['league_selected_effective_pct'] = 0.0
+                entry['starts_league_pct'] = 0.0
+                entry['starts_league_effective_pct'] = 0.0
 
         return result
 
@@ -602,7 +621,7 @@ class FPLService:
             insights[f'most_{key}_manager'] = player_name
 
 
-    def _apply_importance_peer_effective_pct(
+    def _apply_importance_for_starts_league(
         self,
         captains: List[Dict[str, Any]],
         results: List[Dict[str, Any]],
@@ -610,31 +629,40 @@ class FPLService:
         viewer_entry_id: Optional[int],
         viewer_in_league: bool,
     ) -> None:
-        """Peer league 'effective holding' % for Importance: /n if viewer does not hold the player, else /(n-1) after removing their weight."""
+        """Peer % and Importance from XI-only league weights; stake = 100 × viewer XI weight (0 if benched)."""
         n_teams: int = len(results)
-        viewer_mult: Dict[int, int] = {}
+        viewer_xi_weight: Dict[int, int] = {}
         if viewer_entry_id is not None:
             try:
-                for p in self.get_entry_picks_with_multipliers(int(viewer_entry_id), gw_number):
-                    viewer_mult[int(p['element'])] = int(p.get('multiplier', 1))
+                gw = self.get_fpl_team_picks_by_gw(int(viewer_entry_id), gw_number)
+                for p in gw.get('picks', []):
+                    el = p.get('element')
+                    if el is None:
+                        continue
+                    if not self.pick_is_xi_starter(p):
+                        continue
+                    viewer_xi_weight[int(el)] = self.pick_effective_multiplier(p)
             except Exception as e:
-                logger.warning(f'viewer picks for importance_peer failed entry={viewer_entry_id}: {e}')
+                logger.warning(f'viewer XI picks for importance failed entry={viewer_entry_id}: {e}')
         for cap in captains:
             pl = cap.get('player') or {}
             pid = pl.get('id')
             if not isinstance(pid, int) or pid <= 0 or n_teams <= 0:
                 cap['importance_peer_effective_pct'] = 0.0
+                cap['importance_pct'] = 0.0
                 continue
-            h = int(cap.get('holder_weight_sum', 0))
-            my_m = int(viewer_mult.get(pid, 0))
+            h = int(cap.get('starts_league_weight_sum', 0))
+            my_w = int(viewer_xi_weight.get(pid, 0))
             if n_teams == 1:
-                cap['importance_peer_effective_pct'] = 0.0
-            elif viewer_in_league and my_m > 0:
-                cap['importance_peer_effective_pct'] = round(max(0, h - my_m) / (n_teams - 1) * 100, 1)
+                peer = 0.0
+            elif viewer_in_league and my_w > 0:
+                peer = round(max(0, h - my_w) / (n_teams - 1) * 100, 1)
             elif viewer_in_league:
-                cap['importance_peer_effective_pct'] = round(h / n_teams * 100, 1)
+                peer = round(h / n_teams * 100, 1)
             else:
-                cap['importance_peer_effective_pct'] = round(h / n_teams * 100, 1)
+                peer = round(h / n_teams * 100, 1)
+            cap['importance_peer_effective_pct'] = peer
+            cap['importance_pct'] = round(100.0 * float(my_w) - float(peer), 1)
 
     def get_league_all(
         self,
@@ -652,7 +680,7 @@ class FPLService:
         if viewer_entry_id is not None:
             viewer_in_league = any(int(r.get('entry', 0)) == int(viewer_entry_id) for r in results)
         captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
-        self._apply_importance_peer_effective_pct(
+        self._apply_importance_for_starts_league(
             captains, results, gw_number, viewer_entry_id, viewer_in_league
         )
         chips = self.get_league_chips(league_id, gw_number, results=results)

@@ -73,19 +73,18 @@ export interface Captain {
   triple: number
   /** Sum of FPL captain multipliers (2 normal, 3 triple chip) across league teams on this captain */
   multiplier_sum?: number
-  /** Sum of pick multipliers (1 squad / 2 captain / 3 TC) for this element across all league entries */
-  holder_weight_sum?: number
-  /** How many league teams have this player in the squad for this GW */
-  holder_count?: number
-  /** (holder_count / league_size) × 100 — computed on backend */
-  league_selected_by_pct?: number
-  /** (holder_weight_sum / league_size) × 100 — computed on backend */
-  league_selected_effective_pct?: number
-  /**
-   * Avg effective league exposure others use for Importance: if you hold the player, (sum−yourMult)/(n−1);
-   * if you do not hold them while in the league, sum/n (full n).
-   */
+  /** League teams starting this player (XI positions 1–11) this GW */
+  starts_league_count?: number
+  /** Sum of XI pick weights (1 / 2 captain / 3 TC) across league teams for this element */
+  starts_league_weight_sum?: number
+  /** (starts_league_count / league_size) × 100 — backend */
+  starts_league_pct?: number
+  /** (starts_league_weight_sum / league_size) × 100 — backend */
+  starts_league_effective_pct?: number
+  /** Peer avg % for Importance (XI effective pool, n or n−1 rule) — backend */
   importance_peer_effective_pct?: number
+  /** 100 × viewer XI weight − peer — backend */
+  importance_pct?: number
 }
 
 export interface PlayerSummary {

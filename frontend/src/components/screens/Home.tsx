@@ -251,7 +251,7 @@ const Home: React.FC = () => {
                   </Paper>
                   <Paper sx={{ p: { xs: 1.5, sm: 2 } }}>
                     <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1.5 }}>
-                      GW Interest Score
+                      Interest Score
                     </Typography>
                     <InterestScoreCard interest={interest} loading={loading} />
                   </Paper>

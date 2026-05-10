@@ -206,64 +206,66 @@ const CaptainsGrid: React.FC<Props> = ({
               const leaguePctNum = totalTeams ? (c.count / totalTeams) * 100 : 0
               const leaguePct = formatDecimal(leaguePctNum)
               const captainedFraction = totalTeams ? `${c.count}/${totalTeams}` : '—'
-              const holderCount = typeof c.holder_count === 'number' ? c.holder_count : null
-              const leagueSelectedPctBackend =
-                typeof c.league_selected_by_pct === 'number' ? c.league_selected_by_pct : null
-              const leagueSelectedPctNum =
-                leagueSelectedPctBackend !== null
-                  ? leagueSelectedPctBackend
-                  : holderCount !== null && totalTeams > 0
-                    ? (holderCount / totalTeams) * 100
+              const startsCount = typeof c.starts_league_count === 'number' ? c.starts_league_count : null
+              const startsPctBackend =
+                typeof c.starts_league_pct === 'number' ? c.starts_league_pct : null
+              const startsPctNum =
+                startsPctBackend !== null
+                  ? startsPctBackend
+                  : startsCount !== null && totalTeams > 0
+                    ? (startsCount / totalTeams) * 100
                     : 0
-              const leagueSelectedPct = formatDecimal(leagueSelectedPctNum)
-              const leagueSelectedByValue =
-                holderCount !== null && totalTeams > 0
-                  ? `${leagueSelectedPct}% (${holderCount}/${totalTeams})`
-                  : leagueSelectedPctBackend !== null
-                    ? `${leagueSelectedPct}%`
+              const startsPct = formatDecimal(startsPctNum)
+              const startsLeagueValue =
+                startsCount !== null && totalTeams > 0
+                  ? `${startsPct}% (${startsCount}/${totalTeams})`
+                  : startsPctBackend !== null
+                    ? `${startsPct}%`
                     : '—'
               const multSum = c.multiplier_sum ?? c.count * 2
-              const holderSum = c.holder_weight_sum
-              const useHolderEffective = totalTeams > 0 && typeof holderSum === 'number'
-              const leagueEffectiveBackend =
-                typeof c.league_selected_effective_pct === 'number' ? c.league_selected_effective_pct : null
-              const leagueEffectiveNum =
-                leagueEffectiveBackend !== null
-                  ? leagueEffectiveBackend
-                  : useHolderEffective
-                    ? (holderSum / totalTeams) * 100
+              const startsWeightSum = c.starts_league_weight_sum
+              const useStartsEffective = totalTeams > 0 && typeof startsWeightSum === 'number'
+              const startsEffectiveBackend =
+                typeof c.starts_league_effective_pct === 'number' ? c.starts_league_effective_pct : null
+              const startsEffectiveNum =
+                startsEffectiveBackend !== null
+                  ? startsEffectiveBackend
+                  : useStartsEffective
+                    ? (startsWeightSum / totalTeams) * 100
                     : multTotal > 0
                       ? (multSum / multTotal) * 100
                       : 0
-              const leagueEffectivePct = formatDecimal(leagueEffectiveNum)
+              const startsEffectivePct = formatDecimal(startsEffectiveNum)
               const myMult = id > 0 ? userPickMultipliers[id] ?? 0 : 0
-              /** 100% per squad slot, doubled/tripled when armband applies (FPL multiplier) */
               const userStakePct = myMult > 0 ? 100 * myMult : 0
               const peerBackend =
                 typeof c.importance_peer_effective_pct === 'number' ? c.importance_peer_effective_pct : null
-              let peerLeagueAvg = peerBackend !== null ? peerBackend : leagueEffectiveNum
-              if (peerBackend === null && useHolderEffective) {
-                const h = holderSum as number
+              let peerLeagueAvg = peerBackend !== null ? peerBackend : startsEffectiveNum
+              if (peerBackend === null && useStartsEffective) {
+                const sw = startsWeightSum as number
                 if (viewerInLeague && totalTeams > 1) {
                   if (myMult > 0) {
-                    peerLeagueAvg = (Math.max(0, h - myMult) / (totalTeams - 1)) * 100
+                    peerLeagueAvg = (Math.max(0, sw - myMult) / (totalTeams - 1)) * 100
                   } else {
-                    peerLeagueAvg = (h / totalTeams) * 100
+                    peerLeagueAvg = (sw / totalTeams) * 100
                   }
                 } else if (viewerInLeague && totalTeams === 1) {
                   peerLeagueAvg = 0
                 } else {
-                  peerLeagueAvg = (h / totalTeams) * 100
+                  peerLeagueAvg = (sw / totalTeams) * 100
                 }
               }
-              const importance = formatDecimal(userStakePct - peerLeagueAvg)
+              const importance =
+                typeof c.importance_pct === 'number'
+                  ? formatDecimal(c.importance_pct)
+                  : formatDecimal(userStakePct - peerLeagueAvg)
               const price = formatDecimal((c.player?.now_cost ?? 0) / 10)
               const tsbGlobal = parseFloat(c.player.selected_by_percent ?? '0')
               const gwPts = c.player.event_points ?? 0
               const shirtId = c.player.team ?? 0
               const scale = shirtId === 0 ? 1.6 : 1
-              const w = Math.round((isMobile ? 16 : 22) * scale)
-              const h = Math.round((isMobile ? 20 : 28) * scale)
+              const imgW = Math.round((isMobile ? 16 : 22) * scale)
+              const imgH = Math.round((isMobile ? 20 : 28) * scale)
 
               return (
                 <React.Fragment key={id}>
@@ -282,7 +284,7 @@ const CaptainsGrid: React.FC<Props> = ({
                       <img
                         src={shirtImageSrc(shirtId)}
                         alt=""
-                        style={{ width: w, height: h, objectFit: 'contain', display: 'block' }}
+                        style={{ width: imgW, height: imgH, objectFit: 'contain', display: 'block' }}
                       />
                     </TableCell>
                     <TableCell
@@ -352,10 +354,16 @@ const CaptainsGrid: React.FC<Props> = ({
                             }}
                           >
                             <CaptainDetailLine label="Current Price" value={`£${price}m`} />
-                            <CaptainDetailLine label="League selected by" value={leagueSelectedByValue} />
+                            <CaptainDetailLine
+                              label="Starts in league"
+                              value={startsLeagueValue}
+                            />
                             <CaptainDetailLine label={`GW ${gwLabel} pts`} value={String(gwPts)} />
                             <CaptainDetailLine label="Total selected by" value={`${tsbGlobal.toFixed(1)}%`} />
-                            <CaptainDetailLine label="League selected by (effective)" value={`${leagueEffectivePct}%`} />
+                            <CaptainDetailLine
+                              label="Starts in league effective"
+                              value={`${startsEffectivePct}%`}
+                            />
                             <CaptainDetailLine label={`Importance for you`} value={`${importance}%`} />
                           </Box>
                         </Box>
