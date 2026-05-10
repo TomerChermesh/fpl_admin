@@ -71,7 +71,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         sx={{ alignItems: 'middle', fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' }, mt: 0.5 }}
       >
         {userTeamData.player_first_name} {userTeamData.player_last_name}{' '}
-        <span style={{ opacity: 0.65 }}>| {userTeamData.years_active} years pro</span>
+        <span style={{ opacity: 0.65 }}>| {userTeamData.years_active}y pro</span>
       </Typography>
       <Typography
         variant='body1'

@@ -13,7 +13,7 @@ const Layout: React.FC<layoutProps> = ({ children }) => {
         minHeight: 0,
         overflowY: 'auto',
         overflowX: 'hidden',
-        pb: { xs: 8, sm: 6 }, // space above fixed footer
+        pb: { xs: 12, sm: 6 }, // space above fixed footer
       }}
     >
       {children}

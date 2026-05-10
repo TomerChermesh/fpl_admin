@@ -39,13 +39,12 @@ const SignInSide: React.FC = () => {
   return (
     <Box
       sx={{
-        height: '100%',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'top',
+        justifyContent: 'center',
         px: { xs: 2, sm: 4 },
-        py: { xs: 3, sm: 4 },
+        py: { xs: 2, sm: 3 },
         mt: { xs: 4, sm: 5 },
         gap: { xs: 4, sm: 5 },
       }}
