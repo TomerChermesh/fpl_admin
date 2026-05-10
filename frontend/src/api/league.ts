@@ -21,6 +21,27 @@ export interface LeagueAllResult {
   chips: Chip[]
   transfers: LeagueTransferStats
   interest: InterestScore | null
+  /** Sum of all captain multipliers in the league (for effective captain share) */
+  captain_multiplier_total?: number
+  /** True if viewer_entry is one of the teams in this league (for importance n-1 self-exclusion) */
+  viewer_in_league?: boolean
+}
+
+export interface GwPickRow {
+  element: number
+  multiplier: number
+}
+
+export const gwPicksToMultiplierMap = (rows: GwPickRow[]): Record<number, number> =>
+  Object.fromEntries(rows.map((r) => [r.element, r.multiplier]))
+
+export const getGwUserPicks = async (entryId: number, gwId: number): Promise<GwPickRow[]> => {
+  try {
+    const response = await axios.get<{ picks: GwPickRow[] }>(`${BASE_FPL_URL}/picks/${entryId}/${gwId}`)
+    return response.data.picks ?? []
+  } catch {
+    return []
+  }
 }
 
 export const getLeagueAll = async (
@@ -28,11 +49,15 @@ export const getLeagueAll = async (
     gwID: number,
     excludedIds: number[] = [],
     excludedTeamIds: number[] = [],
+    viewerEntryId?: number,
 ): Promise<LeagueAllResult | null> => {
     try {
         const params = new URLSearchParams()
         excludedIds.forEach(id => params.append('excluded', String(id)))
         excludedTeamIds.forEach(id => params.append('excluded_teams', String(id)))
+        if (viewerEntryId != null) {
+            params.append('viewer_entry', String(viewerEntryId))
+        }
         const queryStr = params.toString()
         const url = `${BASE_FPL_URL}/all/${leagueID}/${gwID}${queryStr ? `?${queryStr}` : ''}`
         const response = await axios.get(url)

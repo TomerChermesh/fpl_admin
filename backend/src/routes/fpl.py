@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query
-from typing import List
+from typing import List, Optional
 
 from src.services.fpl_service import FPLService
 from src.logger import AppLogger
@@ -36,6 +36,18 @@ def get_entry(team_id: int):
         return fpl_service.get_entry(team_id)
     except RuntimeError as e:
         logger.error(f'/entry/{team_id} failed: {e}')
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.get('/picks/{team_id}/{gw_number}')
+def get_entry_picks(team_id: int, gw_number: int):
+    logger.info(f'GET /picks/{team_id}/{gw_number}')
+    try:
+        picks = fpl_service.get_entry_picks_with_multipliers(team_id, gw_number)
+        element_ids = [p['element'] for p in picks]
+        return {'picks': picks, 'element_ids': element_ids}
+    except RuntimeError as e:
+        logger.error(f'/picks/{team_id}/{gw_number} failed: {e}')
         raise HTTPException(status_code=502, detail=str(e))
 
 
@@ -110,10 +122,16 @@ def get_league_all(
     gw_number: int,
     excluded: List[int] = Query(default=[]),
     excluded_teams: List[int] = Query(default=[]),
+    viewer_entry: Optional[int] = Query(default=None),
 ):
-    logger.info(f'GET /all/{league_id}/{gw_number} excluded={excluded} excluded_teams={excluded_teams}')
+    logger.info(
+        f'GET /all/{league_id}/{gw_number} excluded={excluded} excluded_teams={excluded_teams} '
+        f'viewer_entry={viewer_entry}'
+    )
     try:
-        return fpl_service.get_league_all(league_id, gw_number, excluded, excluded_teams)
+        return fpl_service.get_league_all(
+            league_id, gw_number, excluded, excluded_teams, viewer_entry_id=viewer_entry
+        )
     except RuntimeError as e:
         logger.error(f'/all/{league_id}/{gw_number} failed: {e}')
         raise HTTPException(status_code=502, detail=str(e))

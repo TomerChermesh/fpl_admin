@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
-import { getLeagueAll } from 'api/league'
+import { getLeagueAll, getGwUserPicks, gwPicksToMultiplierMap } from 'api/league'
 import type { InterestScore } from 'api/league'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
@@ -15,7 +15,7 @@ import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import type { ClassicLeague } from '../../types/fpl/leagues'
-import { buildCacheKey, getCachedInsights, setCachedInsights } from 'utils/insightsCache'
+import { buildCacheKey, getCachedInsights, setCachedInsights, type CachedInsights } from 'utils/insightsCache'
 
 
 const Home: React.FC = () => {
@@ -44,6 +44,28 @@ const Home: React.FC = () => {
   const [interest, setInterest] = useState<InterestScore | null>(null)
   const [lastUpdated, setLastUpdated] = useState<number | null>(null)
   const [fromCache, setFromCache] = useState<boolean>(false)
+  const [captainMultiplierTotal, setCaptainMultiplierTotal] = useState(0)
+  const [userPickMultipliers, setUserPickMultipliers] = useState<Record<number, number>>({})
+  const [viewerInLeague, setViewerInLeague] = useState(false)
+
+  const applyCachedInsights = React.useCallback((cached: CachedInsights) => {
+    setCaptains(cached.captains)
+    setChips(cached.chips)
+    setTransferStats(cached.transfers)
+    setInterest(cached.interest ?? null)
+    setLastUpdated(cached.timestamp)
+    setCaptainMultiplierTotal(cached.captain_multiplier_total ?? 0)
+    setViewerInLeague(Boolean(cached.viewer_in_league))
+    if (Array.isArray(cached.userGwPicks)) {
+      setUserPickMultipliers(gwPicksToMultiplierMap(cached.userGwPicks))
+    } else if (cached.userPickElementIds?.length) {
+      setUserPickMultipliers(
+        gwPicksToMultiplierMap(cached.userPickElementIds.map((id) => ({ element: id, multiplier: 1 }))),
+      )
+    } else {
+      setUserPickMultipliers({})
+    }
+  }, [])
 
   useEffect(() => {
     if (!selectedLeague || !selectedGW || !userTeamData) {
@@ -53,6 +75,9 @@ const Home: React.FC = () => {
       setError('')
       setLastUpdated(null)
       setFromCache(false)
+      setCaptainMultiplierTotal(0)
+      setUserPickMultipliers({})
+      setViewerInLeague(false)
       return
     }
     const excludedIds = excludedPlayers.map(p => p.id)
@@ -60,13 +85,16 @@ const Home: React.FC = () => {
     const cacheKey = buildCacheKey(userTeamData.id, Number(selectedLeague.id), Number(selectedGW), excludedIds, excludedTeamIds)
     const cached = getCachedInsights(cacheKey)
     if (cached) {
-      setCaptains(cached.captains)
-      setChips(cached.chips)
-      setTransferStats(cached.transfers)
-      setInterest(cached.interest ?? null)
-      setLastUpdated(cached.timestamp)
+      applyCachedInsights(cached)
       setFromCache(true)
       setError('')
+      if (!Array.isArray(cached.userGwPicks)) {
+        getGwUserPicks(userTeamData.id, Number(selectedGW)).then((rows) => {
+          setUserPickMultipliers(gwPicksToMultiplierMap(rows))
+          const { timestamp: _ts, ...rest } = cached
+          setCachedInsights(cacheKey, { ...rest, userGwPicks: rows })
+        })
+      }
     } else {
       setCaptains([])
       setChips([])
@@ -75,8 +103,11 @@ const Home: React.FC = () => {
       setError('')
       setLastUpdated(null)
       setFromCache(false)
+      setCaptainMultiplierTotal(0)
+      setUserPickMultipliers({})
+      setViewerInLeague(false)
     }
-  }, [selectedLeague?.id, selectedGW])
+  }, [selectedLeague?.id, selectedGW, userTeamData, applyCachedInsights, excludedPlayers, excludedTeams])
 
   const handleCalculate = async (forceRefresh = false) => {
     if (!selectedLeague || !selectedGW || !userTeamData) return
@@ -90,12 +121,15 @@ const Home: React.FC = () => {
     if (!forceRefresh) {
       const cached = getCachedInsights(cacheKey)
       if (cached) {
-        setCaptains(cached.captains)
-        setChips(cached.chips)
-        setTransferStats(cached.transfers)
-        setInterest(cached.interest ?? null)
-        setLastUpdated(cached.timestamp)
+        applyCachedInsights(cached)
         setFromCache(true)
+        if (!Array.isArray(cached.userGwPicks)) {
+          getGwUserPicks(userTeamData.id, gwId).then((rows) => {
+            setUserPickMultipliers(gwPicksToMultiplierMap(rows))
+            const { timestamp: _ts, ...rest } = cached
+            setCachedInsights(cacheKey, { ...rest, userGwPicks: rows })
+          })
+        }
         return
       }
     }
@@ -104,14 +138,20 @@ const Home: React.FC = () => {
     setError('')
     setFromCache(false)
     try {
-      const result = await getLeagueAll(leagueId, gwId, excludedIds, excludedTeamIds)
+      const [result, userPicks] = await Promise.all([
+        getLeagueAll(leagueId, gwId, excludedIds, excludedTeamIds, userTeamData.id),
+        getGwUserPicks(userTeamData.id, gwId),
+      ])
       if (!result) throw new Error('No GW data')
 
       setCaptains(result.captains)
       setChips(result.chips)
       setTransferStats(result.transfers)
       setInterest(result.interest ?? null)
-      setCachedInsights(cacheKey, result)
+      setCaptainMultiplierTotal(result.captain_multiplier_total ?? 0)
+      setViewerInLeague(Boolean(result.viewer_in_league))
+      setUserPickMultipliers(gwPicksToMultiplierMap(userPicks))
+      setCachedInsights(cacheKey, { ...result, userGwPicks: userPicks })
       setLastUpdated(Date.now())
     } catch (e: any) {
       setError(e?.message || 'Failed to fetch')
@@ -120,6 +160,9 @@ const Home: React.FC = () => {
       setTransferStats(null)
       setInterest(null)
       setLastUpdated(null)
+      setCaptainMultiplierTotal(0)
+      setUserPickMultipliers({})
+      setViewerInLeague(false)
     } finally {
       setLoading(false)
     }
@@ -180,6 +223,9 @@ const Home: React.FC = () => {
                         chips={chips}
                         interest={interest}
                         showHeaderButton={true}
+                        captainMultiplierTotal={captainMultiplierTotal}
+                        userPickMultipliers={userPickMultipliers}
+                        viewerInLeague={viewerInLeague}
                       />
                     )}
                   </Box>
@@ -190,6 +236,9 @@ const Home: React.FC = () => {
                     leagueName={selectedLeague?.name}
                     gameweek={selectedGW}
                     chips={chips}
+                    captainMultiplierTotal={captainMultiplierTotal}
+                    userPickMultipliers={userPickMultipliers}
+                    viewerInLeague={viewerInLeague}
                   />
                 </Paper>
 

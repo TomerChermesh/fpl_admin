@@ -71,6 +71,12 @@ export interface Captain {
   player: Player
   count: number
   triple: number
+  /** Sum of FPL captain multipliers (2 normal, 3 triple chip) across league teams on this captain */
+  multiplier_sum?: number
+  /** Sum of pick multipliers (1 squad / 2 captain / 3 TC) for this element across all league entries */
+  holder_weight_sum?: number
+  /** How many league teams have this player in the squad for this GW */
+  holder_count?: number
 }
 
 export interface PlayerSummary {

@@ -1,9 +1,14 @@
-import type { LeagueAllResult } from 'api/league'
+import type { GwPickRow, LeagueAllResult } from 'api/league'
 
 const CACHE_KEY_PREFIX = 'fpl_insights'
 
 export interface CachedInsights extends LeagueAllResult {
   timestamp: number
+  /** User squad picks for this GW (element + FPL multiplier: 1 bench, 2 captain, 3 triple captain) */
+  userGwPicks?: GwPickRow[]
+  /** @deprecated use userGwPicks */
+  userPickElementIds?: number[]
+  viewer_in_league?: boolean
 }
 
 export function buildCacheKey(
@@ -28,7 +33,10 @@ export function getCachedInsights(key: string): CachedInsights | null {
   }
 }
 
-export function setCachedInsights(key: string, data: LeagueAllResult): void {
+export function setCachedInsights(
+  key: string,
+  data: LeagueAllResult & { userGwPicks?: GwPickRow[]; userPickElementIds?: number[] },
+): void {
   try {
     const entry: CachedInsights = { ...data, timestamp: Date.now() }
     localStorage.setItem(key, JSON.stringify(entry))

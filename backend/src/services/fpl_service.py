@@ -208,6 +208,24 @@ class FPLService:
         error_msg: str = f'Failed to fetch picks for team {team_id} for gw {gw_number} from FPL API'
         return self.get_request(url, error_msg)
 
+    def get_entry_pick_element_ids(self, team_id: int, gw_number: int) -> List[int]:
+        rows = self.get_entry_picks_with_multipliers(team_id, gw_number)
+        return [r['element'] for r in rows]
+
+    def get_entry_picks_with_multipliers(self, team_id: int, gw_number: int) -> List[Dict[str, int]]:
+        data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
+        picks: List[Dict[str, Any]] = data.get('picks') or []
+        out: List[Dict[str, int]] = []
+        for p in picks:
+            el = p.get('element')
+            if el is None:
+                continue
+            out.append({
+                'element': int(el),
+                'multiplier': int(p.get('multiplier', 1)),
+            })
+        return out
+
     def get_entry_history(self, team_id: int) -> Dict[str, Any]:
         url: str = f'{FPL_BASE}/entry/{team_id}/history/'
         error_msg: str = f'Failed to fetch history for team {team_id} from FPL API'
@@ -251,35 +269,21 @@ class FPLService:
         multiplier: int = player_picked.pop('multiplier', 1)
         return multiplier == TRIPLE_CAPTAIN_MULTIPLIER
 
-    def get_fpl_team_captain(self, team_id: int, gw_number: int) -> Dict[str, Any]:
-        self.ensure_bootstrap()
-        gw_team_data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
-
+    def _captain_from_picks_plain(self, gw_team_data: Dict[str, Any]) -> Dict[str, Any]:
         for player_picked in gw_team_data.get('picks', []):
             if player_picked.get('is_captain'):
                 captain = self.get_player(player_picked['element']) or {}
                 captain = dict(captain)
                 captain['multiplier'] = player_picked.get('multiplier', 1)
                 return captain
-
         return {}
 
-    def _is_excluded(
-        self, player: Dict[str, Any], excluded_ids: List[int], excluded_team_ids: List[int]
-    ) -> bool:
-        return player.get('id') in excluded_ids or player.get('team') in excluded_team_ids
-
-    def get_fpl_team_captain_with_exclusions(
+    def _captain_from_picks_exclusions(
         self,
-        team_id: int,
-        gw_number: int,
+        gw_team_data: Dict[str, Any],
         excluded_ids: List[int],
-        excluded_team_ids: Optional[List[int]] = None,
+        exc_teams: List[int],
     ) -> Dict[str, Any]:
-        self.ensure_bootstrap()
-        gw_team_data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
-        exc_teams: List[int] = excluded_team_ids or []
-
         captain_pick: Optional[Dict[str, Any]] = None
         vice_pick: Optional[Dict[str, Any]] = None
 
@@ -305,6 +309,28 @@ class FPLService:
 
         return {'web_name': 'No Captain', 'id': -1, '_no_captain': True}
 
+    def get_fpl_team_captain(self, team_id: int, gw_number: int) -> Dict[str, Any]:
+        self.ensure_bootstrap()
+        gw_team_data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
+        return self._captain_from_picks_plain(gw_team_data)
+
+    def _is_excluded(
+        self, player: Dict[str, Any], excluded_ids: List[int], excluded_team_ids: List[int]
+    ) -> bool:
+        return player.get('id') in excluded_ids or player.get('team') in excluded_team_ids
+
+    def get_fpl_team_captain_with_exclusions(
+        self,
+        team_id: int,
+        gw_number: int,
+        excluded_ids: List[int],
+        excluded_team_ids: Optional[List[int]] = None,
+    ) -> Dict[str, Any]:
+        self.ensure_bootstrap()
+        gw_team_data: Dict[str, Any] = self.get_fpl_team_picks_by_gw(team_id, gw_number)
+        exc_teams: List[int] = excluded_team_ids or []
+        return self._captain_from_picks_exclusions(gw_team_data, excluded_ids, exc_teams)
+
     def get_league_captains(
         self,
         league_id: int,
@@ -319,13 +345,23 @@ class FPLService:
         excluded: List[int] = excluded_ids or []
         exc_teams: List[int] = excluded_team_ids or []
 
+        holder_weights: Dict[int, int] = {}
+        holder_counts: Dict[int, int] = {}
+
         for team in entries:
+            gw_team_data = self.get_fpl_team_picks_by_gw(team['entry'], gw_number)
+            for p in gw_team_data.get('picks', []):
+                el = p.get('element')
+                if el is None:
+                    continue
+                eid = int(el)
+                holder_weights[eid] = holder_weights.get(eid, 0) + int(p.get('multiplier', 1))
+                holder_counts[eid] = holder_counts.get(eid, 0) + 1
+
             if excluded or exc_teams:
-                player: Dict[str, Any] = self.get_fpl_team_captain_with_exclusions(
-                    team['entry'], gw_number, excluded, exc_teams
-                )
+                player = self._captain_from_picks_exclusions(gw_team_data, excluded, exc_teams)
             else:
-                player = self.get_fpl_team_captain(team['entry'], gw_number)
+                player = self._captain_from_picks_plain(gw_team_data)
 
             if player.get('_no_captain'):
                 no_captain_count += 1
@@ -335,10 +371,14 @@ class FPLService:
             player_name: str = player.get('web_name', '')
             if not player_name:
                 continue
+            mult: int = int(player.get('multiplier') or 2)
             if player_name not in captains:
-                captains[player_name] = {'player': player, 'count': 1, 'triple': 0}
+                captains[player_name] = {'player': player, 'count': 1, 'triple': 0, 'multiplier_sum': mult}
             else:
                 captains[player_name]['count'] += 1
+                captains[player_name]['multiplier_sum'] = int(
+                    captains[player_name].get('multiplier_sum', 0)
+                ) + mult
             if is_triple_activated:
                 captains[player_name]['triple'] += 1
 
@@ -359,7 +399,20 @@ class FPLService:
                 'player': {'web_name': 'No Captain', 'id': -1},
                 'count': no_captain_count,
                 'triple': 0,
+                'multiplier_sum': 0,
+                'holder_weight_sum': 0,
+                'holder_count': 0,
             })
+
+        for entry in result:
+            pl = entry.get('player') or {}
+            pid = pl.get('id')
+            if isinstance(pid, int) and pid > 0:
+                entry['holder_weight_sum'] = holder_weights.get(pid, 0)
+                entry['holder_count'] = holder_counts.get(pid, 0)
+            else:
+                entry['holder_weight_sum'] = 0
+                entry['holder_count'] = 0
 
         return result
 
@@ -546,11 +599,15 @@ class FPLService:
         gw_number: int,
         excluded_ids: Optional[List[int]] = None,
         excluded_team_ids: Optional[List[int]] = None,
+        viewer_entry_id: Optional[int] = None,
     ) -> Dict[str, Any]:
         logger.info(f'league_id={league_id} gw={gw_number} started')
         start = time.time()
         results = self.get_league(league_id)['standings']['results']
         total_teams = len(results)
+        viewer_in_league: bool = False
+        if viewer_entry_id is not None:
+            viewer_in_league = any(int(r.get('entry', 0)) == int(viewer_entry_id) for r in results)
         captains = self.get_league_captains(league_id, gw_number, excluded_ids, excluded_team_ids, results=results)
         chips = self.get_league_chips(league_id, gw_number, results=results)
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
@@ -565,7 +622,15 @@ class FPLService:
 
         elapsed = (time.time() - start) * 1000
         logger.info(f'league_id={league_id} gw={gw_number} done in {elapsed:.0f}ms')
-        return {'captains': captains, 'chips': chips, 'transfers': transfers, 'interest': interest}
+        captain_multiplier_total: int = sum(int(c.get('multiplier_sum') or 0) for c in captains)
+        return {
+            'captains': captains,
+            'chips': chips,
+            'transfers': transfers,
+            'interest': interest,
+            'captain_multiplier_total': captain_multiplier_total,
+            'viewer_in_league': viewer_in_league,
+        }
 
 
 if __name__ == '__main__':

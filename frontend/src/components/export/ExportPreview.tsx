@@ -174,16 +174,15 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
               <tr>
                 <th style={thStyle({ width: 32, textAlign: 'center' })}> </th>
                 <th style={thStyle()}>Player</th>
-                <th style={thStyle({ textAlign: 'center' })}>Count</th>
-                <th style={thStyle({ textAlign: 'center' })}>%</th>
+                <th style={thStyle({ textAlign: 'center' })}>Captained</th>
+                <th style={thStyle({ textAlign: 'center' })}>% Captained</th>
                 <th style={thStyle({ textAlign: 'center' })}>Triple</th>
-                <th style={thStyle({ textAlign: 'center' })}>TSB%</th>
               </tr>
             </thead>
             <tbody>
               {sortedCaptains.map((c) => {
-                const pct  = totalTeams ? formatDecimal((c.count / totalTeams) * 100) : 0
-                const tsb  = parseFloat(c.player.selected_by_percent ?? '0').toFixed(1)
+                const pct = totalTeams ? formatDecimal((c.count / totalTeams) * 100) : 0
+                const pctCell = totalTeams ? `${c.count}/${totalTeams} (${pct}%)` : `${pct}%`
                 return (
                   <tr key={c.player.id}>
                     <td style={tdStyle(false, { textAlign: 'center', width: 32 })}>
@@ -193,9 +192,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                     </td>
                     <td style={tdStyle(true)}>{c.player.web_name}</td>
                     <td style={tdStyle(true, { textAlign: 'center' })}>{c.count}</td>
-                    <td style={tdStyle(false, { textAlign: 'center' })}>{pct}%</td>
+                    <td style={tdStyle(false, { textAlign: 'center' })}>{pctCell}</td>
                     <td style={tdStyle(false, { textAlign: 'center' })}>{c.triple}</td>
-                    <td style={tdStyle(false, { textAlign: 'center' })}>{tsb}%</td>
                   </tr>
                 )
               })}
