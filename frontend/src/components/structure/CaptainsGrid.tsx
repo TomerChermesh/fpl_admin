@@ -207,22 +207,34 @@ const CaptainsGrid: React.FC<Props> = ({
               const leaguePct = formatDecimal(leaguePctNum)
               const captainedFraction = totalTeams ? `${c.count}/${totalTeams}` : '—'
               const holderCount = typeof c.holder_count === 'number' ? c.holder_count : null
+              const leagueSelectedPctBackend =
+                typeof c.league_selected_by_pct === 'number' ? c.league_selected_by_pct : null
               const leagueSelectedPctNum =
-                holderCount !== null && totalTeams > 0 ? (holderCount / totalTeams) * 100 : 0
-              const leagueSelectedPct =
-                holderCount !== null && totalTeams > 0 ? formatDecimal(leagueSelectedPctNum) : null
+                leagueSelectedPctBackend !== null
+                  ? leagueSelectedPctBackend
+                  : holderCount !== null && totalTeams > 0
+                    ? (holderCount / totalTeams) * 100
+                    : 0
+              const leagueSelectedPct = formatDecimal(leagueSelectedPctNum)
               const leagueSelectedByValue =
                 holderCount !== null && totalTeams > 0
-                  ? `${leagueSelectedPct}%`
-                  : '—'
+                  ? `${leagueSelectedPct}% (${holderCount}/${totalTeams})`
+                  : leagueSelectedPctBackend !== null
+                    ? `${leagueSelectedPct}%`
+                    : '—'
               const multSum = c.multiplier_sum ?? c.count * 2
               const holderSum = c.holder_weight_sum
               const useHolderEffective = totalTeams > 0 && typeof holderSum === 'number'
-              const leagueEffectiveNum = useHolderEffective
-                ? (holderSum / totalTeams) * 100
-                : multTotal > 0
-                  ? (multSum / multTotal) * 100
-                  : 0
+              const leagueEffectiveBackend =
+                typeof c.league_selected_effective_pct === 'number' ? c.league_selected_effective_pct : null
+              const leagueEffectiveNum =
+                leagueEffectiveBackend !== null
+                  ? leagueEffectiveBackend
+                  : useHolderEffective
+                    ? (holderSum / totalTeams) * 100
+                    : multTotal > 0
+                      ? (multSum / multTotal) * 100
+                      : 0
               const leagueEffectivePct = formatDecimal(leagueEffectiveNum)
               const myMult = id > 0 ? userPickMultipliers[id] ?? 0 : 0
               /** 100% per squad slot, doubled/tripled when armband applies (FPL multiplier) */

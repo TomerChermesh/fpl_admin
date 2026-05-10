@@ -77,6 +77,10 @@ export interface Captain {
   holder_weight_sum?: number
   /** How many league teams have this player in the squad for this GW */
   holder_count?: number
+  /** (holder_count / league_size) × 100 — computed on backend */
+  league_selected_by_pct?: number
+  /** (holder_weight_sum / league_size) × 100 — computed on backend */
+  league_selected_effective_pct?: number
 }
 
 export interface PlayerSummary {

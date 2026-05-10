@@ -404,6 +404,7 @@ class FPLService:
                 'holder_count': 0,
             })
 
+        n_teams: int = len(entries)
         for entry in result:
             pl = entry.get('player') or {}
             pid = pl.get('id')
@@ -413,6 +414,14 @@ class FPLService:
             else:
                 entry['holder_weight_sum'] = 0
                 entry['holder_count'] = 0
+            if n_teams > 0:
+                hc = int(entry.get('holder_count', 0))
+                hw = int(entry.get('holder_weight_sum', 0))
+                entry['league_selected_by_pct'] = round((hc / n_teams) * 100, 1)
+                entry['league_selected_effective_pct'] = round((hw / n_teams) * 100, 1)
+            else:
+                entry['league_selected_by_pct'] = 0.0
+                entry['league_selected_effective_pct'] = 0.0
 
         return result
 
