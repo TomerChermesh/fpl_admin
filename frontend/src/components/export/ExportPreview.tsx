@@ -191,7 +191,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                     </td>
                     <td style={tdStyle(true)}>{c.player.web_name}</td>
                     <td style={tdStyle(true, { textAlign: 'center' })}>{c.count}</td>
-                    <td style={tdStyle(false, { textAlign: 'center' })}>${pct}%</td>
+                    <td style={tdStyle(false, { textAlign: 'center' })}>{pct}%</td>
                     <td style={tdStyle(false, { textAlign: 'center' })}>{c.triple}</td>
                   </tr>
                 )
