@@ -23,6 +23,7 @@ interface SidebarPanelProps {
   setExcludedTeams: (teams: TeamSummary[]) => void
   onCalculate: () => void
   isMobile: boolean
+  loading?: boolean
   lastUpdated: number | null
   fromCache: boolean
 }
@@ -50,6 +51,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   setExcludedTeams,
   onCalculate,
   isMobile,
+  loading = false,
   lastUpdated,
   fromCache,
 }) => {
@@ -130,6 +132,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       <Button
         variant='contained'
         onClick={onCalculate}
+        disabled={loading}
         fullWidth
         sx={{
           fontFamily: 'PremierLeagueBold',
@@ -140,7 +143,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           py: { xs: 1, sm: 1.5 },
         }}
       >
-        Get Insights
+        {loading ? 'Loading…' : 'Get Insights'}
       </Button>
       {lastUpdatedText}
     </Box>

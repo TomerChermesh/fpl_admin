@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import ExportPreview from '../components/export/ExportPreview'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { InterestScore } from 'api/league'
+import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
 import { domToPng } from 'modern-screenshot'
 import { colors } from 'constants/colors'
 import { shirtImageSrc } from 'utils/shirtSrc'
@@ -16,6 +16,8 @@ interface ExportData {
   totalTeams: number
   isDarkMode?: boolean
   interest?: InterestScore | null
+  leagueTemplate?: LeagueTemplate | null
+  templatiness?: TemplatinessStats | null
 }
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
@@ -54,11 +56,25 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
 
   try {
     const shirtImages: Record<number, string> = {}
-    for (const c of data.captains) {
-      const tid = c.player.team
-      if (typeof tid === 'number') {
+    const gkShirtImages: Record<number, string> = {}
+
+    const addShirt = (tid: number, isGk = false) => {
+      if (typeof tid !== 'number' || tid <= 0) return
+      if (isGk) {
+        gkShirtImages[tid] = shirtImageSrc(tid, true)
+      } else {
         shirtImages[tid] = shirtImageSrc(tid)
       }
+    }
+
+    for (const c of data.captains) {
+      addShirt(c.player.team)
+    }
+
+    for (const row of data.leagueTemplate?.players ?? []) {
+      const tid = row.player?.team ?? 0
+      const isGk = Number(row.player?.element_type) === 1
+      addShirt(tid, isGk)
     }
 
     container.style.position = 'fixed'
@@ -80,7 +96,10 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
         totalTeams: data.totalTeams,
         isDarkMode: data.isDarkMode ?? false,
         shirtImages,
+        gkShirtImages,
         interest: data.interest,
+        leagueTemplate: data.leagueTemplate,
+        templatiness: data.templatiness,
       })
     )
 

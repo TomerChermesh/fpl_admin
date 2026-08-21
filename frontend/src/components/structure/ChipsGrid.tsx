@@ -45,7 +45,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     },
     {
         field: 'count',
-        headerName: 'Count',
+        headerName: 'Used',
         width: isMobile ? 100 : 110,
         align: 'center',
         headerAlign: 'center',
@@ -56,7 +56,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     },
     {
         field: 'percentage',
-        headerName: '%',
+        headerName: 'Used %',
         width: isMobile ? 90 : 98,
         align: 'center',
         headerAlign: 'center',

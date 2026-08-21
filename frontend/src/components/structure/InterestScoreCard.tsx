@@ -1,11 +1,9 @@
 import React from 'react'
 import { Box, Typography, Skeleton, useTheme } from '@mui/material'
 import type { InterestScore } from 'api/league'
-import { VERDICT_CONFIG } from 'constants/interest'
-import { getScoreColor } from 'utils/scoreColor'
-import ScoreGauge from 'components/structure/ScoreGauge'
+import { getScoreColor, getGameweekStakesColor } from 'utils/scoreColor'
 import MetricRow from 'components/structure/MetricRow'
-import RIcon from 'components/structure/RIcon'
+import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 
 interface Props {
   interest: InterestScore | null
@@ -19,7 +17,10 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
   if (loading) {
     return (
       <Box>
-        <Skeleton variant="rounded" sx={{ width: '100%', aspectRatio: '300 / 106', mb: 1, borderRadius: 1 }} />
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25, gap: 1 }}>
+          <Skeleton variant="text" width={120} height={28} />
+          <Skeleton variant="rounded" width={96} height={30} sx={{ borderRadius: 1.25 }} />
+        </Box>
         <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: 2 }} />
         <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: 2 }} />
         <Skeleton variant="rounded" height={12} sx={{ mb: 1.5, borderRadius: 2 }} />
@@ -28,87 +29,47 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
     )
   }
 
-  if (!interest) return null
+  if (!interest) {
+    return (
+      <Typography
+        sx={{
+          fontFamily: 'PremierLeagueRegular',
+          fontSize: '0.8rem',
+          opacity: 0.65,
+          lineHeight: 1.5,
+        }}
+      >
+        No interest score yet. Hit Calculate again to refresh (cached results may be outdated).
+      </Typography>
+    )
+  }
 
-  const cfg = VERDICT_CONFIG[interest.verdict] ?? VERDICT_CONFIG.ok
   const scoreColor = getScoreColor(interest.total_interest_score)
 
   return (
     <Box>
-      {/* ── Gauge (full width) + verdict/score overlay ── */}
-      <Box sx={{ position: 'relative', width: '100%', mb: 1 }}>
-        <ScoreGauge score={interest.total_interest_score} color={scoreColor} />
-
-        {/* Overlay: verdict label + score centered at arc bottom */}
-        <Box
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 1.25,
+          gap: 1,
+        }}
+      >
+        <Typography
+          variant="h6"
           sx={{
-            position: 'absolute',
-            bottom: 0,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            textAlign: 'center',
-            pointerEvents: 'none',
-            pb: 0.25,
+            fontFamily: 'PremierLeagueBold',
+            fontSize: { xs: '1rem', sm: '1.25rem' },
+            lineHeight: 1.2,
           }}
         >
-          {/* Verdict badge */}
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.55,
-              px: 1.1,
-              py: 0.3,
-              mb: 0.5,
-              borderRadius: 1,
-              backgroundColor: cfg.trackColor,
-              border: `1px solid ${cfg.color}35`,
-            }}
-          >
-            <RIcon icon={cfg.Icon} size={13} color={cfg.color} />
-            <Typography
-              sx={{
-                fontFamily: 'PremierLeagueBold',
-                fontSize: '0.72rem',
-                color: cfg.color,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {cfg.label}
-            </Typography>
-          </Box>
-
-          {/* Score */}
-          <Box>
-            <Typography
-              sx={{
-                fontFamily: 'PremierLeagueBold',
-                fontSize: '2rem',
-                lineHeight: 1,
-                color: scoreColor,
-                textShadow: `0 0 18px ${scoreColor}44`,
-              }}
-            >
-              {interest.total_interest_score}
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: 'PremierLeagueRegular',
-                fontSize: '0.6rem',
-                opacity: 0.38,
-                letterSpacing: '0.09em',
-                mt: 0.1,
-              }}
-            >
-              /100
-            </Typography>
-          </Box>
-        </Box>
+          Interest Score
+        </Typography>
+        <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />
       </Box>
 
-      {/* ── Metric bars ── */}
       <MetricRow
         label="Captain Diversity"
         value={interest.captain_diversity}
@@ -124,20 +85,12 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         value={interest.chips_usability}
         color={getScoreColor(interest.chips_usability * 10)}
       />
-      {(() => {
-        const raw = interest.templatiness
-        const t = typeof raw === 'number' ? raw : Number(raw)
-        if (Number.isNaN(t)) return null
-        return (
-          <MetricRow
-            label="Templatiness"
-            value={t}
-            color={getScoreColor((10 - t) * 10)}
-          />
-        )
-      })()}
+      <MetricRow
+        label="GW Stakes"
+        value={interest.gameweek_stakes ?? 0}
+        color={getGameweekStakesColor(interest.gameweek_stakes ?? 0)}
+      />
 
-      {/* ── Summary ── */}
       <Box
         sx={{
           mt: 1.25,

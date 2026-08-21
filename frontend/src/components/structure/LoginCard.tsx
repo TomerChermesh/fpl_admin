@@ -13,7 +13,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
-import { getTeamData, searchByName, type EntrySearchResult } from 'api/team'
+import { getTeamData, isMongoUnavailableError, searchByName, type EntrySearchResult } from 'api/team'
 import { colors } from 'constants/colors'
 import React, { type Dispatch, useEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
@@ -78,6 +78,9 @@ const LoginCard: React.FC = () => {
         }
       } catch (e: any) {
         if (e?.code === 'ERR_CANCELED') { /* aborted — ignore */ }
+        else if (mode === 'name' && isMongoUnavailableError(e)) {
+          setError('Team name search is unavailable right now. Please sign in with your Team ID.')
+        }
         else if (e?.response?.status === 404) setError('Team not found')
         else if (e?.response?.status >= 500 || e?.code === 'ERR_NETWORK' || e?.code === 'ECONNABORTED') {
           setError('Server is starting up, please try again in a few seconds')
@@ -211,7 +214,7 @@ const LoginCard: React.FC = () => {
             <Typography fontFamily='PremierLeagueRegular' fontSize='0.75rem' color='text.secondary' align='center'>
               Team Name search is available on the following regions: <b>Israel</b>.
               <br />
-              For other regions, please sign in with your Team ID.
+              If name search is unavailable, sign in with your Team ID instead.
             </Typography>
           )}
         </Box>

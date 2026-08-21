@@ -2,11 +2,13 @@ import React from 'react'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import { CHIP_LABEL, CHIP_ICON } from 'types/fpl/chips'
-import type { InterestScore } from 'api/league'
+import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
 import { VERDICT_CONFIG } from 'constants/interest'
-import { getScoreColor } from 'utils/scoreColor'
+import { getScoreColor, getGameweekStakesColor } from 'utils/scoreColor'
 import { formatDecimal } from 'utils/numbers'
-import RIcon from 'components/structure/RIcon'
+import { captainPct, resolveLeagueTeamCount } from 'utils/leagueTeamCount'
+import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
+import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
 
@@ -18,22 +20,13 @@ interface ExportPreviewProps {
   totalTeams: number
   isDarkMode?: boolean
   shirtImages?: Record<number, string>
+  gkShirtImages?: Record<number, string>
   interest?: InterestScore | null
+  leagueTemplate?: LeagueTemplate | null
+  templatiness?: TemplatinessStats | null
 }
 
-// ── Export gauge — same proportions as the main card ─────────────────────────
-const ExportGauge: React.FC<{ score: number; color: string }> = ({ score, color }) => {
-  const VW = 300, cy = 108, r = 94, sw = 11
-  const circ = Math.PI * r
-  const dash = Math.min(1, score / 100) * circ
-  const cx = VW / 2
-  return (
-    <svg width="100%" viewBox={`0 0 ${VW} ${cy}`} preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
-      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="rgba(128,128,128,0.18)" strokeWidth={sw} strokeLinecap="round" />
-      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeDasharray={`${dash} ${circ * 2}`} />
-    </svg>
-  )
-}
+const PITCH_COL_W = 420
 
 const ExportPreview: React.FC<ExportPreviewProps> = ({
   leagueName,
@@ -43,10 +36,14 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   totalTeams,
   isDarkMode = false,
   shirtImages = {},
-  interest
+  gkShirtImages = {},
+  interest,
+  leagueTemplate,
+  templatiness,
 }) => {
   const sortedCaptains = [...captains].sort((a, b) => b.count - a.count)
   const sortedChips    = [...chips].sort((a, b) => b.count - a.count)
+  const leagueSize = resolveLeagueTeamCount(totalTeams, captains)
 
   const bgColor       = isDarkMode ? colors.RICH_BLACK  : colors.MOONSTONE
   const textColor     = isDarkMode ? colors.WHITE       : colors.ALMOST_BLACK
@@ -55,10 +52,10 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   const paperShadow   = '0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px rgba(0,0,0,0.14),0px 1px 3px rgba(0,0,0,0.12)'
 
   const thStyle = (extra?: React.CSSProperties): React.CSSProperties => ({
-    padding: '8px 12px',
+    padding: '5px 10px',
     textAlign: 'left',
     fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-    fontSize: '0.85rem',
+    fontSize: '0.8rem',
     color: textColor,
     fontWeight: 600,
     borderBottom: `1px solid ${borderColor}`,
@@ -66,67 +63,79 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   })
 
   const tdStyle = (bold = false, extra?: React.CSSProperties): React.CSSProperties => ({
-    padding: '7px 12px',
+    padding: '4px 10px',
     borderBottom: `1px solid ${borderColor}`,
     fontFamily: bold ? 'PremierLeagueBold, Arial, sans-serif' : 'PremierLeagueRegular, Arial, sans-serif',
-    fontSize: '0.85rem',
+    fontSize: '0.8rem',
     color: textColor,
     ...extra,
   })
 
+  const lastRowTd = (bold = false, extra?: React.CSSProperties): React.CSSProperties => ({
+    ...tdStyle(bold, extra),
+    borderBottom: 'none',
+  })
+
+  const paperCard = (extra?: React.CSSProperties): React.CSSProperties => ({
+    backgroundColor: paperBg,
+    borderRadius: 4,
+    padding: '10px 12px',
+    boxShadow: paperShadow,
+    ...extra,
+  })
+
   const sectionTitle = (text: string) => (
-    <h3 style={{ margin: '0 0 12px 0', fontSize: '15px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, fontWeight: 500 }}>
+    <h3 style={{ margin: '0 0 8px 0', fontSize: '14px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, fontWeight: 500 }}>
       {text}
     </h3>
   )
 
-  // ── Interest score block ──
-  const interestBlock = interest ? (() => {
-    const cfg        = VERDICT_CONFIG[interest.verdict] ?? VERDICT_CONFIG.ok
-    const scoreColor = getScoreColor(interest.total_interest_score)
+  // ── Interest card (metrics + summary, score badge top-right) ──
+  const interestCfg = interest ? VERDICT_CONFIG[interest.verdict] ?? VERDICT_CONFIG.ok : null
+  const interestScoreColor = interest ? getScoreColor(interest.total_interest_score) : undefined
+
+  const interestDetailsCard = interest && interestScoreColor && interestCfg ? (() => {
+    const stakes = interest.gameweek_stakes ?? 0
     const metrics = [
-      { label: 'Capt. Diversity', value: Math.round(interest.captain_diversity * 10),      color: getScoreColor(interest.captain_diversity * 10)      },
-      { label: 'Differentials',   value: Math.round(interest.differentials_captains * 10), color: getScoreColor(interest.differentials_captains * 10) },
-      { label: 'Chip Activity',   value: Math.round(interest.chips_usability * 10),        color: getScoreColor(interest.chips_usability * 10)        },
+      { label: 'Capt. Diversity', value: Math.round(interest.captain_diversity * 10), color: getScoreColor(interest.captain_diversity * 10) },
+      { label: 'Differentials', value: Math.round(interest.differentials_captains * 10), color: getScoreColor(interest.differentials_captains * 10) },
+      { label: 'Chip Activity', value: Math.round(interest.chips_usability * 10), color: getScoreColor(interest.chips_usability * 10) },
+      { label: 'GW Stakes', value: Math.round(stakes * 10), color: getGameweekStakesColor(stakes) },
     ]
     return (
-      <div style={{ backgroundColor: paperBg, borderRadius: 4, padding: '12px 14px', boxShadow: paperShadow }}>
-        {sectionTitle('AI Interest Feedback')}
-
-        {/* Gauge + overlay — verdict badge and score sit inside the arc */}
-        <div style={{ position: 'relative', width: '100%' }}>
-          <ExportGauge score={interest.total_interest_score} color={scoreColor} />
-          <div style={{ position: 'absolute', bottom: 2, left: '50%', transform: 'translateX(-50%)', textAlign: 'center', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
-            {/* Verdict badge */}
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, backgroundColor: cfg.trackColor, border: `1px solid ${cfg.color}35`, marginBottom: 4 }}>
-              <RIcon icon={cfg.Icon} size={11} color={cfg.color} />
-              <span style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.62rem', color: cfg.color, letterSpacing: '0.09em', textTransform: 'uppercase' }}>
-                {cfg.label}
-              </span>
-            </div>
-            {/* Score */}
-            <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '1.75rem', lineHeight: 1, color: scoreColor }}>
-              {interest.total_interest_score}
-            </div>
-            <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.54rem', opacity: 0.38, letterSpacing: '0.08em', marginTop: 1 }}>
-              /100
-            </div>
-          </div>
+      <div style={paperCard()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+          <h3 style={{ margin: 0, fontSize: '14px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, fontWeight: 500 }}>
+            Interest Score
+          </h3>
+          <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />
         </div>
-
-        {/* Inline scores */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', margin: '6px 0 5px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
           {metrics.map(({ label, value, color: c }) => (
             <div key={label} style={{ textAlign: 'center', flex: 1 }}>
-              <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.62rem', opacity: 0.6, marginBottom: 2 }}>{label}</div>
+              <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.58rem', opacity: 0.6, marginBottom: 2 }}>{label}</div>
               <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.85rem', color: c }}>{value}</div>
             </div>
           ))}
         </div>
-
-        {/* Summary */}
-        <div style={{ padding: '5px 7px 5px 9px', borderRadius: 3, backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)', borderLeft: `2.5px solid ${scoreColor}` }}>
-          <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.68rem', fontStyle: 'italic', opacity: 0.8, lineHeight: '1.35', margin: 0 }}>
+        <div
+          style={{
+            padding: '4px 7px 4px 8px',
+            borderRadius: 3,
+            backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)',
+            borderLeft: `2.5px solid ${interestScoreColor}`,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
+              fontSize: '0.65rem',
+              fontStyle: 'italic',
+              opacity: 0.8,
+              lineHeight: '1.35',
+              margin: 0,
+            }}
+          >
             {interest.summary}
           </div>
         </div>
@@ -148,85 +157,97 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         position: 'relative',
       }}
     >
-      {/* ── Logo ── */}
-      <div style={{ position: 'absolute', top: 20, left: 20, width: 48, height: 48, borderRadius: '50%', backgroundColor: colors.ALMOST_BLACK, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, boxSizing: 'border-box', opacity: 0.7 }}>
-        <img src={FPL_CHERMESH_LOGO} alt="FPL Chermesh Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-      </div>
-
-      {/* ── Header ── */}
-      <div style={{ textAlign: 'center', marginBottom: 28 }}>
-        <h1 style={{ margin: 0, fontSize: '32px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, lineHeight: 1.2 }}>
-          {leagueName}
-        </h1>
-        <h2 style={{ margin: '8px 0 0', fontSize: '18px', fontFamily: 'PremierLeagueRegular, Arial, sans-serif', color: textColor, fontWeight: 'normal' }}>
-          Captains &amp; Chips · GW {gameweek}
-        </h2>
-      </div>
-
-      {/* ── Horizontal content row ── */}
-      <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
-
-        {/* LEFT: Captains */}
-        <div style={{ flex: '1 1 0', minWidth: 0, backgroundColor: paperBg, borderRadius: 4, padding: 16, boxShadow: paperShadow }}>
-          {sectionTitle('Captains')}
-          <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: '0.85rem' }}>
-            <thead>
-              <tr>
-                <th style={thStyle({ width: 32, textAlign: 'center' })}> </th>
-                <th style={thStyle()}>Player</th>
-                <th style={thStyle({ textAlign: 'center' })}>Captained</th>
-                <th style={thStyle({ textAlign: 'center' })}>% Captained</th>
-                <th style={thStyle({ textAlign: 'center' })}>Triple</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sortedCaptains.map((c) => {
-                const pct = totalTeams ? formatDecimal((c.count / totalTeams) * 100) : 0
-                return (
-                  <tr key={c.player.id}>
-                    <td style={tdStyle(false, { textAlign: 'center', width: 32 })}>
-                      {shirtImages[c.player.team] && (
-                        <img src={shirtImages[c.player.team]} alt="" style={{ width: 22, height: 22, objectFit: 'contain', display: 'block', margin: '0 auto' }} />
-                      )}
-                    </td>
-                    <td style={tdStyle(true)}>{c.player.web_name}</td>
-                    <td style={tdStyle(true, { textAlign: 'center' })}>{c.count}</td>
-                    <td style={tdStyle(false, { textAlign: 'center' })}>{pct}%</td>
-                    <td style={tdStyle(false, { textAlign: 'center' })}>{c.triple}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+      {/* ── Header row: logo | centered title ── */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '48px 1fr 48px',
+          gap: 12,
+          alignItems: 'start',
+          marginBottom: 28,
+        }}
+      >
+        <div
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: '50%',
+            backgroundColor: colors.ALMOST_BLACK,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 10,
+            boxSizing: 'border-box',
+            opacity: 0.7,
+          }}
+        >
+          <img src={FPL_CHERMESH_LOGO} alt="FPL Chermesh Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         </div>
 
-        {/* RIGHT: Chips + Interest */}
-        <div style={{ width: 320, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ textAlign: 'center', alignSelf: 'center' }}>
+          <h1 style={{ margin: 0, fontSize: '32px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, lineHeight: 1.2 }}>
+            {leagueName}
+          </h1>
+          <h2 style={{ margin: '8px 0 0', fontSize: '18px', fontFamily: 'PremierLeagueRegular, Arial, sans-serif', color: textColor, fontWeight: 'normal' }}>
+            GW {gameweek} insights
+          </h2>
+        </div>
+      </div>
 
-          {/* Chips */}
-          <div style={{ backgroundColor: paperBg, borderRadius: 4, padding: 16, boxShadow: paperShadow }}>
-            {sectionTitle('Chips')}
-            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: '0.85rem' }}>
+      {/* Two columns: tables left | interest + pitch right */}
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+
+        {/* LEFT — tables only */}
+        <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={paperCard()}>
+            {sectionTitle('Captains')}
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '6%' }} />
+                <col style={{ width: '24%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '17%' }} />
+                <col style={{ width: '13%' }} />
+                <col style={{ width: '13%' }} />
+                <col style={{ width: '13%' }} />
+              </colgroup>
               <thead>
                 <tr>
-                  <th style={thStyle()}>Chip</th>
-                  <th style={thStyle({ textAlign: 'center' })}>Count</th>
-                  <th style={thStyle({ textAlign: 'center' })}>%</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 4px' })}> </th>
+                  <th style={thStyle({ padding: '5px 8px' })}>Player</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Captained</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Captained %</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>TSB%</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>LSB%</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Triple</th>
                 </tr>
               </thead>
               <tbody>
-                {sortedChips.map((ch) => {
-                  const pct = totalTeams ? formatDecimal((ch.count / totalTeams) * 100) : 0
+                {sortedCaptains.map((c, i) => {
+                  const pct = formatDecimal(captainPct(c.count, totalTeams, captains))
+                  const tsb = formatDecimal(parseFloat(c.player.selected_by_percent ?? '0') || 0)
+                  const lsbRaw =
+                    typeof c.starts_league_pct === 'number'
+                      ? c.starts_league_pct
+                      : leagueSize && typeof c.starts_league_count === 'number'
+                        ? (c.starts_league_count / leagueSize) * 100
+                        : 0
+                  const lsb = formatDecimal(lsbRaw)
+                  const cell = i === sortedCaptains.length - 1 ? lastRowTd : tdStyle
+                  const numCell = (bold = false) => cell(bold, { textAlign: 'center', padding: '4px 8px', whiteSpace: 'nowrap' })
                   return (
-                    <tr key={ch.chip}>
-                      <td style={tdStyle(true)}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                          {CHIP_ICON[ch.chip] && <img src={CHIP_ICON[ch.chip]} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />}
-                          {CHIP_LABEL[ch.chip]}
-                        </div>
+                    <tr key={c.player.id}>
+                      <td style={cell(false, { textAlign: 'center', padding: '4px 4px' })}>
+                        {shirtImages[c.player.team] && (
+                          <img src={shirtImages[c.player.team]} alt="" style={{ width: 20, height: 20, objectFit: 'contain', display: 'block', margin: '0 auto' }} />
+                        )}
                       </td>
-                      <td style={tdStyle(true, { textAlign: 'center' })}>{ch.count}</td>
-                      <td style={tdStyle(false, { textAlign: 'center' })}>{pct}%</td>
+                      <td style={cell(true, { padding: '4px 8px' })}>{c.player.web_name}</td>
+                      <td style={numCell(true)}>{c.count}</td>
+                      <td style={numCell()}>{pct}%</td>
+                      <td style={numCell()}>{tsb}%</td>
+                      <td style={numCell()}>{lsb}%</td>
+                      <td style={numCell()}>{c.triple}</td>
                     </tr>
                   )
                 })}
@@ -234,8 +255,60 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
             </table>
           </div>
 
-          {/* Interest Score */}
-          {interestBlock}
+          <div style={paperCard()}>
+            {sectionTitle('Chips')}
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '52%' }} />
+                <col style={{ width: '24%' }} />
+                <col style={{ width: '24%' }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th style={thStyle({ padding: '5px 8px' })}>Chip</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedChips.map((ch, i) => {
+                  const pct = leagueSize ? formatDecimal((ch.count / leagueSize) * 100) : 0
+                  const cell = i === sortedChips.length - 1 ? lastRowTd : tdStyle
+                  return (
+                    <tr key={ch.chip}>
+                      <td style={cell(true, { padding: '4px 8px' })}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          {CHIP_ICON[ch.chip] && <img src={CHIP_ICON[ch.chip]} alt="" style={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }} />}
+                          {CHIP_LABEL[ch.chip]}
+                        </div>
+                      </td>
+                      <td style={cell(true, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{ch.count}</td>
+                      <td style={cell(false, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{pct}%</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* RIGHT — interest details + pitch */}
+        <div style={{ width: PITCH_COL_W, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {interestDetailsCard}
+
+          {leagueTemplate?.players?.length ? (
+            <div style={{ ...paperCard(), padding: '8px 8px 6px' }}>
+              <ExportTemplatePitch
+                template={leagueTemplate}
+                templatiness={templatiness ?? null}
+                totalTeams={leagueSize}
+                shirtImages={shirtImages}
+                gkShirtImages={gkShirtImages}
+                isDarkMode={isDarkMode}
+                embedded
+              />
+            </div>
+          ) : null}
         </div>
 
       </div>

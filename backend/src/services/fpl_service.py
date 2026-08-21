@@ -9,9 +9,9 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from src.constants.fpl import TRIPLE_CAPTAIN_MULTIPLIER
-from src.db import get_collection
+from src.db import MongoUnavailableError, get_collection_if_available
 from src.logger import AppLogger
-from src.services.ai_service import generate_gw_interest_score
+from src.services.ai_service import compute_interest_score_fallback, generate_gw_interest_score
 
 logger = AppLogger.get()
 
@@ -130,7 +130,9 @@ class FPLService:
 
     def search_entries_by_name(self, name: str, limit: int = 20) -> List[Dict[str, Any]]:
         query = name.strip()
-        col = get_collection('fpl_users')
+        col = get_collection_if_available('fpl_users')
+        if col is None:
+            raise MongoUnavailableError('Name search requires MongoDB')
         results = col.find(
             {
                 'country': 'IL',
@@ -170,11 +172,17 @@ class FPLService:
         return entries
 
     def get_entry(self, team_id: int) -> Dict[str, Any]:
-        col = get_collection('fpl_entries')
-        cached = col.find_one(
-            {'id': team_id, 'cached_at': {'$gt': time.time() - LEAGUE_CACHE_TTL}},
-            {'_id': 0},
-        )
+        col = get_collection_if_available('fpl_entries')
+        cached: Dict[str, Any] | None = None
+        if col is not None:
+            try:
+                cached = col.find_one(
+                    {'id': team_id, 'cached_at': {'$gt': time.time() - LEAGUE_CACHE_TTL}},
+                    {'_id': 0},
+                )
+            except Exception as e:
+                logger.warning(f'team_id={team_id} mongo cache read failed: {e}')
+
         if cached:
             logger.info(f'team_id={team_id} served from DB cache')
             cached.pop('cached_at', None)
@@ -188,17 +196,24 @@ class FPLService:
         if not data.get('id'):
             logger.warning(f'FPL returned no id for team_id={team_id}: {data}')
 
-        col.update_one({'id': team_id}, {'$set': {**data, 'cached_at': time.time()}}, upsert=True)
-        get_collection('fpl_users').update_one(
-            {'team_id': team_id},
-            {'$set': {
-                'team_id': team_id,
-                'team_name': data.get('name', ''),
-                'team_manager_name': f"{data.get('player_first_name', '')} {data.get('player_last_name', '')}".strip(),
-            }},
-            upsert=True,
-        )
-        logger.info(f'team_id={team_id} fetched and cached: "{data.get("name", "")}"')
+        if col is not None:
+            try:
+                col.update_one({'id': team_id}, {'$set': {**data, 'cached_at': time.time()}}, upsert=True)
+                users_col = get_collection_if_available('fpl_users')
+                if users_col is not None:
+                    users_col.update_one(
+                        {'team_id': team_id},
+                        {'$set': {
+                            'team_id': team_id,
+                            'team_name': data.get('name', ''),
+                            'team_manager_name': f"{data.get('player_first_name', '')} {data.get('player_last_name', '')}".strip(),
+                        }},
+                        upsert=True,
+                    )
+            except Exception as e:
+                logger.warning(f'team_id={team_id} mongo cache write failed: {e}')
+
+        logger.info(f'team_id={team_id} fetched from FPL: "{data.get("name", "")}"')
         return data
 
     def get_league(self, league_id: int) -> Dict[str, Any]:
@@ -218,6 +233,24 @@ class FPLService:
         url: str = f'{FPL_BASE}/entry/{team_id}/event/{gw_number}/picks/'
         error_msg: str = f'Failed to fetch picks for team {team_id} for gw {gw_number} from FPL API'
         return self.get_request(url, error_msg)
+
+    def _fetch_league_gw_picks_batch(
+        self, entry_ids: List[int], gw_number: int
+    ) -> Dict[int, Dict[str, Any]]:
+        """Fetch GW picks for many entries in parallel (one round-trip per team)."""
+        picks_by_entry: Dict[int, Dict[str, Any]] = {}
+        if not entry_ids:
+            return picks_by_entry
+        max_workers = min(12, len(entry_ids))
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {
+                pool.submit(self.get_fpl_team_picks_by_gw, eid, gw_number): eid
+                for eid in entry_ids
+            }
+            for fut in as_completed(futures):
+                eid = futures[fut]
+                picks_by_entry[eid] = fut.result()
+        return picks_by_entry
 
     def get_entry_pick_element_ids(self, team_id: int, gw_number: int) -> List[int]:
         rows = self.get_entry_picks_with_multipliers(team_id, gw_number)
@@ -363,10 +396,14 @@ class FPLService:
         excluded_ids: Optional[List[int]] = None,
         excluded_team_ids: Optional[List[int]] = None,
         results: Optional[List[Dict[str, Any]]] = None,
+        picks_by_entry: Optional[Dict[int, Dict[str, Any]]] = None,
     ) -> Tuple[List[Dict[str, Any]], List[frozenset], Dict[int, int]]:
         """Captain table, one frozen XI set per league row (``entries`` order), and XI start counts."""
         captains: Dict[str, Any] = {}
         entries = results if results is not None else self.get_league(league_id)['standings']['results']
+        if picks_by_entry is None:
+            entry_ids = [int(team['entry']) for team in entries]
+            picks_by_entry = self._fetch_league_gw_picks_batch(entry_ids, gw_number)
         no_captain_count: int = 0
         excluded: List[int] = excluded_ids or []
         exc_teams: List[int] = excluded_team_ids or []
@@ -376,7 +413,7 @@ class FPLService:
         xi_sets: List[FrozenSet[int]] = []
 
         for team in entries:
-            gw_team_data = self.get_fpl_team_picks_by_gw(team['entry'], gw_number)
+            gw_team_data = picks_by_entry[int(team['entry'])]
             xi_ids: List[int] = []
             for p in gw_team_data.get('picks', []):
                 el = p.get('element')
@@ -544,12 +581,21 @@ class FPLService:
             'template_start_sum': int(best_score),
         }
 
-    def get_league_chips(self, league_id: int, gw_number: int, results: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, int]]:
+    def get_league_chips(
+        self,
+        league_id: int,
+        gw_number: int,
+        results: Optional[List[Dict[str, Any]]] = None,
+        picks_by_entry: Optional[Dict[int, Dict[str, Any]]] = None,
+    ) -> List[Dict[str, int]]:
         chips: Dict[str, int] = {}
         entries = results if results is not None else self.get_league(league_id)['standings']['results']
+        if picks_by_entry is None:
+            entry_ids = [int(team['entry']) for team in entries]
+            picks_by_entry = self._fetch_league_gw_picks_batch(entry_ids, gw_number)
 
         for team in entries:
-            chip = self.get_fpl_team_picks_by_gw(team['entry'], gw_number).get('active_chip')
+            chip = picks_by_entry[int(team['entry'])].get('active_chip')
             if chip in chips:
                 chips[chip] += 1
             elif chip:
@@ -776,16 +822,18 @@ class FPLService:
         start = time.time()
         results = self.get_league(league_id)['standings']['results']
         total_teams = len(results)
+        entry_ids = [int(r['entry']) for r in results]
+        picks_by_entry = self._fetch_league_gw_picks_batch(entry_ids, gw_number)
         viewer_in_league: bool = False
         if viewer_entry_id is not None:
             viewer_in_league = any(int(r.get('entry', 0)) == int(viewer_entry_id) for r in results)
         captains, xi_sets, starts_counts = self._league_captains_with_xi_sets(
-            league_id, gw_number, excluded_ids, excluded_team_ids, results=results
+            league_id, gw_number, excluded_ids, excluded_team_ids, results=results, picks_by_entry=picks_by_entry
         )
         self._apply_importance_for_starts_league(
             captains, results, gw_number, viewer_entry_id, viewer_in_league
         )
-        chips = self.get_league_chips(league_id, gw_number, results=results)
+        chips = self.get_league_chips(league_id, gw_number, results=results, picks_by_entry=picks_by_entry)
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
 
         league_template = self.build_league_template_xi(starts_counts, total_teams)
@@ -815,6 +863,9 @@ class FPLService:
             logger.info(f'league_id={league_id} gw={gw_number} interest score={interest.get("total_interest_score")}')
         except Exception as e:
             logger.warning(f'league_id={league_id} gw={gw_number} AI interest score failed: {e}')
+            interest = compute_interest_score_fallback(
+                captains, chips, total_teams, gw_number, templatiness_ctx=templatiness_ctx
+            )
 
         elapsed = (time.time() - start) * 1000
         logger.info(f'league_id={league_id} gw={gw_number} done in {elapsed:.0f}ms')
@@ -824,6 +875,7 @@ class FPLService:
             'chips': chips,
             'transfers': transfers,
             'interest': interest,
+            'total_teams': total_teams,
             'captain_multiplier_total': captain_multiplier_total,
             'viewer_in_league': viewer_in_league,
             'league_template': league_template,

@@ -3,21 +3,18 @@ import { Box, Typography, useTheme } from '@mui/material'
 import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from 'utils/numbers'
 import { shirtImageSrc } from 'utils/shirtSrc'
-
-const POS_ORDER: { elementType: number }[] = [
-  { elementType: 1 },
-  { elementType: 2 },
-  { elementType: 3 },
-  { elementType: 4 },
-]
+import TemplatePitchSurface from 'components/structure/TemplatePitchSurface'
+import { TEMPLATE_PITCH_POS_ORDER } from 'components/structure/templatePitchLayout'
 
 interface Props {
   template: LeagueTemplate | null
   templatiness: TemplatinessStats | null
   totalTeams: number
+  /** Narrow side column — smaller pitch, badges above grass */
+  compact?: boolean
 }
 
-const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeams }) => {
+const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeams, compact = false }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
 
@@ -34,8 +31,7 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
   }
 
   const jacLeaguePct = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : null
-  const jacTop10Pct = templatiness != null ? templatiness.xi_jaccard_avg_top10 * 100 : null
-  const showSimilarity = jacLeaguePct != null || jacTop10Pct != null
+  const showSimilarity = jacLeaguePct != null
 
   const statPill = (r: (typeof template.players)[0]) => {
     const cnt = typeof r.starts_league_count === 'number' ? r.starts_league_count : 0
@@ -49,12 +45,12 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
       <Box
         sx={{
           mt: 0.5,
-          px: 0.85,
-          py: 0.25,
+          px: compact ? 0.75 : { xs: 1, sm: 1.15 },
+          py: compact ? 0.25 : { xs: 0.35, sm: 0.4 },
           borderRadius: 999,
-          backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.065)',
+          backgroundColor: isDark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.92)',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+          borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.1)',
           display: 'inline-flex',
           alignItems: 'center',
           gap: 0.5,
@@ -65,7 +61,7 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
           component="span"
           sx={{
             fontFamily: 'PremierLeagueBold',
-            fontSize: { xs: '0.66rem', sm: '0.7rem' },
+            fontSize: compact ? '0.62rem' : { xs: '0.68rem', sm: '0.76rem', md: '0.82rem' },
             lineHeight: 1.2,
           }}
         >
@@ -83,7 +79,7 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
           component="span"
           sx={{
             fontFamily: 'PremierLeagueRegular',
-            fontSize: { xs: '0.66rem', sm: '0.7rem' },
+            fontSize: compact ? '0.62rem' : { xs: '0.68rem', sm: '0.76rem', md: '0.82rem' },
             opacity: 0.78,
             lineHeight: 1.2,
           }}
@@ -100,15 +96,17 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'flex-start',
-        flexWrap: 'wrap',
-        gap: { xs: 1.5, sm: 2.25 },
+        flexWrap: 'nowrap',
+        gap: compact ? 0.75 : { xs: 1, sm: 1.5, md: 2 },
         width: '100%',
-        py: { xs: 0.35, sm: 0.5 },
+        maxWidth: '100%',
+        py: { xs: 0.2, sm: 0.35 },
       }}
     >
       {rows.map((r) => {
         const pid = r.player?.id ?? 0
         const tid = r.player?.team ?? 0
+        const isGoalkeeper = Number(r.player?.element_type) === 1
         return (
           <Box
             key={pid}
@@ -117,17 +115,18 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
               flexDirection: 'column',
               alignItems: 'center',
               textAlign: 'center',
-              minWidth: { xs: 64, sm: 76 },
-              maxWidth: { xs: 100, sm: 112 },
+              minWidth: compact ? 48 : { xs: 64, sm: 76, md: 88 },
+              maxWidth: compact ? 72 : { xs: 108, sm: 124, md: 140 },
+              flex: rows.length <= 3 ? '0 1 auto' : '1 1 0',
             }}
           >
             <Box
               component="img"
-              src={shirtImageSrc(tid)}
+              src={shirtImageSrc(tid, isGoalkeeper)}
               alt=""
               sx={{
-                width: { xs: 28, sm: 34 },
-                height: { xs: 35, sm: 42 },
+                width: compact ? 28 : { xs: 34, sm: 42, md: 48 },
+                height: compact ? 34 : { xs: 42, sm: 52, md: 60 },
                 objectFit: 'contain',
                 display: 'block',
                 mb: 0.75,
@@ -139,13 +138,16 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
             <Typography
               sx={{
                 fontFamily: 'PremierLeagueBold',
-                fontSize: { xs: '0.74rem', sm: '0.82rem' },
+                fontSize: compact ? '0.68rem' : { xs: '0.78rem', sm: '0.86rem', md: '0.94rem' },
                 lineHeight: 1.25,
                 display: 'block',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
                 width: '100%',
+                color: '#fff',
+                textShadow:
+                  '0 0 1px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.85), 0 2px 10px rgba(0,0,0,0.55)',
               }}
             >
               {r.player?.web_name ?? '—'}
@@ -157,111 +159,106 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
     </Box>
   )
 
-  const similarityBadge = (label: string, pct: number | null) => {
-    if (pct == null) return null
-    return (
-      <Box
+  const similarityBadge = (pct: number) => (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 0.15,
+        px: compact ? 0.65 : { xs: 0.85, sm: 1.1 },
+        py: compact ? 0.35 : { xs: 0.45, sm: 0.55 },
+        borderRadius: 1.5,
+        backgroundColor: isDark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.94)',
+        border: '1px solid',
+        borderColor: isDark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.12)',
+        boxShadow: '0 2px 10px rgba(0,0,0,0.28)',
+        minWidth: compact ? 58 : { xs: 72, sm: 80 },
+      }}
+    >
+      <Typography
         sx={{
-          display: 'inline-flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 0.2,
-          px: { xs: 1, sm: 1.25 },
-          py: { xs: 0.5, sm: 0.6 },
-          borderRadius: 2,
-          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-          border: '1px solid',
-          borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)',
-          minWidth: { xs: 88, sm: 100 },
+          fontFamily: 'PremierLeagueBold',
+          fontSize: compact ? '0.4rem' : '0.44rem',
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          opacity: 0.65,
+          lineHeight: 1.2,
+          textAlign: 'center',
+          color: isDark ? '#fff' : 'inherit',
         }}
       >
-        <Typography
-          sx={{
-            fontFamily: 'PremierLeagueBold',
-            fontSize: '0.5rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            opacity: 0.45,
-            lineHeight: 1.2,
-            textAlign: 'center',
-          }}
-        >
-          {label}
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: 'PremierLeagueBold',
-            fontSize: { xs: '0.88rem', sm: '0.96rem' },
-            lineHeight: 1,
-          }}
-        >
-          {formatDecimal(pct)}%
-        </Typography>
-      </Box>
-    )
-  }
+        Similarity
+      </Typography>
+      <Typography
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          fontSize: compact ? '0.72rem' : { xs: '0.82rem', sm: '0.9rem' },
+          lineHeight: 1,
+          color: isDark ? '#fff' : 'inherit',
+        }}
+      >
+        {formatDecimal(pct)}%
+      </Typography>
+    </Box>
+  )
 
   return (
     <Box sx={{ width: '100%' }}>
-      {/* Header row: title left, badges right, same line, no extra height */}
-      <Box
+      <Typography
+        variant="h6"
         sx={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          width: '100%',
-          mb: { xs: 1.5, sm: 2 },
-          gap: 1,
+          fontFamily: 'PremierLeagueBold',
+          fontSize: { xs: '1rem', sm: '1.25rem' },
+          lineHeight: 1.2,
+          mb: 1.25,
         }}
       >
-        <Typography
-          variant="h6"
-          sx={{
-            fontFamily: 'PremierLeagueBold',
-            fontSize: { xs: '1rem', sm: '1.25rem' },
-            lineHeight: 1.2,
-            flexShrink: 0,
-          }}
-        >
-          League template XI
-        </Typography>
+        League Template XI
+      </Typography>
 
-        {showSimilarity && (
+      <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+        <TemplatePitchSurface
+          borderRadius={compact ? 1.5 : 2}
+          overlay={
+            showSimilarity ? (
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: compact ? '8%' : { xs: '9%', sm: '10%' },
+                  right: compact ? '7%' : { xs: '8%', sm: '9%' },
+                  zIndex: 3,
+                  pointerEvents: 'none',
+                }}
+              >
+                {similarityBadge(jacLeaguePct!)}
+              </Box>
+            ) : null
+          }
+        >
           <Box
             sx={{
+              position: 'relative',
+              zIndex: 2,
+              flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'flex-end',
-              gap: { xs: 0.55, sm: 0.65 },
-              flexShrink: 0,
+              justifyContent: 'space-evenly',
+              alignItems: 'center',
+              width: '100%',
+              px: compact ? 1.5 : { xs: 2.5, sm: 3.5, md: 4 },
+              py: compact ? 0.75 : { xs: 1.25, sm: 1.75, md: 2 },
+              boxSizing: 'border-box',
             }}
           >
-            {similarityBadge('League Similarity', jacLeaguePct)}
-            {similarityBadge('Top 10 Similarity', jacTop10Pct)}
+            {TEMPLATE_PITCH_POS_ORDER.map((elementType) => {
+              const rows = byType[elementType]
+              if (!rows.length) return null
+              return <React.Fragment key={elementType}>{rowOfCells(rows)}</React.Fragment>
+            })}
           </Box>
-        )}
-      </Box>
-
-      {/* Pitch */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          width: '100%',
-          maxWidth: 560,
-          mx: 'auto',
-          gap: { xs: 2, sm: 2.5 },
-          py: { xs: 0.5, sm: 1 },
-          px: { xs: 0.5, sm: 1 },
-        }}
-      >
-        {POS_ORDER.map(({ elementType }) => {
-          const rows = byType[elementType]
-          if (!rows.length) return null
-          return <React.Fragment key={elementType}>{rowOfCells(rows)}</React.Fragment>
-        })}
+        </TemplatePitchSurface>
       </Box>
     </Box>
   )

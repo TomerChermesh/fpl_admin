@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
 
+from src.db import MongoUnavailableError
 from src.services.fpl_service import FPLService
 from src.logger import AppLogger
 
@@ -14,6 +15,9 @@ def search_by_name(name: str = Query(..., min_length=2)):
     logger.info(f'GET /search-by-name name="{name}"')
     try:
         return fpl_service.search_entries_by_name(name)
+    except MongoUnavailableError as e:
+        logger.warning(f'/search-by-name mongo unavailable: {e}')
+        raise HTTPException(status_code=503, detail='mongo_unavailable')
     except Exception as e:
         logger.error(f'/search-by-name failed: {e}')
         raise HTTPException(status_code=502, detail=str(e))

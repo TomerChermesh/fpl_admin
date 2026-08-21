@@ -11,6 +11,13 @@ export interface EntrySearchResult {
   player_name: string
 }
 
+export const isMongoUnavailableError = (e: unknown): boolean =>
+  typeof e === 'object' &&
+  e !== null &&
+  'response' in e &&
+  (e as { response?: { status?: number; data?: { detail?: string } } }).response?.status === 503 &&
+  (e as { response?: { data?: { detail?: string } } }).response?.data?.detail === 'mongo_unavailable'
+
 export const getTeamData = async (teamID: number, signal?: AbortSignal) => {
     const response = await axios.get(`${BASE_ENTRIES_URL}/${teamID}`, { signal })
     return response.data

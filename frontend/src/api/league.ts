@@ -5,14 +5,43 @@ import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 
+const LEAGUE_ALL_TIMEOUT_MS = 120_000
+const GW_PICKS_TIMEOUT_MS = 30_000
+
+function leagueApiErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    if (error.code === 'ERR_CANCELED') {
+      return 'Request canceled'
+    }
+    if (error.code === 'ECONNABORTED') {
+      return 'Request timed out. The server may be busy or unavailable.'
+    }
+    if (!error.response) {
+      return 'Could not reach the server. Check that the backend is running.'
+    }
+    const detail = error.response.data?.detail
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail
+    }
+    return `Server error (${error.response.status})`
+  }
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+  return 'Failed to fetch league data'
+}
+
+export const isLeagueRequestCanceled = (error: unknown): boolean =>
+  axios.isAxiosError(error) && error.code === 'ERR_CANCELED'
+
 export type InterestVerdict = 'boring' | 'ok' | 'interesting' | 'spicy'
 
 export interface InterestScore {
   captain_diversity: number
   chips_usability: number
   differentials_captains: number
-  /** 0–10: higher = more similar XIs across the league (cookie-cutter) */
-  templatiness?: number
+  /** Calendar/logistics interest: opener, finale, run-in (0–10) */
+  gameweek_stakes: number
   total_interest_score: number
   summary: string
   verdict: InterestVerdict
@@ -42,6 +71,8 @@ export interface LeagueAllResult {
   chips: Chip[]
   transfers: LeagueTransferStats
   interest: InterestScore | null
+  /** Teams in the league (from standings) */
+  total_teams?: number
   /** Sum of all captain multipliers in the league (for effective captain share) */
   captain_multiplier_total?: number
   /** True if viewer_entry is one of the teams in this league (for importance n-1 self-exclusion) */
@@ -58,11 +89,19 @@ export interface GwPickRow {
 export const gwPicksToMultiplierMap = (rows: GwPickRow[]): Record<number, number> =>
   Object.fromEntries(rows.map((r) => [r.element, r.multiplier]))
 
-export const getGwUserPicks = async (entryId: number, gwId: number): Promise<GwPickRow[]> => {
+export const getGwUserPicks = async (
+  entryId: number,
+  gwId: number,
+  signal?: AbortSignal,
+): Promise<GwPickRow[]> => {
   try {
-    const response = await axios.get<{ picks: GwPickRow[] }>(`${BASE_FPL_URL}/picks/${entryId}/${gwId}`)
+    const response = await axios.get<{ picks: GwPickRow[] }>(
+      `${BASE_FPL_URL}/picks/${entryId}/${gwId}`,
+      { timeout: GW_PICKS_TIMEOUT_MS, signal },
+    )
     return response.data.picks ?? []
-  } catch {
+  } catch (error) {
+    if (isLeagueRequestCanceled(error)) throw error
     return []
   }
 }
@@ -73,21 +112,30 @@ export const getLeagueAll = async (
     excludedIds: number[] = [],
     excludedTeamIds: number[] = [],
     viewerEntryId?: number,
-): Promise<LeagueAllResult | null> => {
+    signal?: AbortSignal,
+): Promise<LeagueAllResult> => {
+    const params = new URLSearchParams()
+    excludedIds.forEach(id => params.append('excluded', String(id)))
+    excludedTeamIds.forEach(id => params.append('excluded_teams', String(id)))
+    if (viewerEntryId != null) {
+        params.append('viewer_entry', String(viewerEntryId))
+    }
+    const queryStr = params.toString()
+    const url = `${BASE_FPL_URL}/all/${leagueID}/${gwID}${queryStr ? `?${queryStr}` : ''}`
     try {
-        const params = new URLSearchParams()
-        excludedIds.forEach(id => params.append('excluded', String(id)))
-        excludedTeamIds.forEach(id => params.append('excluded_teams', String(id)))
-        if (viewerEntryId != null) {
-            params.append('viewer_entry', String(viewerEntryId))
+        const response = await axios.get<LeagueAllResult>(url, {
+          timeout: LEAGUE_ALL_TIMEOUT_MS,
+          signal,
+        })
+        const data = response.data
+        if (!data || !Array.isArray(data.captains) || !Array.isArray(data.chips)) {
+            throw new Error('Invalid response from server')
         }
-        const queryStr = params.toString()
-        const url = `${BASE_FPL_URL}/all/${leagueID}/${gwID}${queryStr ? `?${queryStr}` : ''}`
-        const response = await axios.get(url)
-        return response.data
+        return data
     } catch (error) {
-        console.log(error)
-        return null
+        if (isLeagueRequestCanceled(error)) throw error
+        console.error('getLeagueAll failed:', error)
+        throw new Error(leagueApiErrorMessage(error))
     }
 }
 

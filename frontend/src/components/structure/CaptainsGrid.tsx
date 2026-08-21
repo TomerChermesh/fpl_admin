@@ -18,8 +18,9 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { InterestScore } from 'api/league'
+import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from '../../utils/numbers'
+import { captainPct, resolveLeagueTeamCount } from '../../utils/leagueTeamCount'
 import { exportLeagueInsightsImage } from '../../utils/exportImage'
 import { shirtImageSrc } from 'utils/shirtSrc'
 import { colors } from 'constants/colors'
@@ -33,6 +34,8 @@ interface Props {
   gameweek?: string
   chips?: Chip[]
   interest?: InterestScore | null
+  leagueTemplate?: LeagueTemplate | null
+  templatiness?: TemplatinessStats | null
   onExport?: () => void
   showHeaderButton?: boolean
   captainMultiplierTotal?: number
@@ -60,6 +63,8 @@ const CaptainsGrid: React.FC<Props> = ({
   gameweek,
   chips,
   interest,
+  leagueTemplate,
+  templatiness,
   onExport,
   showHeaderButton = false,
   captainMultiplierTotal = 0,
@@ -73,6 +78,10 @@ const CaptainsGrid: React.FC<Props> = ({
   const [expandedId, setExpandedId] = React.useState<number | null>(null)
 
   const sorted = React.useMemo(() => sortCaptains(captains), [captains])
+  const leagueSize = React.useMemo(
+    () => resolveLeagueTeamCount(totalTeams, captains),
+    [totalTeams, captains],
+  )
   const gwLabel = gameweek ?? '—'
 
   const handleExport = async () => {
@@ -87,9 +96,11 @@ const CaptainsGrid: React.FC<Props> = ({
         gameweek,
         captains,
         chips: chips ?? [],
-        totalTeams,
+        totalTeams: leagueSize,
         isDarkMode: isDark,
         interest,
+        leagueTemplate,
+        templatiness,
       })
       if (onExport) {
         onExport()
@@ -194,7 +205,7 @@ const CaptainsGrid: React.FC<Props> = ({
                 Player
               </TableCell>
               <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Captained</TableCell>
-              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>% Captained</TableCell>
+              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Captained %</TableCell>
               <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Triple</TableCell>
               <TableCell sx={{ ...headSx, width: 44, minWidth: 44, px: 0.5 }} aria-label="" />
             </TableRow>
@@ -203,9 +214,9 @@ const CaptainsGrid: React.FC<Props> = ({
             {sorted.map((c) => {
               const id = c.player.id
               const expanded = expandedId === id
-              const leaguePctNum = totalTeams ? (c.count / totalTeams) * 100 : 0
+              const leaguePctNum = captainPct(c.count, totalTeams, captains)
               const leaguePct = formatDecimal(leaguePctNum)
-              const captainedFraction = totalTeams ? `${c.count}/${totalTeams}` : '—'
+              const captainedFraction = leagueSize ? `${c.count}/${leagueSize}` : '—'
               const startsCount = typeof c.starts_league_count === 'number' ? c.starts_league_count : null
               const startsPctBackend =
                 typeof c.starts_league_pct === 'number' ? c.starts_league_pct : null
