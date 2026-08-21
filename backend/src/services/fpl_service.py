@@ -397,7 +397,7 @@ class FPLService:
         excluded_team_ids: Optional[List[int]] = None,
         results: Optional[List[Dict[str, Any]]] = None,
         picks_by_entry: Optional[Dict[int, Dict[str, Any]]] = None,
-    ) -> Tuple[List[Dict[str, Any]], List[frozenset], Dict[int, int]]:
+    ) -> Tuple[List[Dict[str, Any]], List[frozenset[int]], Dict[int, int]]:
         """Captain table, one frozen XI set per league row (``entries`` order), and XI start counts."""
         captains: Dict[str, Any] = {}
         entries = results if results is not None else self.get_league(league_id)['standings']['results']
@@ -410,7 +410,7 @@ class FPLService:
 
         starts_weights: Dict[int, int] = {}
         starts_counts: Dict[int, int] = {}
-        xi_sets: List[FrozenSet[int]] = []
+        xi_sets: List[frozenset[int]] = []
 
         for team in entries:
             gw_team_data = picks_by_entry[int(team['entry'])]
@@ -511,7 +511,7 @@ class FPLService:
         return captains
 
     @staticmethod
-    def _mean_pairwise_jaccard(sets_list: List[frozenset]) -> float:
+    def _mean_pairwise_jaccard(sets_list: List[frozenset[int]]) -> float:
         n = len(sets_list)
         if n < 2:
             return 0.0
