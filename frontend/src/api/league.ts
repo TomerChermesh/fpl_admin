@@ -40,8 +40,10 @@ export interface InterestScore {
   captain_diversity: number
   chips_usability: number
   differentials_captains: number
-  /** Calendar/logistics interest: opener, finale, run-in (0–10) */
-  gameweek_stakes: number
+  /** @deprecated no longer returned — calendar context lives in AI summary only */
+  gameweek_stakes?: number
+  /** Transfer market heat: volume, rolled FTs, paid minuses (0–10) */
+  transfer_activity?: number
   total_interest_score: number
   summary: string
   verdict: InterestVerdict

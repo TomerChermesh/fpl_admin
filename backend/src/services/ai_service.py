@@ -24,28 +24,138 @@ def _total_interest_score(
     captain_diversity: float,
     differentials_captains: float,
     chips_usability: float,
-    gameweek_stakes: float,
+    transfer_activity: float,
 ) -> int:
     raw = (
         captain_diversity * 4.0
         + differentials_captains * 2.5
         + chips_usability * 1.5
-        + gameweek_stakes * 2.0
+        + transfer_activity * 2.0
     )
     return int(round(max(0, min(100, raw))))
 
 
-def _gameweek_stakes(gw: int, total_gws: int = 38) -> float:
-    """Logistical mini-league interest from the calendar — not player picks."""
+def _transfer_activity(transfers: Optional[Dict[str, Any]], total_teams: int) -> float:
+    """How lively the transfer market was — volume, minuses, and rolled FTs (0–10)."""
+    if not transfers or total_teams <= 0:
+        return 3.5
+
+    avg_tr = float(transfers.get('avg_transfers') or 0)
+    pen_pct = float(transfers.get('penalties_pct') or 0)
+    save_pct = float(transfers.get('save_transfer_pct') or 0)
+
+    if avg_tr >= 2.5:
+        vol = 9.0
+    elif avg_tr >= 1.5:
+        vol = 7.5
+    elif avg_tr >= 0.8:
+        vol = 6.0
+    elif avg_tr >= 0.4:
+        vol = 4.5
+    else:
+        vol = 2.5
+
+    if pen_pct >= 15:
+        minus = 9.0
+    elif pen_pct >= 8:
+        minus = 7.0
+    elif pen_pct >= 3:
+        minus = 5.5
+    elif pen_pct > 0:
+        minus = 4.0
+    else:
+        minus = 2.0
+
+    roll = 5.5 if save_pct >= 65 and avg_tr < 0.6 else 3.0
+
+    return round(_clamp(vol * 0.45 + minus * 0.4 + roll * 0.15), 1)
+
+
+def _transfer_lines(transfers: Dict[str, Any], total_teams: int) -> str:
+    avg = transfers.get('avg_transfers', 0)
+    save = transfers.get('save_transfer_count', 0)
+    save_pct = transfers.get('save_transfer_pct', 0)
+    pen = transfers.get('penalties_count', 0)
+    pen_pct = transfers.get('penalties_pct', 0)
+    avg_minus = transfers.get('avg_hit_cost', 0)
+    lines = [
+        f'- Avg transfers per team: {avg}',
+        f'- Rolled a transfer: {save}/{total_teams} teams ({save_pct}%)',
+        f'- Took a paid minus: {pen}/{total_teams} teams ({pen_pct}%)',
+        f'- League-wide avg minus: {avg_minus} pts per team',
+    ]
+    for bucket in transfers.get('penalty_cost_distribution') or []:
+        pts = bucket.get('points', 0)
+        cnt = bucket.get('count', 0)
+        lines.append(f'- Minus −{pts}: {cnt} teams')
+    return '\n'.join(lines)
+
+
+def _transfer_summary_line(
+    transfers: Optional[Dict[str, Any]],
+    gw_number: int,
+    transfer_activity: float,
+) -> Optional[str]:
+    if not transfers:
+        return None
+    gw_tag = _gw_label(gw_number)
+    avg_tr = float(transfers.get('avg_transfers') or 0)
+    pen_pct = float(transfers.get('penalties_pct') or 0)
+    save_pct = float(transfers.get('save_transfer_pct') or 0)
+
+    if pen_pct >= 10:
+        return (
+            f"{gw_tag} transfer market turned ruthless — minuses on the board and "
+            f"patience officially out of fashion."
+        )
+    if avg_tr >= 1.5:
+        return (
+            f"{gw_tag} managers traded like the deadline owed them money. "
+            f"The squad refresh rate says this league is not standing still."
+        )
+    if save_pct >= 70 and avg_tr < 0.5:
+        return (
+            f"{gw_tag} was a roll-the-transfer week for most of the league — "
+            f"banking moves while rivals resist the itch."
+        )
+    if transfer_activity >= 6.5:
+        return (
+            f"{gw_tag} had enough transfer noise to keep the group chat alive past deadline."
+        )
+    return None
+
+
+def _gw_calendar_context(gw: int, total_gws: int = 38) -> str:
+    """Prompt-only notes for exceptional gameweeks — not a scored metric."""
     if gw <= 1:
-        return 9.5
+        return (
+            'GW1 season opener: blank table, first armbands, opening-night energy. '
+            'Worth extra calendar colour in the summary.'
+        )
+    if gw == 19:
+        return (
+            'GW19 mid-season pivot: last week before the "second half" mindset. '
+            'Mention only if the data supports a turning-point feel.'
+        )
+    if gw == 20:
+        return (
+            'GW20 second-half opener: ranks reset psychologically, fixture swings matter more. '
+            'Mention if picks/chips/transfers feel like a fresh push.'
+        )
     if gw >= total_gws:
-        return 9.5
-    if gw >= 30:
-        return 7.5
-    if gw <= 5:
-        return 6.0
-    return 3.5
+        return (
+            f'GW{gw} FINAL gameweek: last roll of the dice, chips, transfers, and pride on the line. '
+            'Strong calendar framing if the league played actively.'
+        )
+    if gw >= 35:
+        return (
+            f'GW{gw} run-in / finale territory: ranks tight, desperation moves welcome in the summary.'
+        )
+    return (
+        'Routine gameweek on the calendar. Do NOT force GW-stakes framing — '
+        'only nod to the fixture phase if captaincy, chips, or transfers made it special. '
+        '(Double/blank gameweeks: treat as exceptional when that data is available.)'
+    )
 
 
 def _humanize_chip(name: str) -> str:
@@ -111,6 +221,8 @@ def _build_fallback_summary(
     captain_diversity: float,
     chips_usability: float,
     differentials_captains: float,
+    transfers: Optional[Dict[str, Any]] = None,
+    transfer_activity: float = 3.5,
 ) -> str:
     sentences: List[str] = []
     phase = _gw_phase(gw_number)
@@ -212,6 +324,10 @@ def _build_fallback_summary(
             f"{gw_tag} captain picks all over the pitch. Fixture faith split wide open."
         )
 
+    transfer_line = _transfer_summary_line(transfers, gw_number, transfer_activity)
+    if transfer_line and len(sentences) < 2:
+        sentences.append(transfer_line)
+
     if not sentences:
         if phase == 'opener':
             return _sanitize_summary(
@@ -230,6 +346,7 @@ def compute_interest_score_fallback(
     total_teams: int,
     gw_number: int,
     templatiness_ctx: Optional[Dict[str, Any]] = None,
+    transfers: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Local heuristic score when OpenAI is unavailable."""
     real_caps = [c for c in captains if (c.get('player') or {}).get('id', -1) > 0]
@@ -281,20 +398,23 @@ def compute_interest_score_fallback(
     else:
         differentials_captains = 9.5
 
-    stakes = _gameweek_stakes(gw_number)
-    total = _total_interest_score(captain_diversity, differentials_captains, chips_usability, stakes)
+    transfer_act = _transfer_activity(transfers, total_teams)
+    total = _total_interest_score(
+        captain_diversity, differentials_captains, chips_usability, transfer_act
+    )
     verdict = _verdict_from_total(total)
 
     summary = _build_fallback_summary(
         real_caps, chips, total_teams, gw_number,
         captain_diversity, chips_usability, differentials_captains,
+        transfers=transfers, transfer_activity=transfer_act,
     )
 
     return {
         'captain_diversity': round(captain_diversity, 1),
         'chips_usability': round(chips_usability, 1),
         'differentials_captains': round(differentials_captains, 1),
-        'gameweek_stakes': round(stakes, 1),
+        'transfer_activity': transfer_act,
         'total_interest_score': total,
         'summary': summary,
         'verdict': verdict,
@@ -327,6 +447,7 @@ def generate_gw_interest_score(
     total_teams: int,
     gw_number: int,
     templatiness_ctx: Optional[Dict[str, Any]] = None,
+    transfers: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     captain_lines = []
     for c in captains[:12]:
@@ -352,16 +473,24 @@ def generate_gw_interest_score(
     captain_text = '\n'.join(captain_lines) if captain_lines else '- No captain data'
     chips_text = '\n'.join(chip_lines) if chip_lines else '- No chips activated this week'
     chips_pct = round((total_chips_used / total_teams) * 100, 1) if total_teams else 0
+    transfers_text = (
+        _transfer_lines(transfers, total_teams)
+        if transfers
+        else '- No transfer data'
+    )
+    transfer_act = _transfer_activity(transfers, total_teams)
 
     if not os.getenv('OPENAI_API_KEY', '').strip():
         return compute_interest_score_fallback(
-            captains, chips, total_teams, gw_number, templatiness_ctx=templatiness_ctx
+            captains, chips, total_teams, gw_number,
+            templatiness_ctx=templatiness_ctx, transfers=transfers,
         )
 
     system_prompt = """\
 You are a sharp, witty FPL (Fantasy Premier League) mini-league columnist. \
 Your job is to score how interesting or boring a specific gameweek is for a mini-league, \
 based on captain diversity, chip activity, differential captain choices vs global ownership, \
+transfer market activity (moves, rolled transfers, paid minuses), \
 and the gameweek's place on the calendar.
 
 SCORING RULES (be precise):
@@ -391,16 +520,18 @@ differentials_captains (0–10):
   7–8 → Notable captains chosen with TSB <15%, brave differentials in play.
   9–10 → Captains with TSB <8% being captained by significant portions — bold moves.
 
-gameweek_stakes (0–10):
-  Logistical calendar interest — NOT about which players were picked.
-  9–10 → GW1 (season opener) or the final gameweek of the season. Fresh slate or last-chance drama.
-  6–8 → Early season (GW2–5) or run-in (GW30+). Stakes rising even if picks are template.
-  3–5 → Routine mid-season week. Fixture puzzle, but no built-in calendar hype.
+transfer_activity (0–10):
+  How lively the transfer market was — NOT which players moved.
+  1–3 → Dead market: almost nobody moved, no minuses, routine FT rolls.
+  4–5 → Light activity: a few transfers, mostly rolled FTs.
+  6–7 → Active week: meaningful transfer volume or several paid minuses.
+  8–9 → Hot market: heavy trading or widespread minuses — ranks shifting on hits.
+  10  → Chaos: mass transfers, minuses everywhere, or extreme roll-the-transfer patience.
 
 total_interest_score (0–100):
-  Weighted formula: (captain_diversity × 4.0) + (differentials_captains × 2.5) + (chips_usability × 1.5) + (gameweek_stakes × 2.0)
+  Weighted formula: (captain_diversity × 4.0) + (differentials_captains × 2.5) + (chips_usability × 1.5) + (transfer_activity × 2.0)
   Round to nearest integer. Do NOT just average — use this exact formula.
-  GW1 and the season finale should score higher on gameweek_stakes even when captain picks are template.
+  High transfer_activity or paid minuses should lift the total when the week had real market drama.
 
 verdict:
   "boring"      → total_interest_score 0–39
@@ -411,29 +542,35 @@ verdict:
 summary:
   ONE sharp mini-league column line (max 2 short sentences, ~35 words total).
   Tone: witty, confident, a little cheeky — like a good FPL podcaster, not a corporate report.
-  Stay on topic: this gameweek's captaincy, chips, and league dynamics only.
-  Reference the gameweek (e.g. GW1, GW38). Match framing to GW phase:
-    GW1: opening weekend, blank table, first armbands — never "chasing the table"
-    GW2–5: early season, squads settling
-    GW6–19: mid-season fixture puzzle
-    GW20–29: second half, rank pressure
-    GW30+: run-in, must-win mentality
-    Final GW: last roll of the dice, season-defining week
+  Stay on topic: this gameweek's captaincy, chips, transfers, minuses, and league dynamics.
+  Reference the gameweek (e.g. GW1, GW38).
+  Calendar framing — use ONLY when this GW is genuinely exceptional:
+    GW1: season opener, blank table, first armbands
+    GW19: mid-season pivot before the second half
+    GW20: second-half opener, fresh fixture mindset
+    GW35–38: run-in / finale territory, last rolls of the dice
+    Double/blank gameweeks (when known): treat as major calendar events
+  For routine mid-season weeks, do NOT invent GW-stakes drama — let captaincy, chips, and transfers carry the line.
   Use the data for your angle but NEVER quote percentages, counts, or player ownership numbers.
+  Transfers and minuses are fair game — rolled FTs, paid minuses, active markets — in plain prose only.
   No em dashes (—). No clichés ("must-watch", "rollercoaster", "all eyes on").
   No rambling, no tangents, no explaining FPL rules.
   GOOD: "GW1 rolled in template-heavy but twelve Bench Boosts already? Someone's treating opening night like a cup final."
   GOOD: "GW38 and the armband is still split three ways — this league would rather go down swinging than copy the obvious pick."
+  GOOD: "Half the league rolled a transfer and a few brave souls ate a minus — patience is not this group's strong suit."
   BAD: "This week had interesting captain choices and some chip usage."
   BAD: "Haaland on 82% of armbands."
 
 Return ONLY valid JSON with these exact fields:
-captain_diversity, chips_usability, differentials_captains, gameweek_stakes, total_interest_score, summary, verdict\
+captain_diversity, chips_usability, differentials_captains, transfer_activity, total_interest_score, summary, verdict\
 """
 
+    calendar_note = _gw_calendar_context(gw_number)
     user_prompt = f"""\
 Analyze {_gw_label(gw_number)} (gameweek phase: {_gw_phase(gw_number)}) for a mini-league with {total_teams} teams. \
 Total chip usage this week: {total_chips_used} teams ({chips_pct}% of league).
+
+Calendar note: {calendar_note}
 
 Captain choices (ranked by count):
 {captain_text}
@@ -441,9 +578,14 @@ Captain choices (ranked by count):
 Chips activated:
 {chips_text}
 
+Transfer market:
+{transfers_text}
+
 Score this gameweek. captain_diversity carries the most weight in total_interest_score. \
-Set gameweek_stakes high for GW1 and the final gameweek of the season. \
-The summary must reference {_gw_label(gw_number)}, suit the gameweek phase, and read like a punchy column line.\
+Factor transfer_activity from rolled transfers, transfer volume, and paid minuses. \
+The summary may weave in transfer/minus colour when it shaped the week — still no raw stats in the prose. \
+Use the calendar note only when this GW is genuinely exceptional; otherwise focus on picks, chips, and transfers. \
+The summary must reference {_gw_label(gw_number)} and read like a punchy column line.\
 """
 
     content = _call_openai(
@@ -459,17 +601,19 @@ The summary must reference {_gw_label(gw_number)}, suit the gameweek phase, and 
             cd = float(out.get('captain_diversity', 5))
             diff = float(out.get('differentials_captains', 5))
             chips_u = float(out.get('chips_usability', 5))
-            stakes = _gameweek_stakes(gw_number)
+            xfer = _transfer_activity(transfers, total_teams)
             out.pop('templatiness', None)
-            out['gameweek_stakes'] = round(stakes, 1)
-            out['total_interest_score'] = _total_interest_score(cd, diff, chips_u, stakes)
+            out.pop('gameweek_stakes', None)
+            out['transfer_activity'] = xfer
+            out['total_interest_score'] = _total_interest_score(cd, diff, chips_u, xfer)
             out['verdict'] = _verdict_from_total(int(out['total_interest_score']))
             if isinstance(out.get('summary'), str):
                 out['summary'] = _sanitize_summary(out['summary'])
         return out
     except Exception:
         return compute_interest_score_fallback(
-            captains, chips, total_teams, gw_number, templatiness_ctx=templatiness_ctx
+            captains, chips, total_teams, gw_number,
+            templatiness_ctx=templatiness_ctx, transfers=transfers,
         )
 
 

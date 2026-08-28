@@ -1,7 +1,7 @@
 import React from 'react'
 import { Box, Typography, Skeleton, useTheme } from '@mui/material'
 import type { InterestScore } from 'api/league'
-import { getScoreColor, getGameweekStakesColor } from 'utils/scoreColor'
+import { getScoreColor } from 'utils/scoreColor'
 import MetricRow from 'components/structure/MetricRow'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 
@@ -86,9 +86,9 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         color={getScoreColor(interest.chips_usability * 10)}
       />
       <MetricRow
-        label="GW Stakes"
-        value={interest.gameweek_stakes ?? 0}
-        color={getGameweekStakesColor(interest.gameweek_stakes ?? 0)}
+        label="Transfer Activity"
+        value={interest.transfer_activity ?? 0}
+        color={getScoreColor((interest.transfer_activity ?? 0) * 10)}
       />
 
       <Box

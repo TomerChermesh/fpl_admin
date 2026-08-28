@@ -12,6 +12,7 @@ import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsGrid from 'components/structure/CaptainsGrid'
 import LeagueTemplateCard from 'components/structure/LeagueTemplateCard'
 import ChipsGrid from 'components/structure/ChipsGrid'
+import TransfersSummary from 'components/structure/TransfersSummary'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
@@ -279,6 +280,7 @@ const Home: React.FC = () => {
                         interest={interest}
                         leagueTemplate={leagueTemplate}
                         templatiness={templatinessStats}
+                        transferStats={transferStats}
                         showHeaderButton={true}
                         captainMultiplierTotal={captainMultiplierTotal}
                         userPickMultipliers={userPickMultipliers}
@@ -304,6 +306,13 @@ const Home: React.FC = () => {
                     Chips
                   </Typography>
                   <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
+                </Paper>
+
+                <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
+                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
+                    Transfers
+                  </Typography>
+                  <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} />
                 </Paper>
               </Box>
 

@@ -3,8 +3,9 @@ import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import { CHIP_LABEL, CHIP_ICON } from 'types/fpl/chips'
 import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { VERDICT_CONFIG } from 'constants/interest'
-import { getScoreColor, getGameweekStakesColor } from 'utils/scoreColor'
+import { getScoreColor } from 'utils/scoreColor'
 import { formatDecimal } from 'utils/numbers'
 import { captainPct, resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
@@ -24,6 +25,7 @@ interface ExportPreviewProps {
   interest?: InterestScore | null
   leagueTemplate?: LeagueTemplate | null
   templatiness?: TemplatinessStats | null
+  transferStats?: LeagueTransferStats | null
 }
 
 const PITCH_COL_W = 420
@@ -40,6 +42,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   interest,
   leagueTemplate,
   templatiness,
+  transferStats,
 }) => {
   const sortedCaptains = [...captains].sort((a, b) => b.count - a.count)
   const sortedChips    = [...chips].sort((a, b) => b.count - a.count)
@@ -95,12 +98,12 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   const interestScoreColor = interest ? getScoreColor(interest.total_interest_score) : undefined
 
   const interestDetailsCard = interest && interestScoreColor && interestCfg ? (() => {
-    const stakes = interest.gameweek_stakes ?? 0
+    const xfer = interest.transfer_activity ?? 0
     const metrics = [
       { label: 'Capt. Diversity', value: Math.round(interest.captain_diversity * 10), color: getScoreColor(interest.captain_diversity * 10) },
       { label: 'Differentials', value: Math.round(interest.differentials_captains * 10), color: getScoreColor(interest.differentials_captains * 10) },
       { label: 'Chip Activity', value: Math.round(interest.chips_usability * 10), color: getScoreColor(interest.chips_usability * 10) },
-      { label: 'GW Stakes', value: Math.round(stakes * 10), color: getGameweekStakesColor(stakes) },
+      { label: 'Transfers', value: Math.round(xfer * 10), color: getScoreColor(xfer * 10) },
     ]
     return (
       <div style={paperCard()}>
@@ -113,8 +116,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
           {metrics.map(({ label, value, color: c }) => (
             <div key={label} style={{ textAlign: 'center', flex: 1 }}>
-              <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.58rem', opacity: 0.6, marginBottom: 2 }}>{label}</div>
-              <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.85rem', color: c }}>{value}</div>
+              <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.52rem', opacity: 0.6, marginBottom: 2, lineHeight: 1.15 }}>{label}</div>
+              <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.8rem', color: c }}>{value}</div>
             </div>
           ))}
         </div>
@@ -290,6 +293,210 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
               </tbody>
             </table>
           </div>
+
+          {transferStats ? (() => {
+            const distribution = transferStats.penalty_cost_distribution ?? []
+            const hasMinuses = transferStats.penalties_count > 0
+            const avgMinus = transferStats.avg_hit_cost ?? 0
+            const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
+
+            const tileStyle = (
+              gradient: string,
+              accent: string,
+              valueColor?: string,
+            ): React.CSSProperties => ({
+              position: 'relative',
+              flex: '1 1 0',
+              minWidth: 0,
+              borderRadius: 8,
+              padding: '10px 12px',
+              background: gradient,
+              border: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)'}`,
+              boxShadow: isDarkMode
+                ? '0 4px 14px rgba(0,0,0,0.22)'
+                : '0 2px 8px rgba(0,34,41,0.06)',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3,
+              ...(valueColor ? {} : {}),
+            })
+
+            const tileLabel: React.CSSProperties = {
+              fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+              fontSize: '0.52rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              opacity: 0.65,
+              lineHeight: 1.2,
+              position: 'relative',
+              zIndex: 1,
+            }
+
+            const tileValue = (color?: string): React.CSSProperties => ({
+              fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+              fontSize: '1.2rem',
+              lineHeight: 1.1,
+              color: color ?? textColor,
+              position: 'relative',
+              zIndex: 1,
+            })
+
+            const tileSub: React.CSSProperties = {
+              fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
+              fontSize: '0.64rem',
+              opacity: 0.65,
+              lineHeight: 1.2,
+              position: 'relative',
+              zIndex: 1,
+            }
+
+            const tiles = [
+              {
+                key: 'rolled',
+                label: 'Rolled a transfer',
+                value: String(transferStats.save_transfer_count),
+                sub: `${formatDecimal(transferStats.save_transfer_pct)}% of league`,
+                gradient: isDarkMode
+                  ? 'linear-gradient(135deg, rgba(49,175,180,0.32) 0%, rgba(0,34,41,0.94) 100%)'
+                  : 'linear-gradient(135deg, rgba(49,175,180,0.28) 0%, rgba(255,255,255,0.96) 100%)',
+                accent: colors.MOONSTONE,
+              },
+              {
+                key: 'avg',
+                label: 'Avg. transfers',
+                value: formatDecimal(transferStats.avg_transfers),
+                sub: 'per team this GW',
+                gradient: isDarkMode
+                  ? 'linear-gradient(135deg, rgba(100,149,237,0.3) 0%, rgba(0,34,41,0.92) 100%)'
+                  : 'linear-gradient(135deg, rgba(100,149,237,0.26) 0%, rgba(255,255,255,0.96) 100%)',
+                accent: '#5B7FD1',
+              },
+              {
+                key: 'minus',
+                label: 'Avg. minus',
+                value: avgMinus > 0 ? `-${formatDecimal(avgMinus)}` : '0',
+                sub: hasMinuses
+                  ? `${formatDecimal(transferStats.penalties_pct)}% took a minus`
+                  : 'No paid transfers',
+                gradient: hasMinuses
+                  ? isDarkMode
+                    ? 'linear-gradient(135deg, rgba(180,54,49,0.28) 0%, rgba(0,34,41,0.94) 100%)'
+                    : 'linear-gradient(135deg, rgba(180,54,49,0.2) 0%, rgba(255,255,255,0.96) 100%)'
+                  : isDarkMode
+                    ? 'linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(0,34,41,0.92) 100%)'
+                    : 'linear-gradient(135deg, rgba(0,34,41,0.06) 0%, rgba(255,255,255,0.96) 100%)',
+                accent: hasMinuses ? colors.CARMINE_RED : '#8a8a8a',
+                valueColor: hasMinuses ? colors.CARMINE_RED : undefined,
+              },
+            ]
+
+            return (
+              <div style={paperCard()}>
+                {sectionTitle('Transfers')}
+                <div style={{ display: 'flex', gap: 10 }}>
+                  {tiles.map((tile) => (
+                    <div key={tile.key} style={tileStyle(tile.gradient, tile.accent, tile.valueColor)}>
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: -18,
+                          right: -18,
+                          width: 56,
+                          height: 56,
+                          borderRadius: '50%',
+                          background: tile.accent,
+                          opacity: isDarkMode ? 0.12 : 0.16,
+                          pointerEvents: 'none',
+                        }}
+                      />
+                      <div
+                        style={{
+                          position: 'absolute',
+                          bottom: 0,
+                          left: 0,
+                          height: 3,
+                          width: '100%',
+                          background: `linear-gradient(90deg, ${tile.accent} 0%, transparent 65%)`,
+                          opacity: 0.7,
+                          pointerEvents: 'none',
+                        }}
+                      />
+                      <div style={tileLabel}>{tile.label}</div>
+                      <div style={tileValue(tile.valueColor)}>{tile.value}</div>
+                      <div style={tileSub}>{tile.sub}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {distribution.length > 0 ? (
+                  <div style={{ marginTop: 12 }}>
+                    <div
+                      style={{
+                        fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+                        fontSize: '0.58rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        opacity: 0.65,
+                        marginBottom: 8,
+                      }}
+                    >
+                      Minus breakdown
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {distribution.map((bucket) => {
+                        const pct = leagueSize ? (bucket.count / leagueSize) * 100 : 0
+                        return (
+                          <div
+                            key={bucket.points}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 10,
+                              borderRadius: 6,
+                              padding: '7px 10px',
+                              background: isDarkMode ? 'rgba(180,54,49,0.1)' : 'rgba(180,54,49,0.06)',
+                              border: `1px solid ${isDarkMode ? 'rgba(180,54,49,0.22)' : 'rgba(180,54,49,0.14)'}`,
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+                                fontSize: '0.9rem',
+                                color: colors.CARMINE_RED,
+                                minWidth: 32,
+                                lineHeight: 1,
+                              }}
+                            >
+                              −{bucket.points}
+                            </div>
+                            <div
+                              style={{
+                                fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
+                                fontSize: '0.72rem',
+                                lineHeight: 1.3,
+                              }}
+                            >
+                              {teamLabel(bucket.count)}
+                              {leagueSize ? (
+                                <>
+                                  {' · '}
+                                  <span style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif' }}>
+                                    {formatDecimal(pct)}%
+                                  </span>
+                                  {' of league'}
+                                </>
+                              ) : null}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            )
+          })() : null}
         </div>
 
         {/* RIGHT — interest details + pitch */}

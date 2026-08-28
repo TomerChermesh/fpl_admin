@@ -275,6 +275,23 @@ class FPLService:
         error_msg: str = f'Failed to fetch history for team {team_id} from FPL API'
         return self.get_request(url, error_msg)
 
+    def _fetch_entry_histories_batch(
+        self, entry_ids: List[int]
+    ) -> Dict[int, Dict[str, Any]]:
+        histories: Dict[int, Dict[str, Any]] = {}
+        if not entry_ids:
+            return histories
+        max_workers = min(12, len(entry_ids))
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {
+                pool.submit(self.get_entry_history, eid): eid
+                for eid in entry_ids
+            }
+            for fut in as_completed(futures):
+                eid = futures[fut]
+                histories[eid] = fut.result()
+        return histories
+
     def get_entry_transfers_list(self, entry_id: int) -> List[Dict[str, Any]]:
         url: str = f'{FPL_BASE}/entry/{entry_id}/transfers/'
         error_msg: str = f'Failed to fetch transfers for entry {entry_id}'
@@ -657,10 +674,14 @@ class FPLService:
         sum_transfers: int = 0
         sum_penalty_cost: int = 0
         gw_transfer_rows: List[Tuple[int, str, str]] = []
+        cost_distribution: Counter[int] = Counter()
+
+        entry_ids = [int(team['entry']) for team in entries]
+        histories = self._fetch_entry_histories_batch(entry_ids)
 
         for team in entries:
-            entry: int = team['entry']
-            hist: Dict[str, Any] = self.get_entry_history(entry)
+            entry: int = int(team['entry'])
+            hist: Dict[str, Any] = histories[entry]
             current: List[Dict[str, Any]] = hist.get('current') or []
             by_ev: Dict[int, Dict[str, Any]] = {int(r['event']): r for r in current}
 
@@ -681,13 +702,19 @@ class FPLService:
             if cost_pts > 0:
                 penalties_count += 1
                 sum_penalty_cost += cost_pts
+                cost_distribution[cost_pts] += 1
 
         avg_transfers: float = round(sum_transfers / n, 2) if n else 0.0
         avg_penalty: float = -1 * (
             round(sum_penalty_cost / n, 2) if penalties_count else 0.0
         )
+        avg_hit_cost: float = round(sum_penalty_cost / n, 2) if n else 0.0
         save_pct: float = round((save_count / n) * 100, 2) if n else 0.0
         pen_pct: float = round((penalties_count / n) * 100, 2) if n else 0.0
+        penalty_cost_distribution: List[Dict[str, int]] = [
+            {'points': int(pts), 'count': int(cnt)}
+            for pts, cnt in sorted(cost_distribution.items())
+        ]
 
         max_gw = max((r[0] for r in gw_transfer_rows), default=0)
         top_gw = [r for r in gw_transfer_rows if r[0] == max_gw]
@@ -731,6 +758,8 @@ class FPLService:
             'penalties_count': penalties_count,
             'penalties_pct': pen_pct,
             'avg_penalty_points': avg_penalty,
+            'avg_hit_cost': avg_hit_cost,
+            'penalty_cost_distribution': penalty_cost_distribution,
             'most_gw_transfers': most_gw_transfers,
             'most_transferred_in': most_in,
             'most_transferred_out': most_out,
@@ -858,13 +887,15 @@ class FPLService:
         try:
             logger.info(f'league_id={league_id} gw={gw_number} generating AI interest score')
             interest = generate_gw_interest_score(
-                captains, chips, total_teams, gw_number, templatiness_ctx=templatiness_ctx
+                captains, chips, total_teams, gw_number,
+                templatiness_ctx=templatiness_ctx, transfers=transfers,
             )
             logger.info(f'league_id={league_id} gw={gw_number} interest score={interest.get("total_interest_score")}')
         except Exception as e:
             logger.warning(f'league_id={league_id} gw={gw_number} AI interest score failed: {e}')
             interest = compute_interest_score_fallback(
-                captains, chips, total_teams, gw_number, templatiness_ctx=templatiness_ctx
+                captains, chips, total_teams, gw_number,
+                templatiness_ctx=templatiness_ctx, transfers=transfers,
             )
 
         elapsed = (time.time() - start) * 1000

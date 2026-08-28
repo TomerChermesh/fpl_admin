@@ -4,6 +4,7 @@ import ExportPreview from '../components/export/ExportPreview'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { domToPng } from 'modern-screenshot'
 import { colors } from 'constants/colors'
 import { shirtImageSrc } from 'utils/shirtSrc'
@@ -18,6 +19,7 @@ interface ExportData {
   interest?: InterestScore | null
   leagueTemplate?: LeagueTemplate | null
   templatiness?: TemplatinessStats | null
+  transferStats?: LeagueTransferStats | null
 }
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
@@ -100,6 +102,7 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
         interest: data.interest,
         leagueTemplate: data.leagueTemplate,
         templatiness: data.templatiness,
+        transferStats: data.transferStats,
       })
     )
 

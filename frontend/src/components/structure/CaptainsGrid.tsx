@@ -19,6 +19,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
+import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { formatDecimal } from '../../utils/numbers'
 import { captainPct, resolveLeagueTeamCount } from '../../utils/leagueTeamCount'
 import { exportLeagueInsightsImage } from '../../utils/exportImage'
@@ -36,6 +37,7 @@ interface Props {
   interest?: InterestScore | null
   leagueTemplate?: LeagueTemplate | null
   templatiness?: TemplatinessStats | null
+  transferStats?: LeagueTransferStats | null
   onExport?: () => void
   showHeaderButton?: boolean
   captainMultiplierTotal?: number
@@ -65,6 +67,7 @@ const CaptainsGrid: React.FC<Props> = ({
   interest,
   leagueTemplate,
   templatiness,
+  transferStats,
   onExport,
   showHeaderButton = false,
   captainMultiplierTotal = 0,
@@ -101,6 +104,7 @@ const CaptainsGrid: React.FC<Props> = ({
         interest,
         leagueTemplate,
         templatiness,
+        transferStats,
       })
       if (onExport) {
         onExport()
