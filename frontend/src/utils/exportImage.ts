@@ -67,47 +67,36 @@ const downloadBlob = (blob: Blob, filename: string) => {
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }
 
-const saveImage = async (blob: Blob, filename: string, fallbackWindow: Window | null): Promise<boolean> => {
+export interface ExportImage {
+  blob: Blob
+  filename: string
+}
+
+export const saveImage = async (
+  { blob, filename }: ExportImage,
+  useNativeShare = false,
+): Promise<void> => {
   const image = new File([blob], filename, { type: 'image/png' })
   const navigatorWithShare = navigator as unknown as {
     share?: (data: { files: File[]; title: string }) => Promise<void>
   }
 
-  if (supportsFileShare(image)) {
+  if (useNativeShare && supportsFileShare(image)) {
     try {
       await navigatorWithShare.share!({ files: [image], title: filename })
-      fallbackWindow?.close()
-      return false
+      return
     } catch (error) {
       // Closing the share sheet is expected; in that case no fallback is needed.
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        fallbackWindow?.close()
-        return false
-      }
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      throw error
     }
   }
 
-  const objectUrl = URL.createObjectURL(blob)
-  if (fallbackWindow) {
-    fallbackWindow.location.href = objectUrl
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
-    return true
-  }
-
   downloadBlob(blob, filename)
-  return false
 }
 
-export const exportLeagueInsightsImage = async (data: ExportData): Promise<void> => {
+export const createLeagueInsightsImage = async (data: ExportData): Promise<ExportImage> => {
   const container = document.createElement('div')
-  // iOS Safari blocks windows opened after the asynchronous image conversion.
-  // Reserve one during the user's button press so there is always a usable
-  // fallback (the system share sheet is preferred when available).
-  const isAppleMobile =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const fallbackWindow = isAppleMobile ? window.open('', '_blank') : null
-  let keepFallbackWindow = false
 
   try {
     const shirtImages: Record<number, string> = {}
@@ -180,11 +169,14 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
     })
 
     const filename = `FPL_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}.png`
-    keepFallbackWindow = await saveImage(image, filename, fallbackWindow)
-
     root.unmount()
+    return { blob: image, filename }
   } finally {
-    if (!keepFallbackWindow) fallbackWindow?.close()
     if (container.parentNode) container.parentNode.removeChild(container)
   }
+}
+
+export const exportLeagueInsightsImage = async (data: ExportData): Promise<void> => {
+  const image = await createLeagueInsightsImage(data)
+  await saveImage(image)
 }

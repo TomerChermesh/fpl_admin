@@ -12,6 +12,12 @@ import {
   TableHead,
   TableRow,
   Collapse,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
 } from '@mui/material'
 import DownloadIcon from '@mui/icons-material/Download'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
@@ -22,7 +28,11 @@ import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/leagu
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { formatDecimal } from '../../utils/numbers'
 import { captainPct, resolveLeagueTeamCount } from '../../utils/leagueTeamCount'
-import { exportLeagueInsightsImage } from '../../utils/exportImage'
+import {
+  createLeagueInsightsImage,
+  saveImage,
+  type ExportImage,
+} from '../../utils/exportImage'
 import { shirtImageSrc } from 'utils/shirtSrc'
 import { colors } from 'constants/colors'
 import CaptainDetailLine from 'components/structure/CaptainDetailLine'
@@ -78,7 +88,9 @@ const CaptainsGrid: React.FC<Props> = ({
   const isDark = theme.palette.mode === 'dark'
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const [exporting, setExporting] = React.useState(false)
+  const [preparedImage, setPreparedImage] = React.useState<ExportImage | null>(null)
   const [expandedId, setExpandedId] = React.useState<number | null>(null)
+  const isMobileDevice = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)
 
   const sorted = React.useMemo(() => sortCaptains(captains), [captains])
   const leagueSize = React.useMemo(
@@ -94,7 +106,7 @@ const CaptainsGrid: React.FC<Props> = ({
 
     setExporting(true)
     try {
-      await exportLeagueInsightsImage({
+      const image = await createLeagueInsightsImage({
         leagueName,
         gameweek,
         captains,
@@ -106,8 +118,14 @@ const CaptainsGrid: React.FC<Props> = ({
         templatiness,
         transferStats,
       })
-      if (onExport) {
-        onExport()
+
+      // Safari requires a fresh user gesture for navigator.share() after a
+      // lengthy canvas conversion. Preparing first makes the next tap reliable.
+      if (isMobileDevice) {
+        setPreparedImage(image)
+      } else {
+        await saveImage(image)
+        onExport?.()
       }
     } catch (error) {
       console.error('Export failed:', error)
@@ -116,26 +134,61 @@ const CaptainsGrid: React.FC<Props> = ({
     }
   }
 
+  const handleSavePreparedImage = async () => {
+    if (!preparedImage) return
+
+    setExporting(true)
+    try {
+      await saveImage(preparedImage, true)
+      setPreparedImage(null)
+      onExport?.()
+    } catch (error) {
+      console.error('Image save failed:', error)
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const exportDialog = (
+    <Dialog open={Boolean(preparedImage)} onClose={() => !exporting && setPreparedImage(null)}>
+      <DialogTitle>Image ready</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Tap Save image, then choose “Save Image” in your phone’s share menu.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => setPreparedImage(null)} disabled={exporting}>Cancel</Button>
+        <Button onClick={handleSavePreparedImage} disabled={exporting} variant="contained">
+          Save image
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+
   const shirtColWidth = isMobile ? 36 : 48
   const canExport = leagueName && gameweek && captains.length > 0
 
   if (showHeaderButton && canExport) {
     return (
-      <Tooltip title="Download as Image">
-        <IconButton
-          onClick={handleExport}
-          disabled={exporting || loading}
-          size="small"
-          sx={{
-            color: isDark ? colors.WHITE : colors.ALMOST_BLACK,
-            '&:hover': {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
-            },
-          }}
-        >
-          <DownloadIcon />
-        </IconButton>
-      </Tooltip>
+      <>
+        <Tooltip title="Download as Image">
+          <IconButton
+            onClick={handleExport}
+            disabled={exporting || loading}
+            size="small"
+            sx={{
+              color: isDark ? colors.WHITE : colors.ALMOST_BLACK,
+              '&:hover': {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
+              },
+            }}
+          >
+            <DownloadIcon />
+          </IconButton>
+        </Tooltip>
+        {exportDialog}
+      </>
     )
   }
 
@@ -391,6 +444,7 @@ const CaptainsGrid: React.FC<Props> = ({
           </TableBody>
         </Table>
       </TableContainer>
+      {exportDialog}
     </Box>
   )
 }
