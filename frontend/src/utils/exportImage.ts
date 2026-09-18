@@ -5,7 +5,7 @@ import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
-import { domToPng } from 'modern-screenshot'
+import { domToBlob } from 'modern-screenshot'
 import { colors } from 'constants/colors'
 import { shirtImageSrc } from 'utils/shirtSrc'
 
@@ -44,17 +44,70 @@ const waitImages = async (rootEl: HTMLElement) => {
   await new Promise(resolve => setTimeout(resolve, 300))
 }
 
-const downloadDataUrl = (dataUrl: string, filename: string) => {
+const supportsFileShare = (file: File) => {
+  const navigatorWithShare = navigator as unknown as {
+    canShare?: (data: { files: File[] }) => boolean
+    share?: (data: { files: File[]; title: string }) => Promise<void>
+  }
+
+  return Boolean(
+    navigatorWithShare.share &&
+    (!navigatorWithShare.canShare || navigatorWithShare.canShare({ files: [file] })),
+  )
+}
+
+const downloadBlob = (blob: Blob, filename: string) => {
+  const objectUrl = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  link.href = dataUrl
+  link.href = objectUrl
   link.download = filename
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+}
+
+const saveImage = async (blob: Blob, filename: string, fallbackWindow: Window | null): Promise<boolean> => {
+  const image = new File([blob], filename, { type: 'image/png' })
+  const navigatorWithShare = navigator as unknown as {
+    share?: (data: { files: File[]; title: string }) => Promise<void>
+  }
+
+  if (supportsFileShare(image)) {
+    try {
+      await navigatorWithShare.share!({ files: [image], title: filename })
+      fallbackWindow?.close()
+      return false
+    } catch (error) {
+      // Closing the share sheet is expected; in that case no fallback is needed.
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        fallbackWindow?.close()
+        return false
+      }
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(blob)
+  if (fallbackWindow) {
+    fallbackWindow.location.href = objectUrl
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
+    return true
+  }
+
+  downloadBlob(blob, filename)
+  return false
 }
 
 export const exportLeagueInsightsImage = async (data: ExportData): Promise<void> => {
   const container = document.createElement('div')
+  // iOS Safari blocks windows opened after the asynchronous image conversion.
+  // Reserve one during the user's button press so there is always a usable
+  // fallback (the system share sheet is preferred when available).
+  const isAppleMobile =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const fallbackWindow = isAppleMobile ? window.open('', '_blank') : null
+  let keepFallbackWindow = false
 
   try {
     const shirtImages: Record<number, string> = {}
@@ -120,16 +173,18 @@ export const exportLeagueInsightsImage = async (data: ExportData): Promise<void>
     await nextFrame()
 
     const bgColor = data.isDarkMode ? colors.RICH_BLACK : colors.MOONSTONE
-    const dataUrl = await domToPng(exportElement, {
+    const image = await domToBlob(exportElement, {
       scale: 2,
-      backgroundColor: bgColor
+      backgroundColor: bgColor,
+      type: 'image/png',
     })
 
     const filename = `FPL_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}.png`
-    downloadDataUrl(dataUrl, filename)
+    keepFallbackWindow = await saveImage(image, filename, fallbackWindow)
 
     root.unmount()
   } finally {
+    if (!keepFallbackWindow) fallbackWindow?.close()
     if (container.parentNode) container.parentNode.removeChild(container)
   }
 }
