@@ -394,6 +394,75 @@ class FPLService:
     ) -> bool:
         return player.get('id') in excluded_ids or player.get('team') in excluded_team_ids
 
+    @staticmethod
+    def _effective_xi_after_exclusions(
+        picks: List[Dict[str, Any]],
+        excluded_ids: set[int],
+        excluded_team_ids: set[int],
+        players_by_id: Dict[int, Dict[str, Any]],
+    ) -> List[Dict[str, Any]]:
+        """Apply FPL substitution order after removing excluded starting players.
+
+        First restore the minimum legal formation (1 GKP, 3 DEF, 3 MID, 1 FWD)
+        with the earliest available bench player of each required position. Then
+        fill remaining vacancies with outfield bench players in their pick order.
+        """
+        starters = sorted(
+            (p for p in picks if FPLService.pick_is_xi_starter(p)),
+            key=lambda p: int(p.get('position', 99) or 99),
+        )
+        bench = sorted(
+            (p for p in picks if not FPLService.pick_is_xi_starter(p)),
+            key=lambda p: int(p.get('position', 99) or 99),
+        )
+
+        def player_for(pick: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+            element_id = int(pick.get('element', 0) or 0)
+            return element_id, players_by_id.get(element_id, {})
+
+        def is_excluded(pick: Dict[str, Any]) -> bool:
+            element_id, player = player_for(pick)
+            return element_id in excluded_ids or int(player.get('team', 0) or 0) in excluded_team_ids
+
+        xi = [pick for pick in starters if not is_excluded(pick)]
+        available_bench = [pick for pick in bench if not is_excluded(pick)]
+        selected_bench_indexes: set[int] = set()
+        position_counts: Counter[int] = Counter(
+            int(player_for(pick)[1].get('element_type', 0) or 0)
+            for pick in xi
+        )
+
+        def add_first_bench_of_type(element_type: int) -> None:
+            for index, pick in enumerate(available_bench):
+                if index in selected_bench_indexes:
+                    continue
+                if int(player_for(pick)[1].get('element_type', 0) or 0) != element_type:
+                    continue
+                selected_bench_indexes.add(index)
+                xi.append(pick)
+                position_counts[element_type] += 1
+                return
+
+        for element_type, minimum in ((1, 1), (2, 3), (3, 3), (4, 1)):
+            while position_counts[element_type] < minimum:
+                before = position_counts[element_type]
+                add_first_bench_of_type(element_type)
+                if position_counts[element_type] == before:
+                    break
+
+        # A goalkeeper can only replace a goalkeeper. Once the legal minimum
+        # is met, use the original bench order for remaining outfield vacancies.
+        for index, pick in enumerate(available_bench):
+            if len(xi) >= 11:
+                break
+            if index in selected_bench_indexes:
+                continue
+            if int(player_for(pick)[1].get('element_type', 0) or 0) == 1:
+                continue
+            xi.append(pick)
+
+        return xi
+
     def get_fpl_team_captain_with_exclusions(
         self,
         team_id: int,
@@ -424,6 +493,16 @@ class FPLService:
         no_captain_count: int = 0
         excluded: List[int] = excluded_ids or []
         exc_teams: List[int] = excluded_team_ids or []
+        excluded_id_set = set(excluded)
+        excluded_team_id_set = set(exc_teams)
+        players_by_id: Dict[int, Dict[str, Any]] = {}
+        if excluded_id_set or excluded_team_id_set:
+            self.ensure_bootstrap()
+            players_by_id = {
+                int(player['id']): player
+                for player in self.elements or []
+                if player.get('id') is not None
+            }
 
         starts_weights: Dict[int, int] = {}
         starts_counts: Dict[int, int] = {}
@@ -432,11 +511,17 @@ class FPLService:
         for team in entries:
             gw_team_data = picks_by_entry[int(team['entry'])]
             xi_ids: List[int] = []
-            for p in gw_team_data.get('picks', []):
+            picks = gw_team_data.get('picks', [])
+            xi_picks = (
+                self._effective_xi_after_exclusions(
+                    picks, excluded_id_set, excluded_team_id_set, players_by_id
+                )
+                if excluded_id_set or excluded_team_id_set
+                else (p for p in picks if self.pick_is_xi_starter(p))
+            )
+            for p in xi_picks:
                 el = p.get('element')
                 if el is None:
-                    continue
-                if not self.pick_is_xi_starter(p):
                     continue
                 eid = int(el)
                 w = self.pick_effective_multiplier(p)
@@ -839,6 +924,145 @@ class FPLService:
             cap['importance_peer_effective_pct'] = peer
             cap['importance_pct'] = round(100.0 * float(my_w) - float(peer), 1)
 
+    def _event_live_points(self, gw_number: int) -> Dict[int, int]:
+        """Player id → GW points from the event live feed. Empty if the feed fails."""
+        try:
+            data = self.get_request(
+                f'{FPL_BASE}/event/{gw_number}/live/',
+                f'Failed to fetch live points for gw {gw_number}',
+            )
+        except Exception as e:
+            logger.warning(f'event live points gw={gw_number} failed: {e}')
+            return {}
+        points: Dict[int, int] = {}
+        for element in data.get('elements') or []:
+            element_id = element.get('id')
+            if element_id is None:
+                continue
+            stats = element.get('stats') or {}
+            points[int(element_id)] = int(stats.get('total_points') or 0)
+        return points
+
+    @staticmethod
+    def _mark_template_captain(league_template: Dict[str, Any], captains: List[Dict[str, Any]]) -> None:
+        """Flag the league's most-captained player on the template XI, when he is in it."""
+        captained = [
+            c for c in captains
+            if isinstance((c.get('player') or {}).get('id'), int) and int(c['player']['id']) > 0
+        ]
+        if not captained:
+            return
+        top_id = int(max(captained, key=lambda c: int(c.get('count') or 0))['player']['id'])
+        for row in league_template.get('players') or []:
+            row['is_captain'] = int((row.get('player') or {}).get('id') or 0) == top_id
+
+    def build_gw_summary(
+        self,
+        results: List[Dict[str, Any]],
+        picks_by_entry: Dict[int, Dict[str, Any]],
+        gw_number: int,
+        captains: List[Dict[str, Any]],
+        league_template: Dict[str, Any],
+    ) -> Optional[Dict[str, Any]]:
+        """GW scores, podium, bench points, and template XI points for the summary view."""
+        if not results:
+            return None
+        live_points = self._event_live_points(gw_number)
+
+        def player_points(player: Dict[str, Any]) -> int:
+            player_id = player.get('id')
+            if isinstance(player_id, int) and player_id > 0 and player_id in live_points:
+                return live_points[player_id]
+            return int(player.get('event_points') or 0)
+
+        def live_team_points(entry_data: Dict[str, Any]) -> Tuple[int, int]:
+            """(GW points, bench points) from live player points; FPL's entry_history lags during a live GW.
+            Automatic substitutions are only reflected once FPL processes them."""
+            history = entry_data.get('entry_history') or {}
+            picks = entry_data.get('picks') or []
+            if not live_points or not picks:
+                return int(history.get('points') or 0), int(history.get('points_on_bench') or 0)
+            played = 0
+            bench = 0
+            for pick in picks:
+                element_points = live_points.get(int(pick.get('element') or 0), 0)
+                multiplier = int(pick.get('multiplier') or 0)
+                if multiplier > 0:
+                    played += element_points * multiplier
+                elif int(pick.get('position') or 0) > 11:
+                    bench += element_points
+            return played - int(history.get('event_transfers_cost') or 0), bench
+
+        teams: List[Dict[str, Any]] = []
+        for team in results:
+            entry_id = int(team.get('entry') or 0)
+            points, bench_points = live_team_points(picks_by_entry.get(entry_id) or {})
+            teams.append({
+                'entry': entry_id,
+                'entry_name': team.get('entry_name') or '',
+                'manager_name': team.get('player_name') or '',
+                'points': points,
+                'bench_points': bench_points,
+            })
+        if not teams:
+            return None
+
+        scores = [int(team['points']) for team in teams]
+        ordered = sorted(scores)
+        count = len(ordered)
+        if count % 2:
+            median = float(ordered[count // 2])
+        else:
+            median = (ordered[count // 2 - 1] + ordered[count // 2]) / 2
+        average = sum(scores) / count
+
+        def ranked(key: str) -> List[Dict[str, Any]]:
+            return sorted(teams, key=lambda team: (-int(team[key]), str(team['entry_name']).lower()))
+
+        leaders = [
+            {
+                'entry': team['entry'],
+                'entry_name': team['entry_name'],
+                'manager_name': team['manager_name'],
+                'points': team['points'],
+            }
+            for team in ranked('points')[:3]
+        ]
+        def bench_entry(team: Dict[str, Any]) -> Dict[str, Any]:
+            return {
+                'entry': team['entry'],
+                'entry_name': team['entry_name'],
+                'manager_name': team['manager_name'],
+                'points': team['bench_points'],
+            }
+
+        gaffer = min(teams, key=lambda team: (int(team['bench_points']), -int(team['points'])))
+        sheep = max(teams, key=lambda team: (int(team['bench_points']), -int(team['points'])))
+        bench_gaffer = bench_entry(gaffer)
+        bench_sheep = bench_entry(sheep) if int(sheep['bench_points']) > 0 else None
+
+        template_points = 0
+        for row in league_template.get('players') or []:
+            player = row.get('player') or {}
+            pts = player_points(player) * (2 if row.get('is_captain') else 1)
+            row['gw_points'] = pts
+            template_points += pts
+
+        for captain in captains:
+            player = captain.get('player') or {}
+            captain['gw_points'] = player_points(player) if isinstance(player.get('id'), int) and int(player.get('id')) > 0 else 0
+
+        return {
+            'leaders': leaders,
+            'bench_gaffer': bench_gaffer,
+            'bench_sheep': bench_sheep,
+            'best': max(scores),
+            'worst': min(scores),
+            'median': round(median, 1),
+            'avg': round(average, 1),
+            'template_gw_points': template_points,
+        }
+
     def get_league_all(
         self,
         league_id: int,
@@ -866,6 +1090,7 @@ class FPLService:
         transfers = self.get_league_transfer_stats(league_id, gw_number, results=results)
 
         league_template = self.build_league_template_xi(starts_counts, total_teams)
+        self._mark_template_captain(league_template, captains)
 
         indexed = sorted(enumerate(results), key=lambda t: int(t[1].get('rank', 10**9)))
         top_idx = [i for i, _ in indexed[:10]]
@@ -914,6 +1139,41 @@ class FPLService:
                 'xi_jaccard_avg_league': xi_jaccard_league,
                 'xi_jaccard_avg_top10': xi_jaccard_top10,
             },
+        }
+
+    def get_league_summary(
+        self,
+        league_id: int,
+        gw_number: int,
+        excluded_ids: Optional[List[int]] = None,
+        excluded_team_ids: Optional[List[int]] = None,
+    ) -> Dict[str, Any]:
+        logger.info(f'summary league_id={league_id} gw={gw_number} started')
+        start = time.time()
+        results = self.get_league(league_id)['standings']['results']
+        total_teams = len(results)
+        entry_ids = [int(r['entry']) for r in results]
+        picks_by_entry = self._fetch_league_gw_picks_batch(entry_ids, gw_number)
+        captains, xi_sets, starts_counts = self._league_captains_with_xi_sets(
+            league_id, gw_number, excluded_ids, excluded_team_ids, results=results, picks_by_entry=picks_by_entry
+        )
+        league_template = self.build_league_template_xi(starts_counts, total_teams)
+        self._mark_template_captain(league_template, captains)
+        gw_summary = self.build_gw_summary(
+            results, picks_by_entry, gw_number, captains, league_template
+        )
+
+        elapsed = (time.time() - start) * 1000
+        logger.info(f'summary league_id={league_id} gw={gw_number} done in {elapsed:.0f}ms')
+        return {
+            'captains': captains,
+            'total_teams': total_teams,
+            'league_template': league_template,
+            'templatiness': {
+                'xi_jaccard_avg_league': self._mean_pairwise_jaccard(xi_sets),
+                'xi_jaccard_avg_top10': 0.0,
+            },
+            'gw_summary': gw_summary,
         }
 
 

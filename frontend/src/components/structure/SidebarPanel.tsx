@@ -5,6 +5,7 @@ import type { TeamData, TeamSummary } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
 import LeagueSelect from 'components/structure/LeagueSelect'
 import GWSelect from 'components/structure/GWSelect'
+import InsightTypeSelect, { type InsightType } from 'components/structure/InsightTypeSelect'
 import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
 import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
 import { colors } from 'constants/colors'
@@ -21,7 +22,7 @@ interface SidebarPanelProps {
   setExcludedPlayers: (players: PlayerSummary[]) => void
   excludedTeams: TeamSummary[]
   setExcludedTeams: (teams: TeamSummary[]) => void
-  onCalculate: () => void
+  onCalculate: (mode: InsightType) => void
   isMobile: boolean
   loading?: boolean
   lastUpdated: number | null
@@ -57,6 +58,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  const [insightType, setInsightType] = React.useState<InsightType>('preview')
   const teamInfoContent = userTeamData ? (
     <>
       <Typography
@@ -127,11 +129,15 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
     </Typography>
   ) : null
 
+  const handleCalculate = () => {
+    onCalculate(insightType)
+  }
+
   const calculateButton = (
     <Box>
       <Button
         variant='contained'
-        onClick={onCalculate}
+        onClick={handleCalculate}
         disabled={loading}
         fullWidth
         sx={{
@@ -165,13 +171,13 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
             '& .MuiPaper-root': { height: '100%', boxSizing: 'border-box' },
           }}
         >
-          {/* Row 1: 50% | 50% */}
-          <Box sx={{ gridColumn: 'span 5' }}>
+          {/* Row 1: team | league | GW */}
+          <Box sx={{ gridColumn: 'span 4' }}>
             <Paper sx={{ p: 1.5, height: '80%', boxSizing: 'border-box', overflow: 'hidden' }}>
               {teamInfoContent}
             </Paper>
           </Box>
-          <Box sx={{ gridColumn: 'span 5' }}>
+          <Box sx={{ gridColumn: 'span 3' }}>
             <LeagueSelect
               leagues={leagues}
               selectedLeague={selectedLeague}
@@ -179,8 +185,6 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
               isMobile={isMobile}
             />
           </Box>
-
-          {/* Row 2: GW | Exclude Teams */}
           <Box sx={{ gridColumn: 'span 3' }}>
             <GWSelect
               gws={gws}
@@ -189,7 +193,12 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
               isMobile={isMobile}
             />
           </Box>
-          <Box sx={{ gridColumn: 'span 7' }}>
+
+          {/* Row 2: Type | Exclude Teams */}
+          <Box sx={{ gridColumn: 'span 4' }}>
+            <InsightTypeSelect value={insightType} onChange={setInsightType} isMobile={isMobile} />
+          </Box>
+          <Box sx={{ gridColumn: 'span 6' }}>
             <ExcludeTeamsAutocomplete
               excludedTeams={excludedTeams}
               setExcludedTeams={setExcludedTeams}
@@ -212,13 +221,15 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   return (
     <>
       <Paper sx={{ p: 2, mb: 2 }}>{teamInfoContent}</Paper>
-      <LeagueSelect
-        leagues={leagues}
-        selectedLeague={selectedLeague}
-        setSelectedLeague={setSelectedLeague}
-        isMobile={isMobile}
-      />
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'stretch', mb: 2 }}>
+        <Box sx={{ flex: 1, minWidth: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
+          <LeagueSelect
+            leagues={leagues}
+            selectedLeague={selectedLeague}
+            setSelectedLeague={setSelectedLeague}
+            isMobile={isMobile}
+          />
+        </Box>
         <Box sx={{ flexShrink: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
           <GWSelect
             gws={gws}
@@ -226,6 +237,11 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
             setSelectedGW={setSelectedGW}
             isMobile={isMobile}
           />
+        </Box>
+      </Box>
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'stretch', mb: 2 }}>
+        <Box sx={{ flexShrink: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
+          <InsightTypeSelect value={insightType} onChange={setInsightType} isMobile={isMobile} />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
           <ExcludeTeamsAutocomplete

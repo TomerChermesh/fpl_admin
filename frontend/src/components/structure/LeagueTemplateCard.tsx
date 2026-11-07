@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { Box, Typography, useTheme } from '@mui/material'
+import { Box, Tooltip, Typography, useTheme } from '@mui/material'
+import { colors } from 'constants/colors'
 import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from 'utils/numbers'
 import { shirtImageSrc } from 'utils/shirtSrc'
@@ -12,9 +13,33 @@ interface Props {
   totalTeams: number
   /** Narrow side column — smaller pitch, badges above grass */
   compact?: boolean
+  /** Show each player's GW points, plus a template total next to similarity */
+  showGwPoints?: boolean
+  templateGwPoints?: number | null
+  leagueAvgPoints?: number | null
 }
 
-const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeams, compact = false }) => {
+const FPL_CAPTAIN_PURPLE = '#37003C'
+
+const pointsArrow = (templatePoints: number, average: number) => {
+  if (templatePoints === average) return null
+  const up = templatePoints > average
+  return (
+    <Box component="span" sx={{ color: up ? '#2e7d32' : '#B43631', ml: 0.4 }}>
+      {up ? '▲' : '▼'}
+    </Box>
+  )
+}
+
+const LeagueTemplateCard: React.FC<Props> = ({
+  template,
+  templatiness,
+  totalTeams,
+  compact = false,
+  showGwPoints = false,
+  templateGwPoints = null,
+  leagueAvgPoints = null,
+}) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
 
@@ -41,16 +66,72 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
         : totalTeams > 0
           ? (cnt / totalTeams) * 100
           : 0
+    const pts = typeof r.gw_points === 'number' ? r.gw_points : r.player?.event_points ?? 0
+    const divider = (
+      <Box
+        sx={{
+          width: '1px',
+          height: '0.65em',
+          backgroundColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.18)',
+          flexShrink: 0,
+        }}
+      />
+    )
+    const fontSize = compact ? '0.62rem' : { xs: '0.68rem', sm: '0.76rem', md: '0.82rem' }
+    const stats = (
+      <Box
+        sx={{
+          px: compact ? 0.75 : { xs: 1, sm: 1.15 },
+          py: compact ? 0.25 : { xs: 0.35, sm: 0.4 },
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 0.5,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <Typography component="span" sx={{ fontFamily: 'PremierLeagueBold', fontSize, lineHeight: 1.2 }}>
+          {cnt}
+        </Typography>
+        {divider}
+        <Typography component="span" sx={{ fontFamily: 'PremierLeagueRegular', fontSize, opacity: 0.78, lineHeight: 1.2 }}>
+          {formatDecimal(pct)}%
+        </Typography>
+      </Box>
+    )
+    const pillSx = {
+      mt: 0.5,
+      backgroundColor: isDark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.92)',
+      border: '1px solid',
+      borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.1)',
+    }
+    if (showGwPoints) {
+      return (
+        <Box sx={{ ...pillSx, borderRadius: 1.5, overflow: 'hidden', display: 'inline-flex', flexDirection: 'column' }}>
+          <Box
+            sx={{
+              backgroundColor: colors.ALMOST_BLACK,
+              color: '#fff',
+              fontFamily: 'PremierLeagueBold',
+              fontSize,
+              lineHeight: 1.35,
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {pts} {pts === 1 ? 'pt' : 'pts'}
+          </Box>
+          {stats}
+        </Box>
+      )
+    }
     return (
       <Box
         sx={{
-          mt: 0.5,
+          ...pillSx,
           px: compact ? 0.75 : { xs: 1, sm: 1.15 },
           py: compact ? 0.25 : { xs: 0.35, sm: 0.4 },
           borderRadius: 999,
-          backgroundColor: isDark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.92)',
-          border: '1px solid',
-          borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.1)',
           display: 'inline-flex',
           alignItems: 'center',
           gap: 0.5,
@@ -67,14 +148,7 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
         >
           {cnt}
         </Typography>
-        <Box
-          sx={{
-            width: '1px',
-            height: '0.65em',
-            backgroundColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.18)',
-            flexShrink: 0,
-          }}
-        />
+        {divider}
         <Typography
           component="span"
           sx={{
@@ -120,21 +194,45 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
               flex: rows.length <= 3 ? '0 1 auto' : '1 1 0',
             }}
           >
-            <Box
-              component="img"
-              src={shirtImageSrc(tid, isGoalkeeper)}
-              alt=""
-              sx={{
-                width: compact ? 28 : { xs: 34, sm: 42, md: 48 },
-                height: compact ? 34 : { xs: 42, sm: 52, md: 60 },
-                objectFit: 'contain',
-                display: 'block',
-                mb: 0.75,
-                filter: isDark
-                  ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.45))'
-                  : 'drop-shadow(0 2px 5px rgba(0,0,0,0.12))',
-              }}
-            />
+            <Box sx={{ position: 'relative', mb: 0.75 }}>
+              <Box
+                component="img"
+                src={shirtImageSrc(tid, isGoalkeeper)}
+                alt=""
+                sx={{
+                  width: compact ? 28 : { xs: 34, sm: 42, md: 48 },
+                  height: compact ? 34 : { xs: 42, sm: 52, md: 60 },
+                  objectFit: 'contain',
+                  display: 'block',
+                  filter: isDark
+                    ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.45))'
+                    : 'drop-shadow(0 2px 5px rgba(0,0,0,0.12))',
+                }}
+              />
+              {r.is_captain ? (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: 0,
+                    left: compact ? -8 : -10,
+                    width: compact ? 11 : 14,
+                    height: compact ? 11 : 14,
+                    borderRadius: '50%',
+                    backgroundColor: FPL_CAPTAIN_PURPLE,
+                    color: '#fff',
+                    fontFamily: 'PremierLeagueBold',
+                    fontSize: compact ? '0.42rem' : '0.52rem',
+                    lineHeight: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+                  }}
+                >
+                  C
+                </Box>
+              ) : null}
+            </Box>
             <Typography
               sx={{
                 fontFamily: 'PremierLeagueBold',
@@ -204,6 +302,54 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
     </Box>
   )
 
+  const templatePointsBadge = (points: number, average: number | null) => (
+    <Tooltip title={average != null ? `Template XI points · league avg ${formatDecimal(average)}` : 'Template XI points'}>
+      <Box
+        sx={{
+          display: 'inline-flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 0.15,
+          px: compact ? 0.65 : { xs: 0.85, sm: 1.1 },
+          py: compact ? 0.35 : { xs: 0.45, sm: 0.55 },
+          borderRadius: 1.5,
+          backgroundColor: isDark ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.94)',
+          border: '1px solid',
+          borderColor: isDark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.12)',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.28)',
+          minWidth: compact ? 58 : { xs: 72, sm: 80 },
+        }}
+      >
+        <Typography
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            fontSize: compact ? '0.4rem' : '0.44rem',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            opacity: 0.65,
+            lineHeight: 1.2,
+            textAlign: 'center',
+            color: isDark ? '#fff' : 'inherit',
+          }}
+        >
+          GW Points
+        </Typography>
+        <Typography
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            fontSize: compact ? '0.72rem' : { xs: '0.82rem', sm: '0.9rem' },
+            lineHeight: 1,
+            color: isDark ? '#fff' : 'inherit',
+          }}
+        >
+          {points}
+          {average != null ? pointsArrow(points, average) : null}
+        </Typography>
+      </Box>
+    </Tooltip>
+  )
+
   return (
     <Box sx={{ width: '100%' }}>
       <Typography
@@ -222,7 +368,7 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
         <TemplatePitchSurface
           borderRadius={compact ? 1.5 : 2}
           overlay={
-            showSimilarity ? (
+            showSimilarity || (showGwPoints && templateGwPoints != null) ? (
               <Box
                 sx={{
                   position: 'absolute',
@@ -230,9 +376,16 @@ const LeagueTemplateCard: React.FC<Props> = ({ template, templatiness, totalTeam
                   right: compact ? '7%' : { xs: '8%', sm: '9%' },
                   zIndex: 3,
                   pointerEvents: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                  gap: 0.75,
                 }}
               >
-                {similarityBadge(jacLeaguePct!)}
+                {showSimilarity ? similarityBadge(jacLeaguePct!) : null}
+                {showGwPoints && templateGwPoints != null
+                  ? templatePointsBadge(templateGwPoints, leagueAvgPoints)
+                  : null}
               </Box>
             ) : null
           }

@@ -45,7 +45,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   transferStats,
 }) => {
   const sortedCaptains = [...captains].sort((a, b) => b.count - a.count)
-  const sortedChips    = [...chips].sort((a, b) => b.count - a.count)
+  const sortedChips    = [...chips].filter((ch) => ch.count > 0).sort((a, b) => b.count - a.count)
   const leagueSize = resolveLeagueTeamCount(totalTeams, captains)
 
   const bgColor       = isDarkMode ? colors.RICH_BLACK  : colors.MOONSTONE
@@ -192,7 +192,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
             {leagueName}
           </h1>
           <h2 style={{ margin: '8px 0 0', fontSize: '18px', fontFamily: 'PremierLeagueRegular, Arial, sans-serif', color: textColor, fontWeight: 'normal' }}>
-            GW {gameweek} insights
+            GW {gameweek} Preview
           </h2>
         </div>
       </div>
@@ -218,10 +218,10 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                 <tr>
                   <th style={thStyle({ textAlign: 'center', padding: '5px 4px' })}> </th>
                   <th style={thStyle({ padding: '5px 8px' })}>Player</th>
-                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Captained</th>
-                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Captained %</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Cap.</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Cap.%</th>
+                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>EO%</th>
                   <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>TSB%</th>
-                  <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>LSB%</th>
                   <th style={thStyle({ textAlign: 'center', padding: '5px 8px', whiteSpace: 'nowrap' })}>Triple</th>
                 </tr>
               </thead>
@@ -229,13 +229,16 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                 {sortedCaptains.map((c, i) => {
                   const pct = formatDecimal(captainPct(c.count, totalTeams, captains))
                   const tsb = formatDecimal(parseFloat(c.player.selected_by_percent ?? '0') || 0)
-                  const lsbRaw =
-                    typeof c.starts_league_pct === 'number'
-                      ? c.starts_league_pct
-                      : leagueSize && typeof c.starts_league_count === 'number'
-                        ? (c.starts_league_count / leagueSize) * 100
+                  const eoBackend =
+                    typeof c.starts_league_effective_pct === 'number' ? c.starts_league_effective_pct : null
+                  const startsWeightSum = c.starts_league_weight_sum
+                  const eoRaw =
+                    eoBackend !== null
+                      ? eoBackend
+                      : leagueSize && typeof startsWeightSum === 'number'
+                        ? (startsWeightSum / leagueSize) * 100
                         : 0
-                  const lsb = formatDecimal(lsbRaw)
+                  const eo = formatDecimal(eoRaw)
                   const cell = i === sortedCaptains.length - 1 ? lastRowTd : tdStyle
                   const numCell = (bold = false) => cell(bold, { textAlign: 'center', padding: '4px 8px', whiteSpace: 'nowrap' })
                   return (
@@ -248,8 +251,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                       <td style={cell(true, { padding: '4px 8px' })}>{c.player.web_name}</td>
                       <td style={numCell(true)}>{c.count}</td>
                       <td style={numCell()}>{pct}%</td>
+                      <td style={numCell()}>{eo}%</td>
                       <td style={numCell()}>{tsb}%</td>
-                      <td style={numCell()}>{lsb}%</td>
                       <td style={numCell()}>{c.triple}</td>
                     </tr>
                   )
@@ -260,38 +263,52 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
 
           <div style={paperCard()}>
             {sectionTitle('Chips')}
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', tableLayout: 'fixed' }}>
-              <colgroup>
-                <col style={{ width: '52%' }} />
-                <col style={{ width: '24%' }} />
-                <col style={{ width: '24%' }} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th style={thStyle({ padding: '5px 8px' })}>Chip</th>
-                  <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used</th>
-                  <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used %</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedChips.map((ch, i) => {
-                  const pct = leagueSize ? formatDecimal((ch.count / leagueSize) * 100) : 0
-                  const cell = i === sortedChips.length - 1 ? lastRowTd : tdStyle
-                  return (
-                    <tr key={ch.chip}>
-                      <td style={cell(true, { padding: '4px 8px' })}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          {CHIP_ICON[ch.chip] && <img src={CHIP_ICON[ch.chip]} alt="" style={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }} />}
-                          {CHIP_LABEL[ch.chip]}
-                        </div>
-                      </td>
-                      <td style={cell(true, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{ch.count}</td>
-                      <td style={cell(false, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{pct}%</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+            {sortedChips.length === 0 ? (
+              <div
+                style={{
+                  fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
+                  fontSize: '0.8rem',
+                  color: textColor,
+                  opacity: 0.75,
+                  padding: '2px 2px 4px',
+                }}
+              >
+                No team activated a chip this GW
+              </div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', tableLayout: 'fixed' }}>
+                <colgroup>
+                  <col style={{ width: '52%' }} />
+                  <col style={{ width: '24%' }} />
+                  <col style={{ width: '24%' }} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th style={thStyle({ padding: '5px 8px' })}>Chip</th>
+                    <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used</th>
+                    <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedChips.map((ch, i) => {
+                    const pct = leagueSize ? formatDecimal((ch.count / leagueSize) * 100) : 0
+                    const cell = i === sortedChips.length - 1 ? lastRowTd : tdStyle
+                    return (
+                      <tr key={ch.chip}>
+                        <td style={cell(true, { padding: '4px 8px' })}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            {CHIP_ICON[ch.chip] && <img src={CHIP_ICON[ch.chip]} alt="" style={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }} />}
+                            {CHIP_LABEL[ch.chip]}
+                          </div>
+                        </td>
+                        <td style={cell(true, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{ch.count}</td>
+                        <td style={cell(false, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{pct}%</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
           </div>
 
           {transferStats ? (() => {

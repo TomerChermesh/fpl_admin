@@ -1,9 +1,10 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import ExportPreview from '../components/export/ExportPreview'
+import ExportSummary from '../components/export/ExportSummary'
 import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
-import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
+import type { GwSummary, InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { domToBlob } from 'modern-screenshot'
 import { colors } from 'constants/colors'
@@ -169,6 +170,82 @@ export const createLeagueInsightsImage = async (data: ExportData): Promise<Expor
     })
 
     const filename = `FPL_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}.png`
+    root.unmount()
+    return { blob: image, filename }
+  } finally {
+    if (container.parentNode) container.parentNode.removeChild(container)
+  }
+}
+
+export interface SummaryExportData {
+  leagueName: string
+  gameweek: string
+  captains: Captain[]
+  totalTeams: number
+  summary: GwSummary
+  isDarkMode?: boolean
+  leagueTemplate?: LeagueTemplate | null
+  templatiness?: TemplatinessStats | null
+}
+
+export const createSummaryImage = async (data: SummaryExportData): Promise<ExportImage> => {
+  const container = document.createElement('div')
+  try {
+    const shirtImages: Record<number, string> = {}
+    const gkShirtImages: Record<number, string> = {}
+    const addShirt = (tid: number, isGk = false) => {
+      if (typeof tid !== 'number' || tid <= 0) return
+      if (isGk) gkShirtImages[tid] = shirtImageSrc(tid, true)
+      else shirtImages[tid] = shirtImageSrc(tid)
+    }
+    for (const captain of data.captains) addShirt(captain.player.team)
+    for (const row of data.leagueTemplate?.players ?? []) {
+      const tid = row.player?.team ?? 0
+      addShirt(tid, Number(row.player?.element_type) === 1)
+    }
+
+    container.style.position = 'fixed'
+    container.style.left = '0'
+    container.style.top = '0'
+    container.style.width = '1100px'
+    container.style.opacity = '0'
+    container.style.pointerEvents = 'none'
+    container.style.zIndex = '-1'
+    document.body.appendChild(container)
+
+    const root = createRoot(container)
+    root.render(
+      React.createElement(ExportSummary, {
+        leagueName: data.leagueName,
+        gameweek: data.gameweek,
+        captains: data.captains,
+        totalTeams: data.totalTeams,
+        summary: data.summary,
+        isDarkMode: data.isDarkMode ?? false,
+        shirtImages,
+        gkShirtImages,
+        leagueTemplate: data.leagueTemplate,
+        templatiness: data.templatiness,
+      }),
+    )
+
+    await nextFrame()
+    await nextFrame()
+    if (document.fonts?.ready) await document.fonts.ready
+
+    const exportElement = container.querySelector('#export-summary') as HTMLElement | null
+    if (!exportElement) throw new Error('Export summary element not found')
+
+    await waitImages(exportElement)
+    await nextFrame()
+
+    const bgColor = data.isDarkMode ? colors.RICH_BLACK : colors.MOONSTONE
+    const image = await domToBlob(exportElement, {
+      scale: 2,
+      backgroundColor: bgColor,
+      type: 'image/png',
+    })
+    const filename = `FPL_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}_Summary.png`
     root.unmount()
     return { blob: image, filename }
   } finally {

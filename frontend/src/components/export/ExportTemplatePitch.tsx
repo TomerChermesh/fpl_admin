@@ -1,6 +1,7 @@
 import React from 'react'
 import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from 'utils/numbers'
+import { colors } from 'constants/colors'
 import TemplatePitchSurface from 'components/structure/TemplatePitchSurface'
 import { TEMPLATE_PITCH_POS_ORDER } from 'components/structure/templatePitchLayout'
 
@@ -13,6 +14,9 @@ interface Props {
   isDarkMode?: boolean
   /** Tight layout inside export pitch column — badges outside pitch */
   embedded?: boolean
+  showGwPoints?: boolean
+  templateGwPoints?: number | null
+  leagueAvgPoints?: number | null
 }
 
 const ExportTemplatePitch: React.FC<Props> = ({
@@ -23,6 +27,9 @@ const ExportTemplatePitch: React.FC<Props> = ({
   gkShirtImages,
   isDarkMode = false,
   embedded = false,
+  showGwPoints = false,
+  templateGwPoints = null,
+  leagueAvgPoints = null,
 }) => {
   const textColor = isDarkMode ? '#fff' : '#1a1a1a'
   const pillBg = isDarkMode ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.92)'
@@ -36,28 +43,74 @@ const ExportTemplatePitch: React.FC<Props> = ({
 
   const jacLeaguePct = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : null
   const showSimilarity = jacLeaguePct != null
+  /** The two-row points badge is taller, so cells shrink to keep four rows inside the square pitch */
+  const tight = showGwPoints
+  const pillFont = tight ? '0.56rem' : '0.62rem'
 
-  const statPill = (cnt: number, pct: number) => (
-    <div
-      style={{
-        marginTop: 4,
-        padding: '3px 8px',
-        borderRadius: 999,
-        backgroundColor: pillBg,
-        border: `1px solid ${pillBorder}`,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 4,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <span style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.62rem' }}>{cnt}</span>
-      <span style={{ width: 1, height: '0.65em', backgroundColor: 'rgba(0,0,0,0.18)' }} />
-      <span style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.62rem', opacity: 0.78 }}>
-        {formatDecimal(pct)}%
-      </span>
-    </div>
-  )
+  const statPill = (cnt: number, pct: number, pts: number | null) => {
+    const stats = (
+      <div
+        style={{
+          padding: tight ? '2px 7px' : '3px 8px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 4,
+          lineHeight: 1.2,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <span style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: pillFont }}>{cnt}</span>
+        <span style={{ width: 1, height: '0.65em', backgroundColor: 'rgba(0,0,0,0.18)' }} />
+        <span style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: pillFont, opacity: 0.78 }}>
+          {formatDecimal(pct)}%
+        </span>
+      </div>
+    )
+    if (pts == null) {
+      return (
+        <div
+          style={{
+            marginTop: 4,
+            borderRadius: 999,
+            backgroundColor: pillBg,
+            border: `1px solid ${pillBorder}`,
+            display: 'inline-flex',
+          }}
+        >
+          {stats}
+        </div>
+      )
+    }
+    return (
+      <div
+        style={{
+          marginTop: 3,
+          borderRadius: 6,
+          overflow: 'hidden',
+          backgroundColor: pillBg,
+          border: `1px solid ${pillBorder}`,
+          display: 'inline-flex',
+          flexDirection: 'column',
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: colors.ALMOST_BLACK,
+            color: '#fff',
+            fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+            fontSize: pillFont,
+            lineHeight: 1.3,
+            textAlign: 'center',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {pts} {pts === 1 ? 'pt' : 'pts'}
+        </div>
+        {stats}
+      </div>
+    )
+  }
 
   const playerCell = (row: (typeof template.players)[0], rowCount: number) => {
     const tid = row.player?.team ?? 0
@@ -84,16 +137,43 @@ const ExportTemplatePitch: React.FC<Props> = ({
         }}
       >
         {shirt && (
-          <img
-            src={shirt}
-            alt=""
-            style={{ width: 30, height: 38, objectFit: 'contain', display: 'block', marginBottom: 3 }}
-          />
+          <div style={{ position: 'relative', marginBottom: tight ? 2 : 3 }}>
+            <img
+              src={shirt}
+              alt=""
+              style={{ width: tight ? 26 : 30, height: tight ? 32 : 38, objectFit: 'contain', display: 'block' }}
+            />
+            {row.is_captain ? (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: -8,
+                  width: 11,
+                  height: 11,
+                  borderRadius: '50%',
+                  backgroundColor: '#37003C',
+                  color: '#fff',
+                  fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+                  fontSize: 7,
+                  lineHeight: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxSizing: 'border-box',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+                }}
+              >
+                C
+              </div>
+            ) : null}
+          </div>
         )}
         <span
           style={{
             fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-            fontSize: '0.68rem',
+            fontSize: tight ? '0.62rem' : '0.68rem',
+            lineHeight: 1.2,
             color: '#fff',
             textShadow: '0 0 1px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.85), 0 2px 8px rgba(0,0,0,0.55)',
             overflow: 'hidden',
@@ -105,7 +185,11 @@ const ExportTemplatePitch: React.FC<Props> = ({
         >
           {row.player?.web_name ?? '—'}
         </span>
-        {statPill(cnt, pct)}
+        {statPill(
+          cnt,
+          pct,
+          showGwPoints ? (typeof row.gw_points === 'number' ? row.gw_points : row.player?.event_points ?? 0) : null,
+        )}
       </div>
     )
   }
@@ -168,6 +252,53 @@ const ExportTemplatePitch: React.FC<Props> = ({
     </div>
   )
 
+  const templatePointsBadge = (points: number, average: number | null) => {
+    const up = average != null && points > average
+    const down = average != null && points < average
+    return (
+      <div
+        style={{
+          display: 'inline-flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 2,
+          padding: embedded ? '3px 7px' : '4px 9px',
+          borderRadius: 6,
+          backgroundColor: overlayBadgeBg,
+          border: `1px solid ${overlayBadgeBorder}`,
+          boxShadow: '0 2px 10px rgba(0,0,0,0.28)',
+          minWidth: embedded ? 58 : 72,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+            fontSize: embedded ? '0.38rem' : '0.42rem',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            opacity: 0.65,
+            textAlign: 'center',
+            color: isDarkMode ? '#fff' : textColor,
+          }}
+        >
+          GW Points
+        </span>
+        <span
+          style={{
+            fontFamily: 'PremierLeagueBold, Arial, sans-serif',
+            fontSize: embedded ? '0.68rem' : '0.78rem',
+            color: isDarkMode ? '#fff' : textColor,
+          }}
+        >
+          {points}
+          {up || down ? (
+            <span style={{ color: up ? '#2e7d32' : '#B43631', marginLeft: 3 }}>{up ? '▲' : '▼'}</span>
+          ) : null}
+        </span>
+      </div>
+    )
+  }
+
   return (
     <div style={{ width: '100%' }}>
       <h3
@@ -184,7 +315,7 @@ const ExportTemplatePitch: React.FC<Props> = ({
       </h3>
 
       <TemplatePitchSurface borderRadius={embedded ? 1.5 : 2}>
-        {showSimilarity && (
+        {(showSimilarity || (showGwPoints && templateGwPoints != null)) && (
           <div
             style={{
               position: 'absolute',
@@ -192,9 +323,16 @@ const ExportTemplatePitch: React.FC<Props> = ({
               right: embedded ? '7%' : '9%',
               zIndex: 3,
               pointerEvents: 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-end',
+              gap: 6,
             }}
           >
-            {similarityBadge(jacLeaguePct!)}
+            {showSimilarity ? similarityBadge(jacLeaguePct!) : null}
+            {showGwPoints && templateGwPoints != null
+              ? templatePointsBadge(templateGwPoints, leagueAvgPoints)
+              : null}
           </div>
         )}
         <div
@@ -207,7 +345,7 @@ const ExportTemplatePitch: React.FC<Props> = ({
             justifyContent: 'space-evenly',
             alignItems: 'center',
             width: '100%',
-            padding: '16px 20px 14px',
+            padding: tight ? '10px 16px 12px' : '16px 20px 14px',
             boxSizing: 'border-box',
           }}
         >

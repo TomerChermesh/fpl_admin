@@ -120,6 +120,21 @@ def get_league_insights(league_id: int, gw_number: int):
         raise HTTPException(status_code=502, detail=str(e))
 
 
+@router.get('/summary/{league_id}/{gw_number}')
+def get_league_summary(
+    league_id: int,
+    gw_number: int,
+    excluded: List[int] = Query(default=[]),
+    excluded_teams: List[int] = Query(default=[]),
+):
+    logger.info(f'GET /summary/{league_id}/{gw_number} excluded={excluded} excluded_teams={excluded_teams}')
+    try:
+        return fpl_service.get_league_summary(league_id, gw_number, excluded, excluded_teams)
+    except RuntimeError as e:
+        logger.error(f'/summary/{league_id}/{gw_number} failed: {e}')
+        raise HTTPException(status_code=502, detail=str(e))
+
+
 @router.get('/all/{league_id}/{gw_number}')
 def get_league_all(
     league_id: int,

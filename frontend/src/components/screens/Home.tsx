@@ -3,8 +3,9 @@ import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
-import { getLeagueAll, getGwUserPicks, gwPicksToMultiplierMap, isLeagueRequestCanceled } from 'api/league'
-import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
+import { getLeagueAll, getLeagueSummary, getGwUserPicks, gwPicksToMultiplierMap, isLeagueRequestCanceled } from 'api/league'
+import type { InterestScore, LeagueSummaryResult, LeagueTemplate, TemplatinessStats } from 'api/league'
+import type { InsightType } from 'components/structure/InsightTypeSelect'
 import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
@@ -16,8 +17,17 @@ import TransfersSummary from 'components/structure/TransfersSummary'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
+import GwSummaryView from 'components/structure/GwSummary'
 import type { ClassicLeague } from '../../types/fpl/leagues'
-import { buildCacheKey, getCachedInsights, setCachedInsights, type CachedInsights } from 'utils/insightsCache'
+import {
+  buildCacheKey,
+  buildSummaryCacheKey,
+  getCachedInsights,
+  getCachedSummary,
+  setCachedInsights,
+  setCachedSummary,
+  type CachedInsights,
+} from 'utils/insightsCache'
 import { resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 
 
@@ -53,6 +63,8 @@ const Home: React.FC = () => {
   const [leagueTemplate, setLeagueTemplate] = useState<LeagueTemplate | null>(null)
   const [templatinessStats, setTemplatinessStats] = useState<TemplatinessStats | null>(null)
   const [leagueTotalTeams, setLeagueTotalTeams] = useState(0)
+  const [summaryResult, setSummaryResult] = useState<LeagueSummaryResult | null>(null)
+  const [viewMode, setViewMode] = useState<InsightType>('preview')
 
   const fetchGenerationRef = React.useRef(0)
   const abortControllerRef = React.useRef<AbortController | null>(null)
@@ -104,11 +116,14 @@ const Home: React.FC = () => {
       setLeagueTemplate(null)
       setTemplatinessStats(null)
       setLeagueTotalTeams(0)
+      setSummaryResult(null)
       return
     }
     const excludedIds = excludedPlayers.map(p => p.id)
     const excludedTeamIds = excludedTeams.map(t => t.id)
-    const cacheKey = buildCacheKey(userTeamData.id, Number(selectedLeague.id), Number(selectedGW), excludedIds, excludedTeamIds)
+    const cacheKeyArgs = [userTeamData.id, Number(selectedLeague.id), Number(selectedGW), excludedIds, excludedTeamIds] as const
+    const cacheKey = buildCacheKey(...cacheKeyArgs)
+    setSummaryResult(getCachedSummary(buildSummaryCacheKey(...cacheKeyArgs)))
     const cached = getCachedInsights(cacheKey)
     if (cached) {
       applyCachedInsights(cached)
@@ -138,7 +153,61 @@ const Home: React.FC = () => {
     }
   }, [selectedLeague?.id, selectedGW, userTeamData, applyCachedInsights, excludedPlayers, excludedTeams, cancelInFlightFetch])
 
-  const handleCalculate = async (forceRefresh = false) => {
+  const handleCalculate = (mode: InsightType) => {
+    setViewMode(mode)
+    if (mode === 'summary') handleSummary()
+    else handlePreview()
+  }
+
+  const handleSummary = async (forceRefresh = false) => {
+    if (!selectedLeague || !selectedGW || !userTeamData) return
+
+    const leagueId: number = Number(selectedLeague.id)
+    const gwId: number = Number(selectedGW)
+    const excludedIds: number[] = excludedPlayers.map(p => p.id)
+    const excludedTeamIds: number[] = excludedTeams.map(t => t.id)
+    const cacheKey = buildSummaryCacheKey(userTeamData.id, leagueId, gwId, excludedIds, excludedTeamIds)
+
+    if (!forceRefresh) {
+      const cached = getCachedSummary(cacheKey)
+      if (cached) {
+        cancelInFlightFetch()
+        setSummaryResult(cached)
+        setLastUpdated(cached.timestamp)
+        setFromCache(true)
+        setError('')
+        return
+      }
+    }
+
+    cancelInFlightFetch()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+    const generation = fetchGenerationRef.current
+
+    setLoading(true)
+    setError('')
+    setFromCache(false)
+    try {
+      const result = await getLeagueSummary(leagueId, gwId, excludedIds, excludedTeamIds, controller.signal)
+      if (generation !== fetchGenerationRef.current) return
+      setSummaryResult(result)
+      setCachedSummary(cacheKey, result)
+      setLastUpdated(Date.now())
+    } catch (e: unknown) {
+      if (isLeagueRequestCanceled(e) || generation !== fetchGenerationRef.current) return
+      setError(e instanceof Error ? e.message : 'Failed to fetch')
+      setSummaryResult(null)
+      setLastUpdated(null)
+    } finally {
+      if (generation === fetchGenerationRef.current) {
+        setLoading(false)
+        abortControllerRef.current = null
+      }
+    }
+  }
+
+  const handlePreview = async (forceRefresh = false) => {
     if (!selectedLeague || !selectedGW || !userTeamData) return
 
     const leagueId: number = Number(selectedLeague.id)
@@ -253,10 +322,27 @@ const Home: React.FC = () => {
         </Grid>
 
         <Grid item xs={12} sm={9}>
-          {(loading || captains.length === 0 || error) ? (
+          {(loading || error || (viewMode === 'summary' ? !summaryResult?.gw_summary : captains.length === 0)) ? (
             <Paper sx={{ width: '100%' }}>
-              <RightPanelOverlay loading={loading} hasData={captains.length > 0} error={error} />
+              <RightPanelOverlay
+                loading={loading}
+                hasData={viewMode === 'summary' ? Boolean(summaryResult?.gw_summary) : captains.length > 0}
+                error={error}
+              />
             </Paper>
+          ) : viewMode === 'summary' && summaryResult?.gw_summary && selectedLeague?.name ? (
+            <GwSummaryView
+              leagueName={selectedLeague.name}
+              gameweek={selectedGW}
+              captains={summaryResult.captains}
+              totalTeams={resolveLeagueTeamCount(
+                (summaryResult.total_teams || selectedLeague.rank_count) ?? 0,
+                summaryResult.captains,
+              )}
+              summary={summaryResult.gw_summary}
+              leagueTemplate={summaryResult.league_template}
+              templatiness={summaryResult.templatiness}
+            />
           ) : (
             <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
               {/* LEFT — captains + chips (matches export) */}

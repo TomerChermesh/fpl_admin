@@ -53,6 +53,30 @@ export interface LeagueTemplatePlayerRow {
   player: Player
   starts_league_count: number
   starts_league_pct: number
+  /** Points scored by this player in the selected GW (already doubled for the captain) */
+  gw_points?: number
+  /** The league's most-captained player */
+  is_captain?: boolean
+}
+
+export interface GwSummaryTeam {
+  entry: number
+  entry_name: string
+  manager_name: string
+  points: number
+}
+
+export interface GwSummary {
+  leaders: GwSummaryTeam[]
+  /** Fewest points left on the bench */
+  bench_gaffer: GwSummaryTeam | null
+  /** Most points left on the bench; null when nobody benched any points */
+  bench_sheep: GwSummaryTeam | null
+  best: number
+  worst: number
+  median: number
+  avg: number
+  template_gw_points: number
 }
 
 export interface LeagueTemplate {
@@ -81,6 +105,14 @@ export interface LeagueAllResult {
   viewer_in_league?: boolean
   league_template?: LeagueTemplate | null
   templatiness?: TemplatinessStats | null
+}
+
+export interface LeagueSummaryResult {
+  captains: Captain[]
+  total_teams: number
+  league_template: LeagueTemplate | null
+  templatiness: TemplatinessStats | null
+  gw_summary: GwSummary | null
 }
 
 export interface GwPickRow {
@@ -137,6 +169,36 @@ export const getLeagueAll = async (
     } catch (error) {
         if (isLeagueRequestCanceled(error)) throw error
         console.error('getLeagueAll failed:', error)
+        throw new Error(leagueApiErrorMessage(error))
+    }
+}
+
+
+export const getLeagueSummary = async (
+    leagueID: number,
+    gwID: number,
+    excludedIds: number[] = [],
+    excludedTeamIds: number[] = [],
+    signal?: AbortSignal,
+): Promise<LeagueSummaryResult> => {
+    const params = new URLSearchParams()
+    excludedIds.forEach(id => params.append('excluded', String(id)))
+    excludedTeamIds.forEach(id => params.append('excluded_teams', String(id)))
+    const queryStr = params.toString()
+    const url = `${BASE_FPL_URL}/summary/${leagueID}/${gwID}${queryStr ? `?${queryStr}` : ''}`
+    try {
+        const response = await axios.get<LeagueSummaryResult>(url, {
+          timeout: LEAGUE_ALL_TIMEOUT_MS,
+          signal,
+        })
+        const data = response.data
+        if (!data || !Array.isArray(data.captains)) {
+            throw new Error('Invalid response from server')
+        }
+        return data
+    } catch (error) {
+        if (isLeagueRequestCanceled(error)) throw error
+        console.error('getLeagueSummary failed:', error)
         throw new Error(leagueApiErrorMessage(error))
     }
 }

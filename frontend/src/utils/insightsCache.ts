@@ -1,4 +1,4 @@
-import type { GwPickRow, LeagueAllResult } from 'api/league'
+import type { GwPickRow, LeagueAllResult, LeagueSummaryResult } from 'api/league'
 
 const CACHE_KEY_PREFIX = 'fpl_insights'
 
@@ -39,6 +39,41 @@ export function setCachedInsights(
 ): void {
   try {
     const entry: CachedInsights = { ...data, timestamp: Date.now() }
+    localStorage.setItem(key, JSON.stringify(entry))
+  } catch {
+    // storage quota exceeded or unavailable — fail silently
+  }
+}
+
+export interface CachedSummary extends LeagueSummaryResult {
+  timestamp: number
+}
+
+export function buildSummaryCacheKey(...args: Parameters<typeof buildCacheKey>): string {
+  return `${buildCacheKey(...args)}_summary_v5`
+}
+
+/** GW scores keep moving while matches are played, so summaries go stale quickly */
+const SUMMARY_CACHE_TTL_MS = 10 * 60 * 1000
+
+export function getCachedSummary(key: string): CachedSummary | null {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return null
+    const cached = JSON.parse(raw) as CachedSummary
+    if (Date.now() - cached.timestamp > SUMMARY_CACHE_TTL_MS) {
+      localStorage.removeItem(key)
+      return null
+    }
+    return cached
+  } catch {
+    return null
+  }
+}
+
+export function setCachedSummary(key: string, data: LeagueSummaryResult): void {
+  try {
+    const entry: CachedSummary = { ...data, timestamp: Date.now() }
     localStorage.setItem(key, JSON.stringify(entry))
   } catch {
     // storage quota exceeded or unavailable — fail silently

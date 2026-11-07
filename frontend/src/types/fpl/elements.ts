@@ -85,6 +85,8 @@ export interface Captain {
   importance_peer_effective_pct?: number
   /** 100 × viewer XI weight − peer — backend */
   importance_pct?: number
+  /** This GW's points for the player (event live feed) */
+  gw_points?: number
 }
 
 export interface PlayerSummary {
