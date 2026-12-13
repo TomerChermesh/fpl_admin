@@ -26,6 +26,7 @@ import { redirect } from 'utils/general'
 type Mode = 'id' | 'name'
 
 const DEBOUNCE_MS = { id: 500, name: 800 }
+const NAME_SEARCH_AVAILABLE = false
 
 const LoginCard: React.FC = () => {
   const dispatch: Dispatch<any> = useDispatch()
@@ -144,20 +145,31 @@ const LoginCard: React.FC = () => {
       </Typography>
 
       <ToggleButtonGroup value={mode} exclusive onChange={handleModeChange} size='medium' sx={{ mb: 2.5, width: '100%' }}>
-        {(['id', 'name'] as Mode[]).map(m => (
-          <ToggleButton
-            key={m}
-            value={m}
-            sx={{
-              flex: 1,
-              fontFamily: 'PremierLeagueBold',
-              fontSize: '0.8rem',
-              '&.Mui-selected': { bgcolor: colors.MOONSTONE, color: colors.WHITE, '&:hover': { bgcolor: colors.MOONSTONE } },
-            }}
-          >
-            {m === 'id' ? 'Team ID' : 'Team Name'}
-          </ToggleButton>
-        ))}
+        {(['id', 'name'] as Mode[]).map(m => {
+          const unavailable = m === 'name' && !NAME_SEARCH_AVAILABLE
+          return (
+            <ToggleButton
+              key={m}
+              value={m}
+              disabled={unavailable}
+              sx={{
+                flex: 1,
+                fontFamily: 'PremierLeagueBold',
+                fontSize: '0.8rem',
+                flexDirection: 'column',
+                lineHeight: 1.2,
+                '&.Mui-selected': { bgcolor: colors.MOONSTONE, color: colors.WHITE, '&:hover': { bgcolor: colors.MOONSTONE } },
+              }}
+            >
+              {m === 'id' ? 'Team ID' : 'Team Name'}
+              {unavailable && (
+                <Typography component='span' fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.62rem', textTransform: 'none' }}>
+                  Currently unavailable
+                </Typography>
+              )}
+            </ToggleButton>
+          )
+        })}
       </ToggleButtonGroup>
 
       <Box sx={{ width: '100%', position: 'relative' }}>
