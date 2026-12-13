@@ -2,6 +2,8 @@ import React from 'react'
 import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
+import { radius } from 'constants/theme'
+import { exportStyles } from 'components/export/exportStyles'
 import TemplatePitchSurface from 'components/structure/TemplatePitchSurface'
 import { TEMPLATE_PITCH_POS_ORDER } from 'components/structure/templatePitchLayout'
 
@@ -301,20 +303,9 @@ const ExportTemplatePitch: React.FC<Props> = ({
 
   return (
     <div style={{ width: '100%' }}>
-      <h3
-        style={{
-          margin: '0 0 8px 0',
-          fontSize: '14px',
-          fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-          color: textColor,
-          fontWeight: 500,
-          lineHeight: 1.2,
-        }}
-      >
-        League Template XI
-      </h3>
+      {exportStyles(isDarkMode).cardHeader('League Template XI')}
 
-      <TemplatePitchSurface borderRadius={embedded ? 1.5 : 2}>
+      <TemplatePitchSurface borderRadius={`${radius.tile}px`}>
         {(showSimilarity || (showGwPoints && templateGwPoints != null)) && (
           <div
             style={{

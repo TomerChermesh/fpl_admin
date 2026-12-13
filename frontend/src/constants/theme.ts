@@ -1,21 +1,169 @@
-import { createTheme, Theme } from '@mui/material/styles'
+import { alpha, createTheme, Theme, ThemeOptions } from '@mui/material/styles'
+import type { PaletteMode } from '@mui/material'
 import { colors } from 'constants/colors'
 
+/**
+ * Pixel radii. Kept out of `shape.borderRadius` because numeric `sx` radii across the
+ * app are multiplied by it; pass these as strings (`${radius.tile}px`) in sx.
+ */
+export const radius = {
+  card: 14,
+  tile: 10,
+  pill: 999,
+} as const
 
-export const DARK_THEME: Theme = createTheme({
-  palette: {
-    mode: 'dark',
-    background: {
-      default: colors.RICH_BLACK,
-    }
-  }
-})
+export const cardShadow = {
+  light: '0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)',
+  dark: 'none',
+} as const
 
-export const LIGHT_THEME: Theme = createTheme({
-  palette: {
-    mode: 'light',
-    background: {
-      default: colors.MOONSTONE,
-    }
+export const cardBorder = {
+  light: 'rgba(0,0,0,0.08)',
+  dark: 'rgba(255,255,255,0.08)',
+} as const
+
+const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
+  const isDark = mode === 'dark'
+  const base = createTheme({
+    palette: {
+      mode,
+      background: { default: backgroundDefault },
+    },
+  })
+  const border = isDark ? cardBorder.dark : cardBorder.light
+  const focusRing = `0 0 0 3px ${alpha(base.palette.primary.main, isDark ? 0.35 : 0.2)}`
+
+  const overrides: ThemeOptions = {
+    components: {
+      MuiPaper: {
+        defaultProps: { elevation: 0 },
+        styleOverrides: {
+          root: ({ ownerState }) => ({
+            backgroundImage: 'none',
+            ...(ownerState.variant !== 'outlined' && ownerState.elevation === 0
+              ? {
+                  borderRadius: radius.card,
+                  border: `1px solid ${border}`,
+                  boxShadow: isDark ? cardShadow.dark : cardShadow.light,
+                }
+              : {}),
+          }),
+          outlined: { borderColor: border, borderRadius: radius.tile },
+        },
+      },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: { textTransform: 'none', borderRadius: radius.tile },
+          sizeLarge: { minHeight: 44 },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: { root: { borderRadius: radius.tile } },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: radius.tile,
+            transition: base.transitions.create(['box-shadow', 'border-color']),
+            '& .MuiOutlinedInput-notchedOutline': { borderColor: border },
+            '&:hover:not(.Mui-disabled):not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
+              borderColor: alpha(base.palette.text.primary, 0.3),
+            },
+            '&.Mui-focused': { boxShadow: focusRing },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderWidth: 1,
+              borderColor: base.palette.primary.main,
+            },
+          },
+        },
+      },
+      MuiAutocomplete: {
+        styleOverrides: {
+          paper: { borderRadius: radius.tile, marginTop: 4 },
+          tag: { borderRadius: radius.pill },
+        },
+      },
+      MuiSelect: {
+        defaultProps: {
+          MenuProps: { PaperProps: { sx: { borderRadius: `${radius.tile}px`, mt: 0.5 } } },
+        },
+      },
+      MuiMenu: {
+        styleOverrides: { paper: { borderRadius: radius.tile } },
+      },
+      MuiPopover: {
+        styleOverrides: { paper: { borderRadius: radius.tile } },
+      },
+      MuiToggleButtonGroup: {
+        styleOverrides: {
+          root: {
+            padding: 4,
+            gap: 4,
+            borderRadius: radius.tile,
+            backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+          },
+          grouped: {
+            border: 0,
+            borderRadius: `${radius.tile - 3}px !important`,
+            margin: 0,
+          },
+        },
+      },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            textTransform: 'none',
+            border: 0,
+            transition: base.transitions.create(['background-color', 'box-shadow']),
+            '&.Mui-disabled': { border: 0 },
+            '&.Mui-selected, &.Mui-selected:hover': {
+              backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : base.palette.background.paper,
+              boxShadow: isDark ? 'none' : '0 1px 2px rgba(0,0,0,0.08), 0 1px 6px rgba(0,0,0,0.06)',
+            },
+          },
+        },
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          root: { borderBottom: `1px solid ${border}` },
+          head: {
+            fontSize: '0.7rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            color: base.palette.text.secondary,
+          },
+        },
+      },
+      MuiTableBody: {
+        styleOverrides: {
+          root: { '& .MuiTableRow-root:last-of-type > .MuiTableCell-root': { borderBottom: 0 } },
+        },
+      },
+      MuiTableRow: {
+        styleOverrides: {
+          hover: {
+            '&.MuiTableRow-hover:hover': {
+              backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.025)',
+            },
+          },
+        },
+      },
+      MuiTooltip: {
+        styleOverrides: { tooltip: { borderRadius: radius.tile } },
+      },
+      MuiDialog: {
+        styleOverrides: { paper: { borderRadius: 16 } },
+      },
+      MuiChip: {
+        styleOverrides: { root: { borderRadius: radius.pill } },
+      },
+    },
   }
-})
+
+  return createTheme(base, overrides)
+}
+
+export const DARK_THEME: Theme = buildTheme('dark', colors.RICH_BLACK)
+
+export const LIGHT_THEME: Theme = buildTheme('light', colors.MOONSTONE)

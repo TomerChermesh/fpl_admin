@@ -5,6 +5,8 @@ import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from 'utils/numbers'
 import { shirtImageSrc } from 'utils/shirtSrc'
 import TemplatePitchSurface from 'components/structure/TemplatePitchSurface'
+import SectionCard from 'components/structure/SectionCard'
+import { radius } from 'constants/theme'
 import { TEMPLATE_PITCH_POS_ORDER } from 'components/structure/templatePitchLayout'
 
 interface Props {
@@ -351,22 +353,10 @@ const LeagueTemplateCard: React.FC<Props> = ({
   )
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Typography
-        variant="h6"
-        sx={{
-          fontFamily: 'PremierLeagueBold',
-          fontSize: { xs: '1rem', sm: '1.25rem' },
-          lineHeight: 1.2,
-          mb: 1.25,
-        }}
-      >
-        League Template XI
-      </Typography>
-
+    <SectionCard title="League Template XI">
       <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
         <TemplatePitchSurface
-          borderRadius={compact ? 1.5 : 2}
+          borderRadius={`${radius.tile}px`}
           overlay={
             showSimilarity || (showGwPoints && templateGwPoints != null) ? (
               <Box
@@ -413,7 +403,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
           </Box>
         </TemplatePitchSurface>
       </Box>
-    </Box>
+    </SectionCard>
   )
 }
 

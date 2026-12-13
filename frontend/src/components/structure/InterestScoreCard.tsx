@@ -1,9 +1,12 @@
 import React from 'react'
-import { Box, Typography, Skeleton, useTheme } from '@mui/material'
+import { Typography, Skeleton } from '@mui/material'
 import type { InterestScore } from 'api/league'
 import { getScoreColor } from 'utils/scoreColor'
+import { radius } from 'constants/theme'
 import MetricRow from 'components/structure/MetricRow'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
+import SectionCard from 'components/structure/SectionCard'
+import StatTile from 'components/structure/StatTile'
 
 interface Props {
   interest: InterestScore | null
@@ -11,65 +14,44 @@ interface Props {
 }
 
 const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
-  const theme = useTheme()
-  const isDark = theme.palette.mode === 'dark'
-
   if (loading) {
     return (
-      <Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25, gap: 1 }}>
-          <Skeleton variant="text" width={120} height={28} />
-          <Skeleton variant="rounded" width={96} height={30} sx={{ borderRadius: 1.25 }} />
-        </Box>
-        <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: 2 }} />
-        <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: 2 }} />
-        <Skeleton variant="rounded" height={12} sx={{ mb: 1.5, borderRadius: 2 }} />
-        <Skeleton variant="rounded" height={44} sx={{ borderRadius: 1.5 }} />
-      </Box>
+      <SectionCard
+        title="Interest Score"
+        action={<Skeleton variant="rounded" width={96} height={30} sx={{ borderRadius: '5px' }} />}
+      >
+        <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: '8px' }} />
+        <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: '8px' }} />
+        <Skeleton variant="rounded" height={12} sx={{ mb: 1.5, borderRadius: '8px' }} />
+        <Skeleton variant="rounded" height={44} sx={{ borderRadius: `${radius.tile}px` }} />
+      </SectionCard>
     )
   }
 
   if (!interest) {
     return (
-      <Typography
-        sx={{
-          fontFamily: 'PremierLeagueRegular',
-          fontSize: '0.8rem',
-          opacity: 0.65,
-          lineHeight: 1.5,
-        }}
-      >
-        No interest score yet. Hit Calculate again to refresh (cached results may be outdated).
-      </Typography>
+      <SectionCard title="Interest Score">
+        <Typography
+          sx={{
+            fontFamily: 'PremierLeagueRegular',
+            fontSize: '0.8rem',
+            opacity: 0.65,
+            lineHeight: 1.5,
+          }}
+        >
+          No interest score yet. Hit Calculate again to refresh (cached results may be outdated).
+        </Typography>
+      </SectionCard>
     )
   }
 
   const scoreColor = getScoreColor(interest.total_interest_score)
 
   return (
-    <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          mb: 1.25,
-          gap: 1,
-        }}
-      >
-        <Typography
-          variant="h6"
-          sx={{
-            fontFamily: 'PremierLeagueBold',
-            fontSize: { xs: '1rem', sm: '1.25rem' },
-            lineHeight: 1.2,
-          }}
-        >
-          Interest Score
-        </Typography>
-        <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />
-      </Box>
-
+    <SectionCard
+      title="Interest Score"
+      action={<InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />}
+    >
       <MetricRow
         label="Captain Diversity"
         value={interest.captain_diversity}
@@ -91,13 +73,11 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         color={getScoreColor((interest.transfer_activity ?? 0) * 10)}
       />
 
-      <Box
+      <StatTile
         sx={{
-          mt: 1.25,
-          px: 1.25,
+          mt: 1.5,
+          px: 1.5,
           py: 1,
-          borderRadius: 1,
-          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.035)',
           borderLeft: `2.5px solid ${scoreColor}`,
         }}
       >
@@ -112,8 +92,8 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         >
           {interest.summary}
         </Typography>
-      </Box>
-    </Box>
+      </StatTile>
+    </SectionCard>
   )
 }
 

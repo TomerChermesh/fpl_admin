@@ -8,7 +8,6 @@ import {
   DialogTitle,
   Button,
   IconButton,
-  Paper,
   Tooltip,
   Typography,
   useMediaQuery,
@@ -21,6 +20,8 @@ import GwPodium from 'components/structure/GwPodium'
 import BenchWarmers from 'components/structure/BenchWarmers'
 import SummaryCaptainsTable from 'components/structure/SummaryCaptainsTable'
 import LeagueTemplateCard from 'components/structure/LeagueTemplateCard'
+import SectionCard from 'components/structure/SectionCard'
+import StatTile from 'components/structure/StatTile'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
 import { createSummaryImage, saveImage, type ExportImage } from 'utils/exportImage'
@@ -83,11 +84,9 @@ const GwSummaryView: React.FC<Props> = ({
   return (
     <Box sx={{ display: 'flex', gap: 2, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start', width: '100%' }}>
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, width: isMobile ? '100%' : 'auto' }}>
-        <Paper sx={{ pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 1, minWidth: 0, width: '100%' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Typography variant="h6" sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-              Captains
-            </Typography>
+        <SectionCard
+          title="Captains"
+          action={
             <Tooltip title="Download as Image">
               <IconButton
                 onClick={handleExport}
@@ -98,17 +97,14 @@ const GwSummaryView: React.FC<Props> = ({
                 <DownloadIcon />
               </IconButton>
             </Tooltip>
-          </Box>
+          }
+        >
           <SummaryCaptainsTable captains={captains} totalTeams={totalTeams} />
-        </Paper>
+        </SectionCard>
 
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, width: '100%' }}>
-          <Paper sx={{ p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
-            <GwPodium leaders={summary.leaders} />
-          </Paper>
-          <Paper sx={{ p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
-            <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} />
-          </Paper>
+          <GwPodium leaders={summary.leaders} />
+          <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} />
         </Box>
       </Box>
 
@@ -122,23 +118,10 @@ const GwSummaryView: React.FC<Props> = ({
           minWidth: 0,
         }}
       >
-        <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
-          <Typography variant="h6" sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1.5 }}>
-            GW {gameweek} Scores
-          </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+        <SectionCard title={`GW ${gameweek} Scores`}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
             {tiles(summary).map((tile) => (
-              <Box
-                key={tile.label}
-                sx={{
-                  px: 1.25,
-                  py: 0.75,
-                  borderRadius: 2,
-                  border: '1px solid',
-                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)',
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.02)',
-                }}
-              >
+              <StatTile key={tile.label} sx={{ px: 1.5, py: 1 }}>
                 <Typography
                   sx={{
                     fontFamily: 'PremierLeagueBold',
@@ -153,24 +136,20 @@ const GwSummaryView: React.FC<Props> = ({
                 <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1.1rem', sm: '1.25rem' }, lineHeight: 1.15 }}>
                   {tile.value}
                 </Typography>
-              </Box>
+              </StatTile>
             ))}
           </Box>
-        </Paper>
+        </SectionCard>
 
-        {leagueTemplate?.players?.length ? (
-          <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
-            <LeagueTemplateCard
-              template={leagueTemplate}
-              templatiness={templatiness ?? null}
-              totalTeams={totalTeams}
-              compact
-              showGwPoints
-              templateGwPoints={summary.template_gw_points}
-              leagueAvgPoints={summary.avg}
-            />
-          </Paper>
-        ) : null}
+        <LeagueTemplateCard
+          template={leagueTemplate ?? null}
+          templatiness={templatiness ?? null}
+          totalTeams={totalTeams}
+          compact
+          showGwPoints
+          templateGwPoints={summary.template_gw_points}
+          leagueAvgPoints={summary.avg}
+        />
       </Box>
 
       <Dialog open={Boolean(preparedImage)} onClose={() => !exporting && setPreparedImage(null)}>

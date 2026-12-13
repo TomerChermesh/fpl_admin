@@ -1,6 +1,7 @@
 import React from 'react'
 import { Box, Typography, useTheme } from '@mui/material'
 import type { GwSummaryTeam } from 'api/league'
+import SectionCard from 'components/structure/SectionCard'
 
 const PLACE = {
   1: { height: 88, color: '#E3B341', label: '1' },
@@ -26,16 +27,7 @@ const GwPodium: React.FC<Props> = ({ leaders }) => {
   if (!slots.length) return null
 
   return (
-    <Box>
-      <Typography
-        sx={{
-          fontFamily: 'PremierLeagueBold',
-          fontSize: { xs: '1rem', sm: '1.15rem' },
-          mb: 1.5,
-        }}
-      >
-        GW Leaders
-      </Typography>
+    <SectionCard title="GW Leaders">
       <Box
         sx={{
           display: 'flex',
@@ -125,7 +117,7 @@ const GwPodium: React.FC<Props> = ({ leaders }) => {
           )
         })}
       </Box>
-    </Box>
+    </SectionCard>
   )
 }
 

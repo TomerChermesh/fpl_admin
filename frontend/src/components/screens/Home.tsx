@@ -1,4 +1,4 @@
-import { useMediaQuery, useTheme, Box, Container, Grid, Paper, Typography } from '@mui/material'
+import { useMediaQuery, useTheme, Box, Container, Grid, Paper } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
@@ -17,6 +17,7 @@ import TransfersSummary from 'components/structure/TransfersSummary'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
+import SectionCard from 'components/structure/SectionCard'
 import GwSummaryView from 'components/structure/GwSummary'
 import type { ClassicLeague } from '../../types/fpl/leagues'
 import {
@@ -347,33 +348,27 @@ const Home: React.FC = () => {
             <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
               {/* LEFT — captains + chips (matches export) */}
               <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, width: isMobile ? '100%' : 'auto' }}>
-                <Paper sx={{ pt: { xs: 1.5, sm: 2 }, px: { xs: 1.5, sm: 2 }, pb: 0, minWidth: 0, width: '100%' }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                    <Typography
-                      variant='h6'
-                      sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1rem', sm: '1.25rem' } }}
-                    >
-                      Captains
-                    </Typography>
-                    {selectedLeague?.name && selectedGW && (
-                      <CaptainsGrid
-                        captains={captains}
-                        loading={false}
-                        totalTeams={effectiveTotalTeams}
-                        leagueName={selectedLeague.name}
-                        gameweek={selectedGW}
-                        chips={chips}
-                        interest={interest}
-                        leagueTemplate={leagueTemplate}
-                        templatiness={templatinessStats}
-                        transferStats={transferStats}
-                        showHeaderButton={true}
-                        captainMultiplierTotal={captainMultiplierTotal}
-                        userPickMultipliers={userPickMultipliers}
-                        viewerInLeague={viewerInLeague}
-                      />
-                    )}
-                  </Box>
+                <SectionCard
+                  title='Captains'
+                  action={selectedLeague?.name && selectedGW ? (
+                    <CaptainsGrid
+                      captains={captains}
+                      loading={false}
+                      totalTeams={effectiveTotalTeams}
+                      leagueName={selectedLeague.name}
+                      gameweek={selectedGW}
+                      chips={chips}
+                      interest={interest}
+                      leagueTemplate={leagueTemplate}
+                      templatiness={templatinessStats}
+                      transferStats={transferStats}
+                      showHeaderButton={true}
+                      captainMultiplierTotal={captainMultiplierTotal}
+                      userPickMultipliers={userPickMultipliers}
+                      viewerInLeague={viewerInLeague}
+                    />
+                  ) : null}
+                >
                   <CaptainsGrid
                     captains={captains}
                     loading={false}
@@ -385,21 +380,15 @@ const Home: React.FC = () => {
                     userPickMultipliers={userPickMultipliers}
                     viewerInLeague={viewerInLeague}
                   />
-                </Paper>
+                </SectionCard>
 
-                <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
-                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
-                    Chips
-                  </Typography>
+                <SectionCard title='Chips'>
                   <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
-                </Paper>
+                </SectionCard>
 
-                <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
-                  <Typography variant='h6' fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, mb: 1 }}>
-                    Transfers
-                  </Typography>
+                <SectionCard title='Transfers'>
                   <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} />
-                </Paper>
+                </SectionCard>
               </Box>
 
               {/* RIGHT — interest score + pitch (matches export) */}
@@ -413,20 +402,14 @@ const Home: React.FC = () => {
                   minWidth: 0,
                 }}
               >
-                <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
-                  <InterestScoreCard interest={interest} loading={loading} />
-                </Paper>
+                <InterestScoreCard interest={interest} loading={loading} />
 
-                {leagueTemplate?.players?.length ? (
-                  <Paper sx={{ p: { xs: 1.5, sm: 2 }, width: '100%' }}>
-                    <LeagueTemplateCard
-                      template={leagueTemplate}
-                      templatiness={templatinessStats}
-                      totalTeams={effectiveTotalTeams}
-                      compact
-                    />
-                  </Paper>
-                ) : null}
+                <LeagueTemplateCard
+                  template={leagueTemplate}
+                  templatiness={templatinessStats}
+                  totalTeams={effectiveTotalTeams}
+                  compact
+                />
               </Box>
             </Box>
           )}

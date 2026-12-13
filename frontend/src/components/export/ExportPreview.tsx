@@ -12,6 +12,8 @@ import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
+import { radius } from 'constants/theme'
+import { exportStyles } from 'components/export/exportStyles'
 
 interface ExportPreviewProps {
   leagueName: string
@@ -49,49 +51,20 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   const leagueSize = resolveLeagueTeamCount(totalTeams, captains)
 
   const bgColor       = isDarkMode ? colors.RICH_BLACK  : colors.MOONSTONE
-  const textColor     = isDarkMode ? colors.WHITE       : colors.ALMOST_BLACK
-  const paperBg       = isDarkMode ? colors.ALMOST_BLACK : colors.WHITE
   const borderColor   = isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(224,224,224,1)'
-  const paperShadow   = '0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px rgba(0,0,0,0.14),0px 1px 3px rgba(0,0,0,0.12)'
+  const { textColor, card, tile, cardHeader, th, td } = exportStyles(isDarkMode)
 
-  const thStyle = (extra?: React.CSSProperties): React.CSSProperties => ({
-    padding: '5px 10px',
-    textAlign: 'left',
-    fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-    fontSize: '0.8rem',
-    color: textColor,
-    fontWeight: 600,
-    borderBottom: `1px solid ${borderColor}`,
-    ...extra,
-  })
+  const thStyle = (extra?: React.CSSProperties): React.CSSProperties => th({ padding: '5px 10px', ...extra })
 
-  const tdStyle = (bold = false, extra?: React.CSSProperties): React.CSSProperties => ({
-    padding: '4px 10px',
-    borderBottom: `1px solid ${borderColor}`,
-    fontFamily: bold ? 'PremierLeagueBold, Arial, sans-serif' : 'PremierLeagueRegular, Arial, sans-serif',
-    fontSize: '0.8rem',
-    color: textColor,
-    ...extra,
-  })
+  const tdStyle = (bold = false, extra?: React.CSSProperties, isLast = false): React.CSSProperties =>
+    td(isLast, {
+      padding: '4px 10px',
+      fontFamily: bold ? 'PremierLeagueBold, Arial, sans-serif' : 'PremierLeagueRegular, Arial, sans-serif',
+      fontSize: '0.8rem',
+      ...extra,
+    })
 
-  const lastRowTd = (bold = false, extra?: React.CSSProperties): React.CSSProperties => ({
-    ...tdStyle(bold, extra),
-    borderBottom: 'none',
-  })
-
-  const paperCard = (extra?: React.CSSProperties): React.CSSProperties => ({
-    backgroundColor: paperBg,
-    borderRadius: 4,
-    padding: '10px 12px',
-    boxShadow: paperShadow,
-    ...extra,
-  })
-
-  const sectionTitle = (text: string) => (
-    <h3 style={{ margin: '0 0 8px 0', fontSize: '14px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, fontWeight: 500 }}>
-      {text}
-    </h3>
-  )
+  const lastRowTd = (bold = false, extra?: React.CSSProperties): React.CSSProperties => tdStyle(bold, extra, true)
 
   // ── Interest card (metrics + summary, score badge top-right) ──
   const interestCfg = interest ? VERDICT_CONFIG[interest.verdict] ?? VERDICT_CONFIG.ok : null
@@ -106,13 +79,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
       { label: 'Transfers', value: Math.round(xfer * 10), color: getScoreColor(xfer * 10) },
     ]
     return (
-      <div style={paperCard()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
-          <h3 style={{ margin: 0, fontSize: '14px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, fontWeight: 500 }}>
-            Interest Score
-          </h3>
-          <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />
-        </div>
+      <div style={card()}>
+        {cardHeader('Interest Score', <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />)}
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
           {metrics.map(({ label, value, color: c }) => (
             <div key={label} style={{ textAlign: 'center', flex: 1 }}>
@@ -122,12 +90,10 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
           ))}
         </div>
         <div
-          style={{
-            padding: '4px 7px 4px 8px',
-            borderRadius: 3,
-            backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)',
+          style={tile({
+            padding: '6px 10px',
             borderLeft: `2.5px solid ${interestScoreColor}`,
-          }}
+          })}
         >
           <div
             style={{
@@ -198,12 +164,12 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
       </div>
 
       {/* Two columns: tables left | interest + pitch right */}
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
 
         {/* LEFT — tables only */}
-        <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={paperCard()}>
-            {sectionTitle('Captains')}
+        <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={card()}>
+            {cardHeader('Captains')}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem', tableLayout: 'fixed' }}>
               <colgroup>
                 <col style={{ width: '6%' }} />
@@ -261,8 +227,8 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
             </table>
           </div>
 
-          <div style={paperCard()}>
-            {sectionTitle('Chips')}
+          <div style={card()}>
+            {cardHeader('Chips')}
             {sortedChips.length === 0 ? (
               <div
                 style={{
@@ -321,17 +287,13 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
               gradient: string,
               accent: string,
               valueColor?: string,
-            ): React.CSSProperties => ({
+            ): React.CSSProperties => tile({
               position: 'relative',
               flex: '1 1 0',
               minWidth: 0,
-              borderRadius: 8,
               padding: '10px 12px',
               background: gradient,
               border: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)'}`,
-              boxShadow: isDarkMode
-                ? '0 4px 14px rgba(0,0,0,0.22)'
-                : '0 2px 8px rgba(0,34,41,0.06)',
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
@@ -409,9 +371,9 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
             ]
 
             return (
-              <div style={paperCard()}>
-                {sectionTitle('Transfers')}
-                <div style={{ display: 'flex', gap: 10 }}>
+              <div style={card()}>
+                {cardHeader('Transfers')}
+                <div style={{ display: 'flex', gap: 12 }}>
                   {tiles.map((tile) => (
                     <div key={tile.key} style={tileStyle(tile.gradient, tile.accent, tile.valueColor)}>
                       <div
@@ -470,7 +432,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                               display: 'flex',
                               alignItems: 'center',
                               gap: 10,
-                              borderRadius: 6,
+                              borderRadius: radius.tile,
                               padding: '7px 10px',
                               background: isDarkMode ? 'rgba(180,54,49,0.1)' : 'rgba(180,54,49,0.06)',
                               border: `1px solid ${isDarkMode ? 'rgba(180,54,49,0.22)' : 'rgba(180,54,49,0.14)'}`,
@@ -517,11 +479,11 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         </div>
 
         {/* RIGHT — interest details + pitch */}
-        <div style={{ width: PITCH_COL_W, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ width: PITCH_COL_W, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {interestDetailsCard}
 
           {leagueTemplate?.players?.length ? (
-            <div style={{ ...paperCard(), padding: '8px 8px 6px' }}>
+            <div style={card()}>
               <ExportTemplatePitch
                 template={leagueTemplate}
                 templatiness={templatiness ?? null}

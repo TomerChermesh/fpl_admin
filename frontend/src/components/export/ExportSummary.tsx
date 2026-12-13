@@ -7,6 +7,7 @@ import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
 import { GafferIcon, SheepIcon } from 'components/structure/BenchIcons'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
+import { exportStyles } from 'components/export/exportStyles'
 
 interface Props {
   leagueName: string
@@ -40,28 +41,12 @@ const ExportSummary: React.FC<Props> = ({
   templatiness,
 }) => {
   const bgColor = isDarkMode ? colors.RICH_BLACK : colors.MOONSTONE
-  const textColor = isDarkMode ? colors.WHITE : colors.ALMOST_BLACK
-  const paperBg = isDarkMode ? colors.ALMOST_BLACK : colors.WHITE
   const borderColor = isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(224,224,224,1)'
-  const paperShadow = '0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px rgba(0,0,0,0.14),0px 1px 3px rgba(0,0,0,0.12)'
+  const { textColor, card, tile, cardHeader, th, td } = exportStyles(isDarkMode)
   const leagueSize = resolveLeagueTeamCount(totalTeams, captains)
   const rankedCaptains = [...captains]
     .filter((captain) => captain.player.id > 0)
     .sort((a, b) => captainGwPoints(b) - captainGwPoints(a) || b.count - a.count)
-
-  const paper = (extra?: React.CSSProperties): React.CSSProperties => ({
-    backgroundColor: paperBg,
-    borderRadius: 4,
-    padding: '12px 14px',
-    boxShadow: paperShadow,
-    ...extra,
-  })
-
-  const title = (text: string) => (
-    <h3 style={{ margin: '0 0 10px', fontSize: 14, fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, fontWeight: 500 }}>
-      {text}
-    </h3>
-  )
 
   const slots = [
     summary.leaders[1] ? { place: 2 as const, team: summary.leaders[1] } : null,
@@ -73,15 +58,13 @@ const ExportSummary: React.FC<Props> = ({
     const accent = role === 'gaffer' ? '#2e7d32' : '#B43631'
     return (
       <div
-        style={{
+        style={tile({
           display: 'flex',
           alignItems: 'center',
           gap: 10,
           padding: '8px 10px',
-          borderRadius: 8,
           borderLeft: `4px solid ${accent}`,
-          background: isDarkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,34,41,0.03)',
-        }}
+        })}
       >
         <div style={{ flexShrink: 0, display: 'flex' }}>
           {role === 'gaffer' ? <GafferIcon size={36} /> : <SheepIcon size={36} />}
@@ -135,25 +118,17 @@ const ExportSummary: React.FC<Props> = ({
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={paper()}>
-            {title('Captains')}
+      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+        <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={card()}>
+            {cardHeader('Captains')}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
               <thead>
                 <tr>
                   {['', 'Player', 'Pts', 'Cap.', 'Cap.%', 'EO%', 'TSB%', 'Triple'].map((label) => (
                     <th
                       key={label || 'shirt'}
-                      style={{
-                        padding: '5px 8px',
-                        textAlign: label === 'Player' || label === '' ? 'left' : 'center',
-                        fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-                        fontSize: '0.78rem',
-                        color: textColor,
-                        borderBottom: `1px solid ${borderColor}`,
-                        whiteSpace: 'nowrap',
-                      }}
+                      style={th({ textAlign: label === 'Player' || label === '' ? 'left' : 'center' })}
                     >
                       {label}
                     </th>
@@ -163,15 +138,8 @@ const ExportSummary: React.FC<Props> = ({
               <tbody>
                 {rankedCaptains.map((captain, index) => {
                   const last = index === rankedCaptains.length - 1
-                  const cell = (extra?: React.CSSProperties): React.CSSProperties => ({
-                    padding: '4px 8px',
-                    borderBottom: last ? 'none' : `1px solid ${borderColor}`,
-                    fontSize: '0.78rem',
-                    color: textColor,
-                    textAlign: 'center',
-                    whiteSpace: 'nowrap',
-                    ...extra,
-                  })
+                  const cell = (extra?: React.CSSProperties): React.CSSProperties =>
+                    td(last, { textAlign: 'center', whiteSpace: 'nowrap', ...extra })
                   return (
                     <tr key={captain.player.id}>
                       <td style={cell({ textAlign: 'center', width: 28 })}>
@@ -193,9 +161,9 @@ const ExportSummary: React.FC<Props> = ({
             </table>
           </div>
 
-          <div style={{ display: 'flex', gap: 12 }}>
-            <div style={paper({ flex: '1 1 0', minWidth: 0 })}>
-              {title('GW Leaders')}
+          <div style={{ display: 'flex', gap: 16 }}>
+            <div style={card({ flex: '1 1 0' })}>
+              {cardHeader('GW Leaders')}
               <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, minHeight: 150 }}>
                 {slots.map(({ place, team }) => (
                   <div key={team.entry} style={{ flex: 1, maxWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0 }}>
@@ -210,9 +178,9 @@ const ExportSummary: React.FC<Props> = ({
               </div>
             </div>
 
-            <div style={paper({ flex: '1 1 0', minWidth: 0 })}>
-              {title('Bench Watch')}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={card({ flex: '1 1 0' })}>
+              {cardHeader('Bench Watch')}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {summary.bench_gaffer ? benchRow('gaffer', summary.bench_gaffer) : null}
                 {summary.bench_sheep ? (
                   benchRow('sheep', summary.bench_sheep)
@@ -224,19 +192,21 @@ const ExportSummary: React.FC<Props> = ({
           </div>
         </div>
 
-        <div style={{ width: 420, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            {scoreTiles.map((tile) => (
-              <div key={tile.label} style={{ ...paper({ padding: '10px 12px' }), borderRadius: 8 }}>
-                <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.58rem', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.65 }}>{tile.label}</div>
-                <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '1.35rem', lineHeight: 1.15 }}>{tile.value}</div>
-              </div>
-            ))}
+        <div style={{ width: 420, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={card()}>
+            {cardHeader(`GW ${gameweek} Scores`)}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              {scoreTiles.map((scoreTile) => (
+                <div key={scoreTile.label} style={tile({ padding: '8px 12px' })}>
+                  <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.58rem', letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.65 }}>{scoreTile.label}</div>
+                  <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '1.35rem', lineHeight: 1.15 }}>{scoreTile.value}</div>
+                </div>
+              ))}
+            </div>
           </div>
 
           {leagueTemplate?.players?.length ? (
-            <div style={paper({ padding: '8px 8px 6px' })}>
+            <div style={card()}>
               <ExportTemplatePitch
                 template={leagueTemplate}
                 templatiness={templatiness ?? null}

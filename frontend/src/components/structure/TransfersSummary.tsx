@@ -3,6 +3,8 @@ import { Box, Typography, useMediaQuery, useTheme } from '@mui/material'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
+import { radius } from 'constants/theme'
+import StatTile from 'components/structure/StatTile'
 
 interface Props {
   stats: LeagueTransferStats | null
@@ -17,7 +19,7 @@ type TileAccent = {
 
 const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
 
-const StatTile: React.FC<{
+const TransferTile: React.FC<{
   label: string
   value: React.ReactNode
   sub?: React.ReactNode
@@ -25,18 +27,16 @@ const StatTile: React.FC<{
   isMobile: boolean
   isDark: boolean
 }> = ({ label, value, sub, accent, isMobile, isDark }) => (
-  <Box
+  <StatTile
     sx={{
       position: 'relative',
       flex: '1 1 0',
       minWidth: isMobile ? 'calc(50% - 6px)' : 0,
-      borderRadius: 2,
       px: { xs: 1.25, sm: 1.5 },
       py: { xs: 1.1, sm: 1.35 },
       background: accent.gradient,
       border: '1px solid',
       borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)',
-      boxShadow: isDark ? '0 4px 14px rgba(0,0,0,0.22)' : '0 2px 8px rgba(0,34,41,0.06)',
       overflow: 'hidden',
       display: 'flex',
       flexDirection: 'column',
@@ -108,7 +108,7 @@ const StatTile: React.FC<{
         {sub}
       </Typography>
     ) : null}
-  </Box>
+  </StatTile>
 )
 
 const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
@@ -174,9 +174,9 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
 
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
         {tiles.map((tile) => (
-          <StatTile
+          <TransferTile
             key={tile.key}
             label={tile.label}
             value={tile.value}
@@ -212,7 +212,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 1,
-                    borderRadius: 1.5,
+                    borderRadius: `${radius.tile}px`,
                     px: 1.25,
                     py: 0.75,
                     background: isDark ? 'rgba(180,54,49,0.1)' : 'rgba(180,54,49,0.06)',
