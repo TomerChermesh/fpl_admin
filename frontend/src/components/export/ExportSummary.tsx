@@ -4,7 +4,7 @@ import type { GwSummary, LeagueTemplate, TemplatinessStats } from 'api/league'
 import { formatDecimal } from 'utils/numbers'
 import { captainEoPct, captainGwPoints, captainPct, resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
-import { GafferIcon, SheepIcon } from 'components/structure/BenchIcons'
+import { GafferIcon, SheepIcon } from 'components/structure/CharacterIcons'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
 import { exportStyles } from 'components/export/exportStyles'
@@ -42,7 +42,7 @@ const ExportSummary: React.FC<Props> = ({
 }) => {
   const bgColor = isDarkMode ? colors.RICH_BLACK : colors.MOONSTONE
   const borderColor = isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(224,224,224,1)'
-  const { textColor, card, tile, cardHeader, th, td } = exportStyles(isDarkMode)
+  const { textColor, card, tile, cardHeader, th, td, characterRow } = exportStyles(isDarkMode)
   const leagueSize = resolveLeagueTeamCount(totalTeams, captains)
   const rankedCaptains = [...captains]
     .filter((captain) => captain.player.id > 0)
@@ -54,37 +54,16 @@ const ExportSummary: React.FC<Props> = ({
     summary.leaders[2] ? { place: 3 as const, team: summary.leaders[2] } : null,
   ].filter((slot): slot is { place: 1 | 2 | 3; team: (typeof summary.leaders)[number] } => slot !== null)
 
-  const benchRow = (role: 'gaffer' | 'sheep', team: NonNullable<GwSummary['bench_sheep']>) => {
-    const accent = role === 'gaffer' ? '#2e7d32' : '#B43631'
-    return (
-      <div
-        style={tile({
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '8px 10px',
-          borderLeft: `4px solid ${accent}`,
-        })}
-      >
-        <div style={{ flexShrink: 0, display: 'flex' }}>
-          {role === 'gaffer' ? <GafferIcon size={36} /> : <SheepIcon size={36} />}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.55rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: accent }}>
-            {role === 'gaffer' ? 'The Gaffer' : 'The Sheep'}
-          </div>
-          <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {team.entry_name || '—'}
-          </div>
-          <div style={{ fontSize: '0.64rem', opacity: 0.65, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{team.manager_name}</div>
-        </div>
-        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '1.2rem', lineHeight: 1 }}>{team.points}</div>
-          <div style={{ fontSize: '0.55rem', opacity: 0.65 }}>on bench</div>
-        </div>
-      </div>
-    )
-  }
+  const benchRow = (role: 'gaffer' | 'sheep', team: NonNullable<GwSummary['bench_sheep']>) =>
+    characterRow({
+      icon: role === 'gaffer' ? <GafferIcon size={36} /> : <SheepIcon size={36} />,
+      label: role === 'gaffer' ? 'The Gaffer' : 'The Sheep',
+      accent: role === 'gaffer' ? '#2e7d32' : '#B43631',
+      title: team.entry_name || '—',
+      subtitle: team.manager_name,
+      value: team.points,
+      valueLabel: 'on bench',
+    })
 
   const scoreTiles = [
     { label: 'Best Score', value: String(summary.best) },

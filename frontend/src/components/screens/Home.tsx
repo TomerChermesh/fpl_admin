@@ -1,4 +1,4 @@
-import { useMediaQuery, useTheme, Box, Container, Grid, Paper } from '@mui/material'
+import { useMediaQuery, useTheme, Box } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'types/store'
@@ -30,6 +30,7 @@ import {
   type CachedInsights,
 } from 'utils/insightsCache'
 import { resolveLeagueTeamCount } from 'utils/leagueTeamCount'
+import { PAGE_MAX_WIDTH, columnSx, mainGridSx } from 'constants/layout'
 
 
 const Home: React.FC = () => {
@@ -292,16 +293,18 @@ const Home: React.FC = () => {
   )
 
   return (
-    <Container
-      maxWidth={false}
+    <Box
       sx={{
-        mt: { xs: 2, sm: 3 },
-        px: { xs: 1, sm: 2 },
-        pb: { xs: 2, sm: 4 }
+        maxWidth: PAGE_MAX_WIDTH,
+        mx: 'auto',
+        mt: { xs: 2, md: 3 },
+        px: { xs: 2, md: 3 },
+        pb: { xs: 2, md: 4 },
+        display: 'grid',
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '300px minmax(0, 1fr)' },
+        gap: 3,
       }}
     >
-      <Grid container spacing={{ xs: 2, sm: 2 }}>
-        <Grid item xs={12} sm={3}>
           <SidebarPanel
             userTeamData={userTeamData}
             leagues={leagues}
@@ -320,17 +323,14 @@ const Home: React.FC = () => {
             lastUpdated={lastUpdated}
             fromCache={fromCache}
           />
-        </Grid>
 
-        <Grid item xs={12} sm={9}>
+        <Box sx={{ minWidth: 0 }}>
           {(loading || error || (viewMode === 'summary' ? !summaryResult?.gw_summary : captains.length === 0)) ? (
-            <Paper sx={{ width: '100%' }}>
-              <RightPanelOverlay
-                loading={loading}
-                hasData={viewMode === 'summary' ? Boolean(summaryResult?.gw_summary) : captains.length > 0}
-                error={error}
-              />
-            </Paper>
+            <RightPanelOverlay
+              loading={loading}
+              hasData={viewMode === 'summary' ? Boolean(summaryResult?.gw_summary) : captains.length > 0}
+              error={error}
+            />
           ) : viewMode === 'summary' && summaryResult?.gw_summary && selectedLeague?.name ? (
             <GwSummaryView
               leagueName={selectedLeague.name}
@@ -345,9 +345,9 @@ const Home: React.FC = () => {
               templatiness={summaryResult.templatiness}
             />
           ) : (
-            <Box sx={{ display: 'flex', gap: { xs: 2, sm: 2 }, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start' }}>
+            <Box sx={mainGridSx}>
               {/* LEFT — captains + chips (matches export) */}
-              <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, width: isMobile ? '100%' : 'auto' }}>
+              <Box sx={columnSx}>
                 <SectionCard
                   title='Captains'
                   action={selectedLeague?.name && selectedGW ? (
@@ -392,16 +392,7 @@ const Home: React.FC = () => {
               </Box>
 
               {/* RIGHT — interest score + pitch (matches export) */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 2,
-                  width: isMobile ? '100%' : { sm: 340, md: 380, lg: 420 },
-                  flexShrink: 0,
-                  minWidth: 0,
-                }}
-              >
+              <Box sx={columnSx}>
                 <InterestScoreCard interest={interest} loading={loading} />
 
                 <LeagueTemplateCard
@@ -413,9 +404,8 @@ const Home: React.FC = () => {
               </Box>
             </Box>
           )}
-        </Grid>
-      </Grid>
-    </Container>
+        </Box>
+    </Box>
   )
 }
 

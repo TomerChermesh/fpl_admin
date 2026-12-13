@@ -4,6 +4,13 @@ export interface TransferHighlightTeam {
   manager_name: string
 }
 
+export interface TransferHitTeam {
+  /** FPL hit size in points (4, 8, …); 0 when nobody took a hit */
+  points: number
+  entry_name: string
+  manager_name: string
+}
+
 export interface TransferHighlightPlayer {
   player_id: number
   web_name: string
@@ -35,6 +42,8 @@ export interface LeagueTransferStats {
   /** Teams per minus size — only buckets with count > 0 */
   penalty_cost_distribution: TransferPenaltyBucket[]
   most_gw_transfers: TransferHighlightTeam
+  /** Team with the largest points hit this GW; missing in insights cached before it existed */
+  biggest_hit?: TransferHitTeam
   most_transferred_in: TransferHighlightPlayers
   most_transferred_out: TransferHighlightPlayers
 }

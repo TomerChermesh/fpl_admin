@@ -14,18 +14,13 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) =
 
   return (
   <Paper
-    elevation={2}
     sx={{
       flex: 1,
       p: { xs: 1.75, sm: 2.25 },
-      borderRadius: 3,
       display: 'flex',
       flexDirection: 'column',
       gap: 1,
       backgroundColor: isDark ? colors.ALMOST_BLACK : colors.WHITE,
-      backgroundImage: 'none',
-      transition: 'box-shadow 0.2s',
-      '&:hover': { boxShadow: 6 },
     }}
   >
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>

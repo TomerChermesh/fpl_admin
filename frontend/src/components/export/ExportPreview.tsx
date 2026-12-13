@@ -3,7 +3,16 @@ import type { Captain } from 'types/fpl/elements'
 import type { Chip } from 'types/fpl/chips'
 import { CHIP_LABEL, CHIP_ICON } from 'types/fpl/chips'
 import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
+import type { LeagueTransferStats, TransferHighlightPlayer } from 'types/fpl/transfers'
+import {
+  BandwagonIcon,
+  CHARACTER_ACCENT,
+  GamblerIcon,
+  PiggyBankIcon,
+  ShownTheDoorIcon,
+  TaxBillIcon,
+  WheelerDealerIcon,
+} from 'components/structure/CharacterIcons'
 import { VERDICT_CONFIG } from 'constants/interest'
 import { getScoreColor } from 'utils/scoreColor'
 import { formatDecimal } from 'utils/numbers'
@@ -52,7 +61,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
 
   const bgColor       = isDarkMode ? colors.RICH_BLACK  : colors.MOONSTONE
   const borderColor   = isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(224,224,224,1)'
-  const { textColor, card, tile, cardHeader, th, td } = exportStyles(isDarkMode)
+  const { textColor, card, tile, cardHeader, th, td, characterRow } = exportStyles(isDarkMode)
 
   const thStyle = (extra?: React.CSSProperties): React.CSSProperties => th({ padding: '5px 10px', ...extra })
 
@@ -279,131 +288,113 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
 
           {transferStats ? (() => {
             const distribution = transferStats.penalty_cost_distribution ?? []
-            const hasMinuses = transferStats.penalties_count > 0
-            const avgMinus = transferStats.avg_hit_cost ?? 0
             const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
+            const pointsBurned = distribution.reduce((sum, b) => sum + b.points * b.count, 0)
+            const avgTransfers = formatDecimal(transferStats.avg_transfers)
 
-            const tileStyle = (
-              gradient: string,
-              accent: string,
-              valueColor?: string,
-            ): React.CSSProperties => tile({
-              position: 'relative',
-              flex: '1 1 0',
-              minWidth: 0,
-              padding: '10px 12px',
-              background: gradient,
-              border: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)'}`,
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3,
-              ...(valueColor ? {} : {}),
-            })
-
-            const tileLabel: React.CSSProperties = {
-              fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-              fontSize: '0.52rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
-              opacity: 0.65,
-              lineHeight: 1.2,
-              position: 'relative',
-              zIndex: 1,
+            const dealer = transferStats.most_gw_transfers
+            const hit = transferStats.biggest_hit
+            const moveSubtitle = (count: number, verb: string) =>
+              leagueSize ? `${verb} by ${Math.round((count / leagueSize) * 100)}%` : `${verb} by ${teamLabel(count)}`
+            const playersTitle = (players: TransferHighlightPlayer[]) => {
+              if (!players.length) return '—'
+              const [first, ...rest] = players
+              return (
+                <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 5, maxWidth: '100%' }}>
+                  {shirtImages[first.team_id] ? (
+                    <img src={shirtImages[first.team_id]} alt="" style={{ width: 14, height: 18, objectFit: 'contain', flexShrink: 0 }} />
+                  ) : null}
+                  <span style={{ overflowWrap: 'anywhere' }}>
+                    {first.web_name}
+                    {rest.length ? <span style={{ opacity: 0.65 }}> +{rest.length}</span> : null}
+                  </span>
+                </span>
+              )
             }
-
-            const tileValue = (color?: string): React.CSSProperties => ({
-              fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-              fontSize: '1.2rem',
-              lineHeight: 1.1,
-              color: color ?? textColor,
-              position: 'relative',
-              zIndex: 1,
-            })
-
-            const tileSub: React.CSSProperties = {
-              fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
-              fontSize: '0.64rem',
-              opacity: 0.65,
-              lineHeight: 1.2,
-              position: 'relative',
-              zIndex: 1,
-            }
-
-            const tiles = [
-              {
-                key: 'rolled',
-                label: 'Rolled a transfer',
-                value: String(transferStats.save_transfer_count),
-                sub: `${formatDecimal(transferStats.save_transfer_pct)}% of league`,
-                gradient: isDarkMode
-                  ? 'linear-gradient(135deg, rgba(49,175,180,0.32) 0%, rgba(0,34,41,0.94) 100%)'
-                  : 'linear-gradient(135deg, rgba(49,175,180,0.28) 0%, rgba(255,255,255,0.96) 100%)',
-                accent: colors.MOONSTONE,
-              },
-              {
-                key: 'avg',
-                label: 'Avg. transfers',
-                value: formatDecimal(transferStats.avg_transfers),
-                sub: 'per team this GW',
-                gradient: isDarkMode
-                  ? 'linear-gradient(135deg, rgba(100,149,237,0.3) 0%, rgba(0,34,41,0.92) 100%)'
-                  : 'linear-gradient(135deg, rgba(100,149,237,0.26) 0%, rgba(255,255,255,0.96) 100%)',
-                accent: '#5B7FD1',
-              },
-              {
-                key: 'minus',
-                label: 'Avg. minus',
-                value: avgMinus > 0 ? `-${formatDecimal(avgMinus)}` : '0',
-                sub: hasMinuses
-                  ? `${formatDecimal(transferStats.penalties_pct)}% took a minus`
-                  : 'No paid transfers',
-                gradient: hasMinuses
-                  ? isDarkMode
-                    ? 'linear-gradient(135deg, rgba(180,54,49,0.28) 0%, rgba(0,34,41,0.94) 100%)'
-                    : 'linear-gradient(135deg, rgba(180,54,49,0.2) 0%, rgba(255,255,255,0.96) 100%)'
-                  : isDarkMode
-                    ? 'linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(0,34,41,0.92) 100%)'
-                    : 'linear-gradient(135deg, rgba(0,34,41,0.06) 0%, rgba(255,255,255,0.96) 100%)',
-                accent: hasMinuses ? colors.CARMINE_RED : '#8a8a8a',
-                valueColor: hasMinuses ? colors.CARMINE_RED : undefined,
-              },
-            ]
+            const characters = [
+              dealer?.count > 0
+                ? characterRow({
+                    icon: <WheelerDealerIcon size={36} />,
+                    label: 'The Wheeler-Dealer',
+                    accent: CHARACTER_ACCENT.dealer,
+                    title: dealer.entry_name || '—',
+                    subtitle: dealer.manager_name || 'Busiest in the market',
+                    value: dealer.count,
+                    valueLabel: dealer.count === 1 ? 'transfer' : 'transfers',
+                  })
+                : null,
+              hit && hit.points > 0
+                ? characterRow({
+                    icon: <GamblerIcon size={36} />,
+                    label: 'The Gambler',
+                    accent: CHARACTER_ACCENT.gambler,
+                    title: hit.entry_name || '—',
+                    subtitle: hit.manager_name || 'Biggest hit this GW',
+                    value: `-${hit.points}`,
+                    valueColor: colors.CARMINE_RED,
+                    valueLabel: 'pts hit',
+                  })
+                : null,
+              transferStats.most_transferred_in?.count > 0
+                ? characterRow({
+                    icon: <BandwagonIcon size={36} />,
+                    label: 'The Bandwagon',
+                    accent: CHARACTER_ACCENT.bandwagon,
+                    title: playersTitle(transferStats.most_transferred_in.players),
+                    subtitle: moveSubtitle(transferStats.most_transferred_in.count, 'Brought in'),
+                    value: transferStats.most_transferred_in.count,
+                    valueLabel: 'in',
+                  })
+                : null,
+              transferStats.most_transferred_out?.count > 0
+                ? characterRow({
+                    icon: <ShownTheDoorIcon size={36} />,
+                    label: 'Shown the Door',
+                    accent: CHARACTER_ACCENT.door,
+                    title: playersTitle(transferStats.most_transferred_out.players),
+                    subtitle: moveSubtitle(transferStats.most_transferred_out.count, 'Sold'),
+                    value: transferStats.most_transferred_out.count,
+                    valueLabel: 'out',
+                  })
+                : null,
+              characterRow({
+                icon: <PiggyBankIcon size={36} />,
+                label: 'The Piggy Bank',
+                accent: CHARACTER_ACCENT.saver,
+                title: 'Rolled a transfer',
+                subtitle: leagueSize
+                  ? `${Math.round(transferStats.save_transfer_pct)}% · avg. ${avgTransfers} transfers`
+                  : `Avg. ${avgTransfers} transfers per team`,
+                value: transferStats.save_transfer_count,
+                valueLabel: transferStats.save_transfer_count === 1 ? 'team' : 'teams',
+              }),
+              pointsBurned > 0
+                ? characterRow({
+                    icon: <TaxBillIcon size={36} />,
+                    label: 'Tax Season',
+                    accent: CHARACTER_ACCENT.taxes,
+                    title: `${teamLabel(transferStats.penalties_count)} paid up`,
+                    subtitle: `${leagueSize ? `${Math.round(transferStats.penalties_pct)}% · ` : ''}avg. -${formatDecimal(pointsBurned / transferStats.penalties_count)} each`,
+                    value: `-${pointsBurned}`,
+                    valueColor: colors.CARMINE_RED,
+                    valueLabel: 'total pts burned',
+                  })
+                : null,
+            ].filter(Boolean)
 
             return (
               <div style={card()}>
                 {cardHeader('Transfers')}
-                <div style={{ display: 'flex', gap: 12 }}>
-                  {tiles.map((tile) => (
-                    <div key={tile.key} style={tileStyle(tile.gradient, tile.accent, tile.valueColor)}>
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: -18,
-                          right: -18,
-                          width: 56,
-                          height: 56,
-                          borderRadius: '50%',
-                          background: tile.accent,
-                          opacity: isDarkMode ? 0.12 : 0.16,
-                          pointerEvents: 'none',
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: 'absolute',
-                          bottom: 0,
-                          left: 0,
-                          height: 3,
-                          width: '100%',
-                          background: `linear-gradient(90deg, ${tile.accent} 0%, transparent 65%)`,
-                          opacity: 0.7,
-                          pointerEvents: 'none',
-                        }}
-                      />
-                      <div style={tileLabel}>{tile.label}</div>
-                      <div style={tileValue(tile.valueColor)}>{tile.value}</div>
-                      <div style={tileSub}>{tile.sub}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                  {characters.map((node, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        display: 'grid',
+                        gridColumn: i === characters.length - 1 && characters.length % 2 === 1 ? 'span 2' : undefined,
+                      }}
+                    >
+                      {node}
                     </div>
                   ))}
                 </div>
@@ -422,51 +413,36 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                     >
                       Minus breakdown
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {distribution.map((bucket) => {
                         const pct = leagueSize ? (bucket.count / leagueSize) * 100 : 0
                         return (
                           <div
                             key={bucket.points}
                             style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 10,
-                              borderRadius: radius.tile,
-                              padding: '7px 10px',
+                              display: 'inline-flex',
+                              alignItems: 'baseline',
+                              gap: 6,
+                              borderRadius: radius.pill,
+                              padding: '4px 10px',
                               background: isDarkMode ? 'rgba(180,54,49,0.1)' : 'rgba(180,54,49,0.06)',
                               border: `1px solid ${isDarkMode ? 'rgba(180,54,49,0.22)' : 'rgba(180,54,49,0.14)'}`,
                             }}
                           >
-                            <div
+                            <span
                               style={{
                                 fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-                                fontSize: '0.9rem',
+                                fontSize: '0.8rem',
                                 color: colors.CARMINE_RED,
-                                minWidth: 32,
                                 lineHeight: 1,
                               }}
                             >
                               −{bucket.points}
-                            </div>
-                            <div
-                              style={{
-                                fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
-                                fontSize: '0.72rem',
-                                lineHeight: 1.3,
-                              }}
-                            >
+                            </span>
+                            <span style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.68rem', lineHeight: 1 }}>
                               {teamLabel(bucket.count)}
-                              {leagueSize ? (
-                                <>
-                                  {' · '}
-                                  <span style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif' }}>
-                                    {formatDecimal(pct)}%
-                                  </span>
-                                  {' of league'}
-                                </>
-                              ) : null}
-                            </div>
+                              {leagueSize ? ` · ${formatDecimal(pct)}%` : null}
+                            </span>
                           </div>
                         )
                       })}

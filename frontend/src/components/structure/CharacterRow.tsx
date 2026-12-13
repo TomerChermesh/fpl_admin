@@ -1,0 +1,69 @@
+import React from 'react'
+import { Box, Typography } from '@mui/material'
+import { AccentTile } from 'components/structure/StatTile'
+
+interface Props {
+  icon: React.ReactNode
+  label: string
+  accent: string
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  value: React.ReactNode
+  valueLabel: string
+  valueColor?: string
+}
+
+/** One "character" of the gameweek (The Sheep, The Gambler, …): icon, who, and the number that earned it. */
+const CharacterRow: React.FC<Props> = ({ icon, label, accent, title, subtitle, value, valueLabel, valueColor }) => (
+  <AccentTile accent={accent} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25 }}>
+    <Box sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          fontSize: '0.62rem',
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: accent,
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        component="div"
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          fontSize: '0.95rem',
+          lineHeight: 1.2,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {title}
+      </Typography>
+      {subtitle ? (
+        <Typography
+          sx={{
+            fontFamily: 'PremierLeagueRegular',
+            fontSize: '0.72rem',
+            opacity: 0.65,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {subtitle}
+        </Typography>
+      ) : null}
+    </Box>
+    <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+      <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.5rem', lineHeight: 1, color: valueColor }}>
+        {value}
+      </Typography>
+      <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.62rem', opacity: 0.65 }}>{valueLabel}</Typography>
+    </Box>
+  </AccentTile>
+)
+
+export default CharacterRow

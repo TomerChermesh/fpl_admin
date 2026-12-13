@@ -141,7 +141,7 @@ const LoginCard: React.FC = () => {
         component='h2'
         sx={{ color: isDark ? colors.WHITE : colors.ALMOST_BLACK, textAlign: 'center', mb: 2.5, fontSize: '1.35rem' }}
       >
-        Access Your Mini-League
+        Access Your Mini-Leagues
       </Typography>
 
       <ToggleButtonGroup value={mode} exclusive onChange={handleModeChange} size='medium' sx={{ mb: 2.5, width: '100%' }}>

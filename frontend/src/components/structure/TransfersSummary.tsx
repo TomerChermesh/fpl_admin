@@ -1,115 +1,54 @@
 import * as React from 'react'
 import { Box, Typography, useMediaQuery, useTheme } from '@mui/material'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
+import type { LeagueTransferStats, TransferHighlightPlayer } from 'types/fpl/transfers'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
 import { radius } from 'constants/theme'
-import StatTile from 'components/structure/StatTile'
+import CharacterRow from 'components/structure/CharacterRow'
+import {
+  BandwagonIcon,
+  CHARACTER_ACCENT,
+  GamblerIcon,
+  PiggyBankIcon,
+  ShownTheDoorIcon,
+  TaxBillIcon,
+  WheelerDealerIcon,
+} from 'components/structure/CharacterIcons'
+import { shirtImageSrc } from 'utils/shirtSrc'
 
 interface Props {
   stats: LeagueTransferStats | null
   totalTeams: number
 }
 
-type TileAccent = {
-  gradient: string
-  accent: string
-  valueColor?: string
-}
-
 const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
 
-const TransferTile: React.FC<{
-  label: string
-  value: React.ReactNode
-  sub?: React.ReactNode
-  accent: TileAccent
-  isMobile: boolean
-  isDark: boolean
-}> = ({ label, value, sub, accent, isMobile, isDark }) => (
-  <StatTile
-    sx={{
-      position: 'relative',
-      flex: '1 1 0',
-      minWidth: isMobile ? 'calc(50% - 6px)' : 0,
-      px: { xs: 1.25, sm: 1.5 },
-      py: { xs: 1.1, sm: 1.35 },
-      background: accent.gradient,
-      border: '1px solid',
-      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)',
-      overflow: 'hidden',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 0.35,
-    }}
-  >
+const PlayersTitle: React.FC<{ players: TransferHighlightPlayer[] }> = ({ players }) => {
+  if (!players.length) return <>—</>
+  const [first, ...rest] = players
+  return (
     <Box
-      sx={{
-        position: 'absolute',
-        top: -20,
-        right: -20,
-        width: 64,
-        height: 64,
-        borderRadius: '50%',
-        background: accent.accent,
-        opacity: isDark ? 0.12 : 0.16,
-        pointerEvents: 'none',
-      }}
-    />
-    <Box
-      sx={{
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        height: 3,
-        width: '100%',
-        background: `linear-gradient(90deg, ${accent.accent} 0%, transparent 65%)`,
-        opacity: 0.7,
-        pointerEvents: 'none',
-      }}
-    />
-    <Typography
-      sx={{
-        position: 'relative',
-        zIndex: 1,
-        fontFamily: 'PremierLeagueBold',
-        fontSize: isMobile ? '0.52rem' : '0.58rem',
-        textTransform: 'uppercase',
-        letterSpacing: '0.06em',
-        color: 'text.secondary',
-        lineHeight: 1.2,
-      }}
+      component="span"
+      title={players.map((p) => p.web_name).join(', ')}
+      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, maxWidth: '100%', verticalAlign: 'middle' }}
     >
-      {label}
-    </Typography>
-    <Typography
-      sx={{
-        position: 'relative',
-        zIndex: 1,
-        fontFamily: 'PremierLeagueBold',
-        fontSize: isMobile ? '1.15rem' : '1.35rem',
-        lineHeight: 1.1,
-        color: accent.valueColor ?? (isDark ? 'primary.light' : 'text.primary'),
-      }}
-    >
-      {value}
-    </Typography>
-    {sub ? (
-      <Typography
-        sx={{
-          position: 'relative',
-          zIndex: 1,
-          fontFamily: 'PremierLeagueRegular',
-          fontSize: isMobile ? '0.62rem' : '0.68rem',
-          color: 'text.secondary',
-          lineHeight: 1.2,
-        }}
-      >
-        {sub}
-      </Typography>
-    ) : null}
-  </StatTile>
-)
+      <Box
+        component="img"
+        src={shirtImageSrc(first.team_id)}
+        alt=""
+        sx={{ width: 16, height: 20, objectFit: 'contain', flexShrink: 0 }}
+      />
+      <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {first.web_name}
+        {rest.length ? (
+          <Box component="span" sx={{ fontFamily: 'PremierLeagueRegular', opacity: 0.65 }}>
+            {' '}+{rest.length}
+          </Box>
+        ) : null}
+      </Box>
+    </Box>
+  )
+}
 
 const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
   const theme = useTheme()
@@ -119,72 +58,133 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
   if (!stats) return null
 
   const leagueSize = totalTeams || 0
-  const avgMinus = stats.avg_hit_cost ?? 0
   const distribution = stats.penalty_cost_distribution ?? []
-  const hasMinuses = stats.penalties_count > 0
+  const pointsBurned = distribution.reduce((sum, b) => sum + b.points * b.count, 0)
 
-  const tileBg = (tint: string, tintDark: string) =>
-    isDark
-      ? `linear-gradient(135deg, ${tintDark} 0%, rgba(0,34,41,0.94) 100%)`
-      : `linear-gradient(135deg, ${tint} 0%, rgba(255,255,255,0.96) 100%)`
+  const dealer = stats.most_gw_transfers
+  const hit = stats.biggest_hit
+  const moveSubtitle = (count: number, verb: string) =>
+    leagueSize ? `${verb} by ${Math.round((count / leagueSize) * 100)}%` : `${verb} by ${teamLabel(count)}`
 
-  const tiles: {
-    key: string
-    label: string
-    value: React.ReactNode
-    sub?: React.ReactNode
-    accent: TileAccent
-  }[] = [
-    {
-      key: 'rolled',
-      label: 'Rolled a transfer',
-      value: stats.save_transfer_count,
-      sub: leagueSize ? `${formatDecimal(stats.save_transfer_pct)}% of league` : undefined,
-      accent: {
-        gradient: tileBg('rgba(49,175,180,0.28)', 'rgba(49,175,180,0.32)'),
-        accent: colors.MOONSTONE,
-      },
-    },
-    {
-      key: 'avg',
-      label: 'Avg. transfers',
-      value: formatDecimal(stats.avg_transfers),
-      sub: 'per team this GW',
-      accent: {
-        gradient: tileBg('rgba(100,149,237,0.26)', 'rgba(100,149,237,0.3)'),
-        accent: '#5B7FD1',
-      },
-    },
-    {
-      key: 'minus',
-      label: 'Avg. minus',
-      value: avgMinus > 0 ? `-${formatDecimal(avgMinus)}` : '0',
-      sub: hasMinuses && leagueSize
-        ? `${formatDecimal(stats.penalties_pct)}% took a minus`
-        : 'No paid transfers',
-      accent: {
-        gradient: hasMinuses
-          ? tileBg('rgba(180,54,49,0.2)', 'rgba(180,54,49,0.28)')
-          : tileBg('rgba(0,34,41,0.06)', 'rgba(255,255,255,0.04)'),
-        accent: hasMinuses ? colors.CARMINE_RED : isDark ? '#6dbfc4' : '#8a8a8a',
-        valueColor: hasMinuses ? colors.CARMINE_RED : undefined,
-      },
-    },
-  ]
+  const characters: { key: string; node: React.ReactNode }[] = []
+  if (dealer?.count > 0) {
+    characters.push({
+      key: 'dealer',
+      node: (
+        <CharacterRow
+          icon={<WheelerDealerIcon size={44} />}
+          label="The Wheeler-Dealer"
+          accent={CHARACTER_ACCENT.dealer}
+          title={dealer.entry_name || '—'}
+          subtitle={dealer.manager_name || 'Busiest in the market'}
+          value={dealer.count}
+          valueLabel={dealer.count === 1 ? 'transfer' : 'transfers'}
+        />
+      ),
+    })
+  }
+  if (hit && hit.points > 0) {
+    characters.push({
+      key: 'gambler',
+      node: (
+        <CharacterRow
+          icon={<GamblerIcon size={44} />}
+          label="The Gambler"
+          accent={CHARACTER_ACCENT.gambler}
+          title={hit.entry_name || '—'}
+          subtitle={hit.manager_name || 'Biggest hit this GW'}
+          value={`-${hit.points}`}
+          valueColor={colors.CARMINE_RED}
+          valueLabel="pts hit"
+        />
+      ),
+    })
+  }
+  if (stats.most_transferred_in?.count > 0) {
+    characters.push({
+      key: 'bandwagon',
+      node: (
+        <CharacterRow
+          icon={<BandwagonIcon size={44} />}
+          label="The Bandwagon"
+          accent={CHARACTER_ACCENT.bandwagon}
+          title={<PlayersTitle players={stats.most_transferred_in.players} />}
+          subtitle={moveSubtitle(stats.most_transferred_in.count, 'Brought in')}
+          value={stats.most_transferred_in.count}
+          valueLabel="in"
+        />
+      ),
+    })
+  }
+  if (stats.most_transferred_out?.count > 0) {
+    characters.push({
+      key: 'door',
+      node: (
+        <CharacterRow
+          icon={<ShownTheDoorIcon size={44} />}
+          label="Shown the Door"
+          accent={CHARACTER_ACCENT.door}
+          title={<PlayersTitle players={stats.most_transferred_out.players} />}
+          subtitle={moveSubtitle(stats.most_transferred_out.count, 'Sold')}
+          value={stats.most_transferred_out.count}
+          valueLabel="out"
+        />
+      ),
+    })
+  }
+  characters.push({
+    key: 'saver',
+    node: (
+      <CharacterRow
+        icon={<PiggyBankIcon size={44} />}
+        label="The Piggy Bank"
+        accent={CHARACTER_ACCENT.saver}
+        title="Rolled a transfer"
+        subtitle={
+          leagueSize
+            ? `${Math.round(stats.save_transfer_pct)}% · avg. ${formatDecimal(stats.avg_transfers)} transfers`
+            : `Avg. ${formatDecimal(stats.avg_transfers)} transfers per team`
+        }
+        value={stats.save_transfer_count}
+        valueLabel={stats.save_transfer_count === 1 ? 'team' : 'teams'}
+      />
+    ),
+  })
+  if (pointsBurned > 0) {
+    characters.push({
+      key: 'taxes',
+      node: (
+        <CharacterRow
+          icon={<TaxBillIcon size={44} />}
+          label="Tax Season"
+          accent={CHARACTER_ACCENT.taxes}
+          title={`${teamLabel(stats.penalties_count)} paid up`}
+          subtitle={
+            leagueSize
+              ? `${Math.round(stats.penalties_pct)}% · avg. -${formatDecimal(pointsBurned / stats.penalties_count)} each`
+              : `Avg. -${formatDecimal(pointsBurned / stats.penalties_count)} each`
+          }
+          value={`-${pointsBurned}`}
+          valueColor={colors.CARMINE_RED}
+          valueLabel="total pts burned"
+        />
+      ),
+    })
+  }
 
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-        {tiles.map((tile) => (
-          <TransferTile
-            key={tile.key}
-            label={tile.label}
-            value={tile.value}
-            sub={tile.sub}
-            accent={tile.accent}
-            isMobile={isMobile}
-            isDark={isDark}
-          />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5 }}>
+        {characters.map((c, i) => (
+          <Box
+            key={c.key}
+            sx={{
+              display: 'grid',
+              gridColumn: { sm: i === characters.length - 1 && characters.length % 2 === 1 ? 'span 2' : 'auto' },
+            }}
+          >
+            {c.node}
+          </Box>
         ))}
       </Box>
 
@@ -202,53 +202,36 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
           >
             Minus breakdown
           </Typography>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.65 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {distribution.map((bucket) => {
               const pct = leagueSize ? (bucket.count / leagueSize) * 100 : 0
               return (
                 <Box
                   key={bucket.points}
                   sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    borderRadius: `${radius.tile}px`,
+                    display: 'inline-flex',
+                    alignItems: 'baseline',
+                    gap: 0.75,
+                    borderRadius: `${radius.pill}px`,
                     px: 1.25,
-                    py: 0.75,
+                    py: 0.5,
                     background: isDark ? 'rgba(180,54,49,0.1)' : 'rgba(180,54,49,0.06)',
                     border: '1px solid',
                     borderColor: isDark ? 'rgba(180,54,49,0.22)' : 'rgba(180,54,49,0.14)',
                   }}
                 >
                   <Typography
-                    sx={{
-                      fontFamily: 'PremierLeagueBold',
-                      fontSize: isMobile ? '0.88rem' : '0.95rem',
-                      color: colors.CARMINE_RED,
-                      minWidth: 36,
-                      lineHeight: 1,
-                    }}
+                    component="span"
+                    sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.85rem', color: colors.CARMINE_RED, lineHeight: 1 }}
                   >
                     −{bucket.points}
                   </Typography>
                   <Typography
-                    sx={{
-                      fontFamily: 'PremierLeagueRegular',
-                      fontSize: isMobile ? '0.72rem' : '0.78rem',
-                      lineHeight: 1.3,
-                      color: 'text.primary',
-                    }}
+                    component="span"
+                    sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', lineHeight: 1, color: 'text.primary' }}
                   >
                     {teamLabel(bucket.count)}
-                    {leagueSize ? (
-                      <>
-                        {' · '}
-                        <Box component="span" sx={{ fontFamily: 'PremierLeagueBold' }}>
-                          {formatDecimal(pct)}%
-                        </Box>
-                        {' of league'}
-                      </>
-                    ) : null}
+                    {leagueSize ? ` · ${formatDecimal(pct)}%` : null}
                   </Typography>
                 </Box>
               )

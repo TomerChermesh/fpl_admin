@@ -744,6 +744,17 @@ class FPLService:
         return in_counts, out_counts
 
     @staticmethod
+    def _top_team(rows: List[Tuple[int, str, str]]) -> Dict[str, Any]:
+        """Team with the highest value; ties collapse to 'N Teams' with no manager name."""
+        top_value = max((r[0] for r in rows), default=0)
+        if top_value == 0:
+            return {'value': 0, 'entry_name': '', 'manager_name': ''}
+        top = [r for r in rows if r[0] == top_value]
+        if len(top) == 1:
+            return {'value': top_value, 'entry_name': top[0][1], 'manager_name': top[0][2]}
+        return {'value': top_value, 'entry_name': f'{len(top)} Teams', 'manager_name': ''}
+
+    @staticmethod
     def _counter_top(ctr: Counter[int]) -> Dict[str, Any]:
         if not ctr:
             return {'player_ids': [], 'count': 0}
@@ -759,6 +770,7 @@ class FPLService:
         sum_transfers: int = 0
         sum_penalty_cost: int = 0
         gw_transfer_rows: List[Tuple[int, str, str]] = []
+        hit_rows: List[Tuple[int, str, str]] = []
         cost_distribution: Counter[int] = Counter()
 
         entry_ids = [int(team['entry']) for team in entries]
@@ -775,9 +787,9 @@ class FPLService:
             cost_pts: int = int(row.get('event_transfers_cost') or 0) if row else 0
 
             sum_transfers += transfers
-            gw_transfer_rows.append(
-                (transfers, team['entry_name'], team.get('player_name', '') or '')
-            )
+            manager_name: str = team.get('player_name', '') or ''
+            gw_transfer_rows.append((transfers, team['entry_name'], manager_name))
+            hit_rows.append((cost_pts, team['entry_name'], manager_name))
 
             if transfers == 0:
                 ft_start: int = self._free_transfers_at_start_of_gw(by_ev, gw_number)
@@ -801,22 +813,18 @@ class FPLService:
             for pts, cnt in sorted(cost_distribution.items())
         ]
 
-        max_gw = max((r[0] for r in gw_transfer_rows), default=0)
-        top_gw = [r for r in gw_transfer_rows if r[0] == max_gw]
-        if max_gw == 0:
-            most_gw_transfers: Dict[str, Any] = {'count': 0, 'entry_name': '', 'manager_name': ''}
-        elif len(top_gw) == 1:
-            most_gw_transfers = {
-                'count': max_gw,
-                'entry_name': top_gw[0][1],
-                'manager_name': top_gw[0][2],
-            }
-        else:
-            most_gw_transfers = {
-                'count': max_gw,
-                'entry_name': f'{len(top_gw)} Teams',
-                'manager_name': '',
-            }
+        most_gw = self._top_team(gw_transfer_rows)
+        most_gw_transfers: Dict[str, Any] = {
+            'count': most_gw['value'],
+            'entry_name': most_gw['entry_name'],
+            'manager_name': most_gw['manager_name'],
+        }
+        top_hit = self._top_team(hit_rows)
+        biggest_hit: Dict[str, Any] = {
+            'points': top_hit['value'],
+            'entry_name': top_hit['entry_name'],
+            'manager_name': top_hit['manager_name'],
+        }
 
         entry_ids = [team['entry'] for team in entries]
         in_counts, out_counts = self._aggregate_league_transfer_moves(entry_ids, gw_number)
@@ -846,6 +854,7 @@ class FPLService:
             'avg_hit_cost': avg_hit_cost,
             'penalty_cost_distribution': penalty_cost_distribution,
             'most_gw_transfers': most_gw_transfers,
+            'biggest_hit': biggest_hit,
             'most_transferred_in': most_in,
             'most_transferred_out': most_out,
         }

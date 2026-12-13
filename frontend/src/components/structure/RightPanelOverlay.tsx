@@ -1,21 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Box, Typography, useTheme } from '@mui/material'
+import { Box, Paper, Skeleton, Typography, useTheme } from '@mui/material'
 import { keyframes } from '@emotion/react'
 import { colors } from 'constants/colors'
+import { radius } from 'constants/theme'
+import { columnSx, mainGridSx } from 'constants/layout'
 
 /* ── animations ─────────────────────────────────────────────── */
-const spinCW = keyframes`
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-`
-const spinCCW = keyframes`
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(-360deg); }
-`
-const pulse = keyframes`
-  0%, 100% { transform: scale(1);    box-shadow: 0 0 12px 4px #31afb455; }
-  50%       { transform: scale(1.18); box-shadow: 0 0 28px 10px #31afb488; }
-`
 const fadePhrase = keyframes`
   0%   { opacity: 0; transform: translateY(8px); }
   15%  { opacity: 1; transform: translateY(0); }
@@ -36,79 +26,8 @@ const PHRASES = [
   'Exposing the differentials…',
 ]
 
-const ACCENT = colors.MOONSTONE
-const DARK   = colors.ALMOST_BLACK
-
-/* ── radar-style loader ─────────────────────────────────────── */
-const RadarLoader: React.FC<{ bg: string }> = ({ bg }) => (
-  <Box sx={{ position: 'relative', width: 130, height: 130, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-
-    {/* outermost glow halo */}
-    <Box sx={{
-      position: 'absolute',
-      width: 130, height: 130,
-      borderRadius: '50%',
-      boxShadow: `0 0 32px 6px ${ACCENT}33`,
-      pointerEvents: 'none',
-    }} />
-
-    {/* outer arc — conic gradient sweep */}
-    <Box sx={{
-      position: 'absolute',
-      width: 130, height: 130,
-      borderRadius: '50%',
-      background: `conic-gradient(from 0deg, transparent 65%, ${ACCENT}cc 85%, ${ACCENT} 100%)`,
-      animation: `${spinCW} 2s linear infinite`,
-    }}>
-      {/* mask the fill to create a ring */}
-      <Box sx={{
-        position: 'absolute',
-        inset: 6,
-        borderRadius: '50%',
-        backgroundColor: bg,
-      }} />
-    </Box>
-
-    {/* outer ring border (static, subtle) */}
-    <Box sx={{
-      position: 'absolute',
-      width: 130, height: 130,
-      borderRadius: '50%',
-      border: `1.5px solid ${ACCENT}22`,
-      pointerEvents: 'none',
-    }} />
-
-    {/* middle dashed counter-ring */}
-    <Box sx={{
-      position: 'absolute',
-      width: 90, height: 90,
-      borderRadius: '50%',
-      border: `2px dashed ${ACCENT}55`,
-      animation: `${spinCCW} 3s linear infinite`,
-    }} />
-
-    {/* inner solid ring */}
-    <Box sx={{
-      position: 'absolute',
-      width: 60, height: 60,
-      borderRadius: '50%',
-      border: `2px solid transparent`,
-      borderTopColor: ACCENT,
-      borderRightColor: ACCENT,
-      animation: `${spinCW} 1s linear infinite`,
-      filter: `drop-shadow(0 0 4px ${ACCENT}99)`,
-    }} />
-
-    {/* centre pulsing ball */}
-    <Box sx={{
-      width: 16, height: 16,
-      borderRadius: '50%',
-      background: `radial-gradient(circle at 35% 35%, #7ee8ed, ${ACCENT} 60%, #005f66)`,
-      animation: `${pulse} 1.6s ease-in-out infinite`,
-      zIndex: 2,
-    }} />
-  </Box>
-)
+const DARK = colors.ALMOST_BLACK
+const tileRadius = `${radius.tile}px`
 
 /* ── cycling phrase ─────────────────────────────────────────── */
 const CyclingText: React.FC<{ color: string }> = ({ color }) => {
@@ -124,14 +43,14 @@ const CyclingText: React.FC<{ color: string }> = ({ color }) => {
   }, [])
 
   return (
-    <Box sx={{ height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <Box sx={{ height: 24, display: 'flex', alignItems: 'center' }}>
       <Typography
         key={key}
         fontFamily='PremierLeagueBold'
         sx={{
           color,
-          fontSize: '0.95rem',
-          letterSpacing: '0.06em',
+          fontSize: '0.85rem',
+          letterSpacing: '0.04em',
           animation: `${fadePhrase} 2s ease forwards`,
         }}
       >
@@ -140,6 +59,51 @@ const CyclingText: React.FC<{ color: string }> = ({ color }) => {
     </Box>
   )
 }
+
+/* ── loading skeleton (mirrors the results layout) ──────────── */
+const CardSkeleton: React.FC<{ header?: React.ReactNode; children: React.ReactNode }> = ({ header, children }) => (
+  <Paper sx={{ p: { xs: 2, sm: 2.5 } }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
+      {header ?? <Skeleton variant='rounded' width={120} height={22} sx={{ borderRadius: tileRadius }} />}
+      <Skeleton variant='circular' width={28} height={28} />
+    </Box>
+    {children}
+  </Paper>
+)
+
+const ResultsSkeleton: React.FC<{ phraseColor: string }> = ({ phraseColor }) => (
+  <Box sx={{ ...mainGridSx, animation: `${fadeIn} 0.35s ease both` }} aria-busy='true' aria-live='polite'>
+    <Box sx={columnSx}>
+      <CardSkeleton header={<CyclingText color={phraseColor} />}>
+        <Skeleton variant='rounded' height={28} sx={{ mb: 1.5, borderRadius: tileRadius }} />
+        {Array.from({ length: 8 }, (_, i) => (
+          <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.75 }}>
+            <Skeleton variant='circular' width={28} height={28} sx={{ flexShrink: 0 }} />
+            <Skeleton variant='text' sx={{ flex: 1, fontSize: '0.9rem' }} />
+            <Skeleton variant='text' width={56} sx={{ fontSize: '0.9rem' }} />
+          </Box>
+        ))}
+      </CardSkeleton>
+      <CardSkeleton>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 1.5 }}>
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} variant='rounded' height={64} sx={{ borderRadius: tileRadius }} />
+          ))}
+        </Box>
+      </CardSkeleton>
+    </Box>
+    <Box sx={columnSx}>
+      <CardSkeleton>
+        <Skeleton variant='rounded' height={12} sx={{ mb: 1.2, borderRadius: tileRadius }} />
+        <Skeleton variant='rounded' height={12} sx={{ mb: 1.5, borderRadius: tileRadius }} />
+        <Skeleton variant='rounded' height={44} sx={{ borderRadius: tileRadius }} />
+      </CardSkeleton>
+      <CardSkeleton>
+        <Skeleton variant='rounded' sx={{ width: '100%', height: 'auto', aspectRatio: '3 / 4', borderRadius: tileRadius }} />
+      </CardSkeleton>
+    </Box>
+  </Box>
+)
 
 /* ── main overlay ───────────────────────────────────────────── */
 interface Props {
@@ -151,14 +115,15 @@ interface Props {
 const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const bg = theme.palette.background.paper
   const textPrimary = isDark ? '#cceef0' : DARK
   const textMuted   = isDark ? '#6dbfc4' : '#004d56'
 
   if (!loading && hasData && !error) return null
 
+  if (loading) return <ResultsSkeleton phraseColor={textPrimary} />
+
   return (
-    <Box
+    <Paper
       sx={{
         width: '100%',
         minHeight: { xs: 280, sm: 400 },
@@ -171,12 +136,7 @@ const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
         animation: `${fadeIn} 0.35s ease both`,
       }}
     >
-      {loading ? (
-        <>
-          <RadarLoader bg={bg} />
-          <CyclingText color={textPrimary} />
-        </>
-      ) : error ? (
+      {error ? (
         <Box sx={{ textAlign: 'center' }}>
           <Typography sx={{ fontSize: '2rem', mb: 1 }}>⚠️</Typography>
           <Typography fontFamily='PremierLeagueBold' color='error' fontSize='0.9rem'>
@@ -200,7 +160,7 @@ const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
           </Typography>
         </Box>
       )}
-    </Box>
+    </Paper>
   )
 }
 

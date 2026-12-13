@@ -1,6 +1,7 @@
 import React from 'react'
 import { colors } from 'constants/colors'
 import { cardBorder, cardShadow, radius } from 'constants/theme'
+import { accentGradient, accentTint } from 'components/structure/StatTile'
 
 const BOLD = 'PremierLeagueBold, Arial, sans-serif'
 
@@ -58,5 +59,94 @@ export const exportStyles = (isDarkMode: boolean) => {
     ...extra,
   })
 
-  return { textColor, border, card, tile, cardHeader, th, td }
+  /** Inline mirror of AccentTile. */
+  const accentTile = (
+    accent: string,
+    children: React.ReactNode,
+    extra?: React.CSSProperties,
+    tint?: string,
+  ) => (
+    <div
+      style={tile({
+        position: 'relative',
+        overflow: 'hidden',
+        minWidth: 0,
+        background: accentGradient(tint ?? accentTint(accent, isDarkMode), isDarkMode),
+        border: `1px solid ${border}`,
+        ...extra,
+      })}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          top: -18,
+          right: -18,
+          width: 56,
+          height: 56,
+          borderRadius: '50%',
+          background: accent,
+          opacity: isDarkMode ? 0.12 : 0.16,
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          height: 3,
+          width: '100%',
+          background: `linear-gradient(90deg, ${accent} 0%, transparent 65%)`,
+          opacity: 0.7,
+        }}
+      />
+      {children}
+    </div>
+  )
+
+  /** Inline mirror of CharacterRow (The Sheep, The Gambler, …). */
+  const characterRow = ({
+    icon,
+    label,
+    accent,
+    title,
+    subtitle,
+    value,
+    valueLabel,
+    valueColor,
+  }: {
+    icon: React.ReactNode
+    label: string
+    accent: string
+    title: React.ReactNode
+    subtitle?: React.ReactNode
+    value: React.ReactNode
+    valueLabel: string
+    valueColor?: string
+  }) =>
+    accentTile(
+      accent,
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ flexShrink: 0, display: 'flex' }}>{icon}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: BOLD, fontSize: '0.55rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: accent }}>
+            {label}
+          </div>
+          <div style={{ fontFamily: BOLD, fontSize: '0.8rem', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
+            {title}
+          </div>
+          {subtitle ? (
+            <div style={{ fontSize: '0.64rem', lineHeight: 1.3, opacity: 0.65, overflowWrap: 'anywhere' }}>
+              {subtitle}
+            </div>
+          ) : null}
+        </div>
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <div style={{ fontFamily: BOLD, fontSize: '1.2rem', lineHeight: 1, color: valueColor }}>{value}</div>
+          <div style={{ fontSize: '0.55rem', opacity: 0.65 }}>{valueLabel}</div>
+        </div>
+      </div>,
+      { padding: '8px 10px' },
+    )
+
+  return { textColor, border, card, tile, cardHeader, th, td, accentTile, characterRow }
 }

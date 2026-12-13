@@ -3,7 +3,9 @@ import MuiAppBar, { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar'
 import { Logo } from 'components/structure/Logo'
 import ThemeSwitch from 'components/structure/ThemeSwitch'
 import { colors } from 'constants/colors'
-import { DARK_THEME, LIGHT_THEME } from 'constants/theme'
+import { DARK_THEME, LIGHT_THEME, cardBorder } from 'constants/theme'
+import { PAGE_MAX_WIDTH } from 'constants/layout'
+import { APP_NAME } from 'constants/brand'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import type { TeamData } from 'types/fpl/teams'
@@ -56,12 +58,22 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
 
     return (
         <div>
-            <AppBar position='static' style={{backgroundColor: appBarBGColor}}>
+            <AppBar
+                position='static'
+                elevation={0}
+                style={{backgroundColor: appBarBGColor}}
+                sx={{ borderBottom: `1px solid ${cardBorder.dark}` }}
+            >
                 <Toolbar 
+                    disableGutters
                     sx={{
                         justifyContent: 'space-between',
+                        width: '100%',
+                        maxWidth: PAGE_MAX_WIDTH,
+                        mx: 'auto',
+                        boxSizing: 'border-box',
                         minHeight: { xs: '56px', sm: '64px' },
-                        px: { xs: 1, sm: 2 },
+                        px: { xs: 2, md: 3 },
                         flexWrap: { xs: 'nowrap', sm: 'wrap' },
                         gap: { xs: 0.5, sm: 0 }
                     }}
@@ -87,7 +99,7 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                                 ml: { xs: 1, sm: 1 }
                             }}
                         >
-                            FPL Mini-League Insights
+                            {APP_NAME}
                         </Typography>
                     </Box>
                     <Box 

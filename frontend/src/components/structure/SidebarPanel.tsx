@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Button, Paper, Typography, useTheme } from '@mui/material'
+import { Box, Button, Divider, Paper, Typography, useTheme } from '@mui/material'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData, TeamSummary } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
@@ -38,6 +38,32 @@ const iso2ToFlag = (iso2?: string): string => {
 
 const formatNumber = (n: number): string => new Intl.NumberFormat().format(n)
 
+const Field: React.FC<{ label: string; htmlFor: string; span?: 1 | 2; children: React.ReactNode }> = ({
+  label,
+  htmlFor,
+  span = 1,
+  children,
+}) => (
+  <Box sx={{ gridColumn: `span ${span}`, minWidth: 0 }}>
+    <Typography
+      component='label'
+      htmlFor={htmlFor}
+      fontFamily='PremierLeagueBold'
+      sx={{
+        display: 'block',
+        mb: 0.75,
+        fontSize: '0.7rem',
+        letterSpacing: '0.04em',
+        textTransform: 'uppercase',
+        color: 'text.secondary',
+      }}
+    >
+      {label}
+    </Typography>
+    {children}
+  </Box>
+)
+
 const SidebarPanel: React.FC<SidebarPanelProps> = ({
   userTeamData,
   leagues,
@@ -59,61 +85,49 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const [insightType, setInsightType] = React.useState<InsightType>('preview')
-  const teamInfoContent = userTeamData ? (
-    <>
+
+  const teamHeader = userTeamData ? (
+    <Box sx={{ minWidth: 0 }}>
       <Typography
         variant='h4'
         fontWeight='bold'
         fontFamily='PremierLeagueHeavy'
-        sx={{ fontSize: { xs: '0.875rem', sm: '1.25rem', md: '1.5rem' } }}
+        sx={{ fontSize: { xs: '1.1rem', md: '1.25rem' }, lineHeight: 1.2 }}
       >
         {userTeamData.name} {iso2ToFlag(userTeamData.player_region_iso_code_short)}
       </Typography>
       <Typography
         variant='h6'
         fontFamily='PremierLeagueBold'
-        sx={{ alignItems: 'middle', fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' }, mt: 0.5 }}
+        sx={{ fontSize: { xs: '0.8rem', md: '0.875rem' }, mt: 0.5 }}
       >
         {userTeamData.player_first_name} {userTeamData.player_last_name}{' '}
         <span style={{ opacity: 0.65 }}>| {userTeamData.years_active}y pro</span>
       </Typography>
-      <Typography
-        variant='body1'
-        fontFamily='PremierLeagueRegular'
-        sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' }, mt: 0.75 }}
-      >
-        <b>Season Rank: </b> {formatNumber(userTeamData.summary_overall_rank)}
-      </Typography>
-      <Typography
-        variant='body1'
-        fontFamily='PremierLeagueRegular'
-        sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' } }}
-      >
-        <b>Season Points:</b> {formatNumber(userTeamData.summary_overall_points)}
-      </Typography>
-    </>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.25, mt: 0.75 }}>
+        <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
+          <b>Rank</b> {formatNumber(userTeamData.summary_overall_rank)}
+        </Typography>
+        <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
+          <b>Points</b> {formatNumber(userTeamData.summary_overall_points)}
+        </Typography>
+      </Box>
+    </Box>
   ) : (
-    <Box sx={{ textAlign: 'center', py: 1 }}>
+    <Box sx={{ textAlign: 'center', py: 0.5 }}>
       <Typography
         variant='h6'
         fontFamily='PremierLeagueBold'
-        sx={{ mb: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}
+        sx={{ mb: 0.5, fontSize: { xs: '1rem', sm: '1.1rem' } }}
       >
         No Team Loaded
       </Typography>
       <Typography
         variant='body1'
         fontFamily='PremierLeagueRegular'
-        sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+        sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}
       >
-        Return to the sign-in page to enter your FPL Team ID.
-      </Typography>
-      <Typography
-        variant='body1'
-        fontFamily='PremierLeagueRegular'
-        sx={{ mt: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-      >
-        (or click the website logo)
+        Return to the sign-in page to enter your FPL Team ID (or click the website logo).
       </Typography>
     </Box>
   )
@@ -123,141 +137,84 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       variant='caption'
       fontFamily='PremierLeagueRegular'
       color={isDark ? colors.WHITE : colors.ALMOST_BLACK}
-      sx={{ display: 'block', textAlign: 'center', mt: 0.75, fontSize: { xs: '0.65rem', sm: '0.7rem' } }}
+      sx={{ display: 'block', textAlign: 'center', mt: 1, fontSize: { xs: '0.65rem', sm: '0.7rem' }, opacity: 0.75 }}
     >
       Last updated: {new Date(lastUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at {new Date(lastUpdated).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
     </Typography>
   ) : null
 
-  const handleCalculate = () => {
-    onCalculate(insightType)
-  }
-
-  const calculateButton = (
-    <Box>
-      <Button
-        variant='contained'
-        onClick={handleCalculate}
-        disabled={loading}
-        fullWidth
-        sx={{
-          fontFamily: 'PremierLeagueBold',
-          bgcolor: '#2e7d32',
-          color: '#fff',
-          '&:hover': { bgcolor: '#1b5e20' },
-          fontSize: { xs: '0.875rem', sm: '1rem' },
-          py: { xs: 1, sm: 1.5 },
-        }}
-      >
-        {loading ? 'Loading…' : 'Get Insights'}
-      </Button>
-      {lastUpdatedText}
-    </Box>
-  )
-
-  if (isMobile) {
-    return (
-      <>
-        {/* 10-col grid, 2 equal-height rows */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(10, 1fr)',
-            gridTemplateRows: '1fr 1fr',
-            height: 200,
-            gap: 1,
-            mb: 1,
-            '& > *': { mb: '0 !important', minHeight: 0 },
-            '& .MuiPaper-root': { height: '100%', boxSizing: 'border-box' },
-          }}
-        >
-          {/* Row 1: team | league | GW */}
-          <Box sx={{ gridColumn: 'span 4' }}>
-            <Paper sx={{ p: 1.5, height: '80%', boxSizing: 'border-box', overflow: 'hidden' }}>
-              {teamInfoContent}
-            </Paper>
-          </Box>
-          <Box sx={{ gridColumn: 'span 3' }}>
-            <LeagueSelect
-              leagues={leagues}
-              selectedLeague={selectedLeague}
-              setSelectedLeague={setSelectedLeague}
-              isMobile={isMobile}
-            />
-          </Box>
-          <Box sx={{ gridColumn: 'span 3' }}>
-            <GWSelect
-              gws={gws}
-              selectedGW={selectedGW}
-              setSelectedGW={setSelectedGW}
-              isMobile={isMobile}
-            />
-          </Box>
-
-          {/* Row 2: Type | Exclude Teams */}
-          <Box sx={{ gridColumn: 'span 4' }}>
-            <InsightTypeSelect value={insightType} onChange={setInsightType} isMobile={isMobile} />
-          </Box>
-          <Box sx={{ gridColumn: 'span 6' }}>
-            <ExcludeTeamsAutocomplete
-              excludedTeams={excludedTeams}
-              setExcludedTeams={setExcludedTeams}
-              isMobile={isMobile}
-            />
-          </Box>
-        </Box>
-
-        <ExcludePlayersAutocomplete
-          excludedPlayers={excludedPlayers}
-          setExcludedPlayers={setExcludedPlayers}
-          isMobile={isMobile}
-        />
-
-        {calculateButton}
-      </>
-    )
-  }
-
   return (
-    <>
-      <Paper sx={{ p: 2, mb: 2 }}>{teamInfoContent}</Paper>
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'stretch', mb: 2 }}>
-        <Box sx={{ flex: 1, minWidth: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
+    <Paper
+      component='aside'
+      sx={{
+        p: { xs: 2, sm: 2.5 },
+        alignSelf: 'start',
+        ...(isMobile
+          ? {}
+          : {
+              position: 'sticky',
+              top: theme.spacing(3),
+              maxHeight: `calc(100vh - ${theme.spacing(6)})`,
+              overflowY: 'auto',
+            }),
+      }}
+    >
+      {teamHeader}
+      <Divider sx={{ my: 2 }} />
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
+        <Field label='League' htmlFor='sidebar-league' span={isMobile ? 1 : 2}>
           <LeagueSelect
+            id='sidebar-league'
             leagues={leagues}
             selectedLeague={selectedLeague}
             setSelectedLeague={setSelectedLeague}
-            isMobile={isMobile}
           />
-        </Box>
-        <Box sx={{ flexShrink: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
-          <GWSelect
-            gws={gws}
-            selectedGW={selectedGW}
-            setSelectedGW={setSelectedGW}
-            isMobile={isMobile}
-          />
-        </Box>
-      </Box>
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'stretch', mb: 2 }}>
-        <Box sx={{ flexShrink: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
-          <InsightTypeSelect value={insightType} onChange={setInsightType} isMobile={isMobile} />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0, '& > .MuiPaper-root': { height: '100%', mb: 0, boxSizing: 'border-box' } }}>
+        </Field>
+        <Field label='Gameweek' htmlFor='sidebar-gw'>
+          <GWSelect id='sidebar-gw' gws={gws} selectedGW={selectedGW} setSelectedGW={setSelectedGW} />
+        </Field>
+        <Field label='Type' htmlFor='sidebar-type'>
+          <InsightTypeSelect id='sidebar-type' value={insightType} onChange={setInsightType} />
+        </Field>
+        <Field label='Exclude Teams' htmlFor='sidebar-exclude-teams' span={isMobile ? 1 : 2}>
           <ExcludeTeamsAutocomplete
+            id='sidebar-exclude-teams'
             excludedTeams={excludedTeams}
             setExcludedTeams={setExcludedTeams}
             isMobile={isMobile}
           />
-        </Box>
+        </Field>
+        <Field label='Exclude Players' htmlFor='sidebar-exclude-players' span={2}>
+          <ExcludePlayersAutocomplete
+            id='sidebar-exclude-players'
+            excludedPlayers={excludedPlayers}
+            setExcludedPlayers={setExcludedPlayers}
+            isMobile={isMobile}
+          />
+        </Field>
       </Box>
-      <ExcludePlayersAutocomplete
-        excludedPlayers={excludedPlayers}
-        setExcludedPlayers={setExcludedPlayers}
-        isMobile={isMobile}
-      />
-      <Box sx={{ mt: 1 }}>{calculateButton}</Box>
-    </>
+
+      <Box sx={{ mt: 2.5 }}>
+        <Button
+          variant='contained'
+          size='large'
+          onClick={() => onCalculate(insightType)}
+          disabled={loading}
+          fullWidth
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            bgcolor: '#2e7d32',
+            color: '#fff',
+            '&:hover': { bgcolor: '#1b5e20' },
+            fontSize: { xs: '0.875rem', sm: '1rem' },
+          }}
+        >
+          {loading ? 'Loading…' : 'Get Insights'}
+        </Button>
+        {lastUpdatedText}
+      </Box>
+    </Paper>
   )
 }
 

@@ -17,6 +17,9 @@ export const cardShadow = {
   dark: 'none',
 } as const
 
+/** Raised state for clickable surfaces only; static cards keep `cardShadow`. */
+export const hoverShadow = '0 2px 4px rgba(0,0,0,0.06), 0 12px 28px rgba(0,0,0,0.12)'
+
 export const cardBorder = {
   light: 'rgba(0,0,0,0.08)',
   dark: 'rgba(255,255,255,0.08)',
@@ -51,10 +54,23 @@ const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
           outlined: { borderColor: border, borderRadius: radius.tile },
         },
       },
+      MuiAppBar: {
+        styleOverrides: { root: { borderRadius: 0, border: 0, boxShadow: 'none' } },
+      },
       MuiButton: {
         defaultProps: { disableElevation: true },
         styleOverrides: {
           root: { textTransform: 'none', borderRadius: radius.tile },
+          contained: {
+            transition: base.transitions.create(['transform', 'box-shadow', 'background-color'], {
+              duration: base.transitions.duration.short,
+            }),
+            '&:hover:not(.Mui-disabled)': {
+              transform: 'translateY(-1px)',
+              boxShadow: isDark ? '0 6px 16px rgba(0,0,0,0.45)' : hoverShadow,
+            },
+            '&:active:not(.Mui-disabled)': { transform: 'none' },
+          },
           sizeLarge: { minHeight: 44 },
         },
       },

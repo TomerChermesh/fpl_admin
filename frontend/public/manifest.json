@@ -1,6 +1,7 @@
 {
-  "short_name": "FPL MLD",
-  "name": "FPL Mini-League Data",
+  "short_name": "FPL Admin",
+  "name": "FPL Admin: Insights for Your Mini-Leagues",
+  "description": "Gameweek insights for your FPL mini-leagues.",
   "icons": [
     {
       "src": "favicon.ico",

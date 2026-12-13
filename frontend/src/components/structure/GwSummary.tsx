@@ -10,7 +10,6 @@ import {
   IconButton,
   Tooltip,
   Typography,
-  useMediaQuery,
   useTheme,
 } from '@mui/material'
 import DownloadIcon from '@mui/icons-material/Download'
@@ -24,6 +23,7 @@ import SectionCard from 'components/structure/SectionCard'
 import StatTile from 'components/structure/StatTile'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
+import { columnSx, mainGridSx } from 'constants/layout'
 import { createSummaryImage, saveImage, type ExportImage } from 'utils/exportImage'
 
 interface Props {
@@ -54,7 +54,6 @@ const GwSummaryView: React.FC<Props> = ({
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [exporting, setExporting] = React.useState(false)
   const [preparedImage, setPreparedImage] = React.useState<ExportImage | null>(null)
   const isMobileDevice = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)
@@ -82,8 +81,8 @@ const GwSummaryView: React.FC<Props> = ({
   }
 
   return (
-    <Box sx={{ display: 'flex', gap: 2, flexDirection: isMobile ? 'column' : 'row', alignItems: 'flex-start', width: '100%' }}>
-      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, width: isMobile ? '100%' : 'auto' }}>
+    <Box sx={mainGridSx}>
+      <Box sx={columnSx}>
         <SectionCard
           title="Captains"
           action={
@@ -102,22 +101,13 @@ const GwSummaryView: React.FC<Props> = ({
           <SummaryCaptainsTable captains={captains} totalTeams={totalTeams} />
         </SectionCard>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, width: '100%' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 3 }}>
           <GwPodium leaders={summary.leaders} />
           <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} />
         </Box>
       </Box>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-          width: isMobile ? '100%' : { sm: 340, md: 380, lg: 420 },
-          flexShrink: 0,
-          minWidth: 0,
-        }}
-      >
+      <Box sx={columnSx}>
         <SectionCard title={`GW ${gameweek} Scores`}>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
             {tiles(summary).map((tile) => (

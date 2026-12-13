@@ -4,6 +4,7 @@ import StarIcon from '@mui/icons-material/Star'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import HistoryIcon from '@mui/icons-material/History'
 import { colors } from 'constants/colors'
+import { APP_TAGLINE } from 'constants/brand'
 import React from 'react'
 import { useTheme } from '@mui/material'
 import LoginCard from 'components/structure/LoginCard'
@@ -23,12 +24,12 @@ const FEATURES = [
   {
     icon: <SwapHorizIcon />,
     title: 'GW Transfers Analytics',
-    description: 'Get various details and insights about the transfers made by your mini-league members.',
+    description: 'Get various details and insights about the transfers made by the members of your mini-leagues.',
   },
   {
     icon: <HistoryIcon />,
     title: 'History Insights',
-    description: 'Get insights for every gameweek of your mini-league this season.',
+    description: 'Get insights for every gameweek of your mini-leagues this season.',
   },
 ]
 
@@ -61,16 +62,16 @@ const SignInSide: React.FC = () => {
             mb: 0.75,
           }}
         >
-          FPL Mini-League{' '}
+          FPL{' '}
           <Box component='span' sx={{ color: colors.WHITE }}>
-            Insights
+            Admin
           </Box>
         </Typography>
         <Typography
           fontFamily='PremierLeagueBold'
           sx={{ fontSize: { xs: '0.9rem', sm: '1rem' }, color: isDark ? colors.MOONSTONE : colors.ALMOST_BLACK, }}
         >
-          Get your FPL mini-leagues gameweek insights easily
+          {APP_TAGLINE}
         </Typography>
       </Box>
 

@@ -8,6 +8,7 @@ import type { GwSummary, InterestScore, LeagueTemplate, TemplatinessStats } from
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { domToBlob } from 'modern-screenshot'
 import { colors } from 'constants/colors'
+import { APP_NAME } from 'constants/brand'
 import { shirtImageSrc } from 'utils/shirtSrc'
 
 interface ExportData {
@@ -84,7 +85,7 @@ export const saveImage = async (
 
   if (useNativeShare && supportsFileShare(image)) {
     try {
-      await navigatorWithShare.share!({ files: [image], title: filename })
+      await navigatorWithShare.share!({ files: [image], title: `${APP_NAME} · ${filename.replace(/\.png$/, '')}` })
       return
     } catch (error) {
       // Closing the share sheet is expected; in that case no fallback is needed.
@@ -120,6 +121,13 @@ export const createLeagueInsightsImage = async (data: ExportData): Promise<Expor
       const tid = row.player?.team ?? 0
       const isGk = Number(row.player?.element_type) === 1
       addShirt(tid, isGk)
+    }
+
+    for (const p of [
+      ...(data.transferStats?.most_transferred_in?.players ?? []),
+      ...(data.transferStats?.most_transferred_out?.players ?? []),
+    ]) {
+      addShirt(p.team_id)
     }
 
     container.style.position = 'fixed'
@@ -169,7 +177,7 @@ export const createLeagueInsightsImage = async (data: ExportData): Promise<Expor
       type: 'image/png',
     })
 
-    const filename = `FPL_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}.png`
+    const filename = `FPL_Admin_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}.png`
     root.unmount()
     return { blob: image, filename }
   } finally {
@@ -245,7 +253,7 @@ export const createSummaryImage = async (data: SummaryExportData): Promise<Expor
       backgroundColor: bgColor,
       type: 'image/png',
     })
-    const filename = `FPL_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}_Summary.png`
+    const filename = `FPL_Admin_${data.leagueName.replace(/[^a-z0-9]/gi, '_')}_GW${data.gameweek}_Summary.png`
     root.unmount()
     return { blob: image, filename }
   } finally {
