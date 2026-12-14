@@ -11,10 +11,22 @@ interface Props {
   value: React.ReactNode
   valueLabel: string
   valueColor?: string
+  /** Lines the subtitle may wrap onto before it is clamped with an ellipsis */
+  subtitleLines?: number
 }
 
 /** One "character" of the gameweek (The Sheep, The Gambler, …): icon, who, and the number that earned it. */
-const CharacterRow: React.FC<Props> = ({ icon, label, accent, title, subtitle, value, valueLabel, valueColor }) => (
+const CharacterRow: React.FC<Props> = ({
+  icon,
+  label,
+  accent,
+  title,
+  subtitle,
+  value,
+  valueLabel,
+  valueColor,
+  subtitleLines = 1,
+}) => (
   <AccentTile accent={accent} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25 }}>
     <Box sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -50,7 +62,9 @@ const CharacterRow: React.FC<Props> = ({ icon, label, accent, title, subtitle, v
             opacity: 0.65,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
+            ...(subtitleLines > 1
+              ? { display: '-webkit-box', WebkitLineClamp: subtitleLines, WebkitBoxOrient: 'vertical', lineHeight: 1.3 }
+              : { whiteSpace: 'nowrap' }),
           }}
         >
           {subtitle}

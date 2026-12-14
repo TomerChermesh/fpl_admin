@@ -25,26 +25,21 @@ const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
 
 const PlayersTitle: React.FC<{ players: TransferHighlightPlayer[] }> = ({ players }) => {
   if (!players.length) return <>—</>
-  const [first, ...rest] = players
+  const names = players.map((p) => p.web_name).join(' / ')
   return (
     <Box
       component="span"
-      title={players.map((p) => p.web_name).join(', ')}
+      title={names}
       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, maxWidth: '100%', verticalAlign: 'middle' }}
     >
       <Box
         component="img"
-        src={shirtImageSrc(first.team_id)}
+        src={shirtImageSrc(players[0].team_id)}
         alt=""
         sx={{ width: 16, height: 20, objectFit: 'contain', flexShrink: 0 }}
       />
       <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {first.web_name}
-        {rest.length ? (
-          <Box component="span" sx={{ fontFamily: 'PremierLeagueRegular', opacity: 0.65 }}>
-            {' '}+{rest.length}
-          </Box>
-        ) : null}
+        {names}
       </Box>
     </Box>
   )
@@ -63,8 +58,8 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
 
   const dealer = stats.most_gw_transfers
   const hit = stats.biggest_hit
-  const moveSubtitle = (count: number, verb: string) =>
-    leagueSize ? `${verb} by ${Math.round((count / leagueSize) * 100)}%` : `${verb} by ${teamLabel(count)}`
+  const moveSubtitle = (count: number, verb: string, tied: boolean) =>
+    `${verb} by ${leagueSize ? `${Math.round((count / leagueSize) * 100)}%` : teamLabel(count)}${tied ? ' each' : ''}`
 
   const characters: { key: string; node: React.ReactNode }[] = []
   if (dealer?.count > 0) {
@@ -79,55 +74,6 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
           subtitle={dealer.manager_name || 'Busiest in the market'}
           value={dealer.count}
           valueLabel={dealer.count === 1 ? 'transfer' : 'transfers'}
-        />
-      ),
-    })
-  }
-  if (hit && hit.points > 0) {
-    characters.push({
-      key: 'gambler',
-      node: (
-        <CharacterRow
-          icon={<GamblerIcon size={44} />}
-          label="The Gambler"
-          accent={CHARACTER_ACCENT.gambler}
-          title={hit.entry_name || '—'}
-          subtitle={hit.manager_name || 'Biggest hit this GW'}
-          value={`-${hit.points}`}
-          valueColor={colors.CARMINE_RED}
-          valueLabel="pts hit"
-        />
-      ),
-    })
-  }
-  if (stats.most_transferred_in?.count > 0) {
-    characters.push({
-      key: 'bandwagon',
-      node: (
-        <CharacterRow
-          icon={<BandwagonIcon size={44} />}
-          label="The Bandwagon"
-          accent={CHARACTER_ACCENT.bandwagon}
-          title={<PlayersTitle players={stats.most_transferred_in.players} />}
-          subtitle={moveSubtitle(stats.most_transferred_in.count, 'Brought in')}
-          value={stats.most_transferred_in.count}
-          valueLabel="in"
-        />
-      ),
-    })
-  }
-  if (stats.most_transferred_out?.count > 0) {
-    characters.push({
-      key: 'door',
-      node: (
-        <CharacterRow
-          icon={<ShownTheDoorIcon size={44} />}
-          label="Shown the Door"
-          accent={CHARACTER_ACCENT.door}
-          title={<PlayersTitle players={stats.most_transferred_out.players} />}
-          subtitle={moveSubtitle(stats.most_transferred_out.count, 'Sold')}
-          value={stats.most_transferred_out.count}
-          valueLabel="out"
         />
       ),
     })
@@ -150,27 +96,77 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
       />
     ),
   })
-  if (pointsBurned > 0) {
+  if (stats.most_transferred_in?.count > 0) {
     characters.push({
-      key: 'taxes',
+      key: 'bandwagon',
       node: (
         <CharacterRow
-          icon={<TaxBillIcon size={44} />}
-          label="Tax Season"
-          accent={CHARACTER_ACCENT.taxes}
-          title={`${teamLabel(stats.penalties_count)} paid up`}
-          subtitle={
-            leagueSize
-              ? `${Math.round(stats.penalties_pct)}% · avg. -${formatDecimal(pointsBurned / stats.penalties_count)} each`
-              : `Avg. -${formatDecimal(pointsBurned / stats.penalties_count)} each`
-          }
-          value={`-${pointsBurned}`}
-          valueColor={colors.CARMINE_RED}
-          valueLabel="total pts burned"
+          icon={<BandwagonIcon size={44} />}
+          label="The Bandwagon"
+          accent={CHARACTER_ACCENT.bandwagon}
+          title={<PlayersTitle players={stats.most_transferred_in.players} />}
+          subtitle={moveSubtitle(stats.most_transferred_in.count, 'Brought in', stats.most_transferred_in.players.length > 1)}
+          value={stats.most_transferred_in.count}
+          valueLabel="in"
         />
       ),
     })
   }
+  if (stats.most_transferred_out?.count > 0) {
+    characters.push({
+      key: 'door',
+      node: (
+        <CharacterRow
+          icon={<ShownTheDoorIcon size={44} />}
+          label="Shown the Door"
+          accent={CHARACTER_ACCENT.door}
+          title={<PlayersTitle players={stats.most_transferred_out.players} />}
+          subtitle={moveSubtitle(stats.most_transferred_out.count, 'Sold', stats.most_transferred_out.players.length > 1)}
+          value={stats.most_transferred_out.count}
+          valueLabel="out"
+        />
+      ),
+    })
+  }
+  const hasHit = !!hit && hit.points > 0
+  characters.push({
+    key: 'gambler',
+    node: (
+      <CharacterRow
+        icon={<GamblerIcon size={44} />}
+        label="The Gambler"
+        accent={CHARACTER_ACCENT.gambler}
+        title={hasHit ? hit.entry_name || '—' : 'Nobody gambled'}
+        subtitle={hasHit ? hit.manager_name || 'Biggest hit this GW' : 'No hits taken this GW'}
+        value={hasHit ? `-${hit.points}` : 0}
+        valueColor={hasHit ? colors.CARMINE_RED : undefined}
+        valueLabel="pts hit"
+      />
+    ),
+  })
+  const taxed = pointsBurned > 0 && stats.penalties_count > 0
+  const avgTax = taxed ? formatDecimal(pointsBurned / stats.penalties_count) : ''
+  characters.push({
+    key: 'taxes',
+    node: (
+      <CharacterRow
+        icon={<TaxBillIcon size={44} />}
+        label="Tax Season"
+        accent={CHARACTER_ACCENT.taxes}
+        title={taxed ? `${teamLabel(stats.penalties_count)} paid up` : 'Tax-free week'}
+        subtitle={
+          !taxed
+            ? 'No points burned this GW'
+            : leagueSize
+              ? `${Math.round(stats.penalties_pct)}% · avg. -${avgTax} each`
+              : `Avg. -${avgTax} each`
+        }
+        value={taxed ? `-${pointsBurned}` : 0}
+        valueColor={taxed ? colors.CARMINE_RED : undefined}
+        valueLabel="total pts burned"
+      />
+    ),
+  })
 
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 1.5 }}>

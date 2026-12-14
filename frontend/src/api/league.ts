@@ -66,12 +66,34 @@ export interface GwSummaryTeam {
   points: number
 }
 
+export interface GwTransferMove {
+  in: string
+  in_points: number
+  out: string
+  out_points: number
+}
+
+/** `points` is the net: bought players' points minus sold players' points, minus the hit */
+export interface GwTransferVerdict extends GwSummaryTeam {
+  hit: number
+  moves: GwTransferMove[]
+  /** Set when the moves came from a Wildcard or Free Hit */
+  chip?: 'wildcard' | 'freehit' | null
+}
+
 export interface GwSummary {
   leaders: GwSummaryTeam[]
   /** Fewest points left on the bench */
   bench_gaffer: GwSummaryTeam | null
   /** Most points left on the bench; null when nobody benched any points */
   bench_sheep: GwSummaryTeam | null
+  /** Best transfer net this GW; null when nobody gained. Missing on summaries cached before it existed. */
+  transfer_hero?: GwTransferVerdict | null
+  /** Worst transfer net this GW; null when nobody lost */
+  transfer_flop?: GwTransferVerdict | null
+  worst_team?: GwSummaryTeam
+  /** Every team's GW score, ascending */
+  scores?: number[]
   best: number
   worst: number
   median: number

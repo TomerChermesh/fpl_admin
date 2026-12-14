@@ -9,22 +9,24 @@ import {
   Button,
   IconButton,
   Tooltip,
-  Typography,
   useTheme,
 } from '@mui/material'
 import DownloadIcon from '@mui/icons-material/Download'
 import type { Captain } from 'types/fpl/elements'
 import type { GwSummary as GwSummaryData, LeagueTemplate, TemplatinessStats } from 'api/league'
-import GwPodium from 'components/structure/GwPodium'
 import BenchWarmers from 'components/structure/BenchWarmers'
 import SummaryCaptainsTable from 'components/structure/SummaryCaptainsTable'
 import LeagueTemplateCard from 'components/structure/LeagueTemplateCard'
 import SectionCard from 'components/structure/SectionCard'
-import StatTile from 'components/structure/StatTile'
-import { formatDecimal } from 'utils/numbers'
+import GwScoresCard from 'components/structure/GwScoresCard'
+import TransferVerdicts from 'components/structure/TransferVerdicts'
 import { colors } from 'constants/colors'
 import { columnSx, mainGridSx } from 'constants/layout'
 import { createSummaryImage, saveImage, type ExportImage } from 'utils/exportImage'
+
+// Below lg the two columns dissolve into the single-column grid so `order` can interleave their cards.
+const stackedColumnSx = { ...columnSx, display: { xs: 'contents', lg: 'flex' } }
+const mobileOrder = (order: number) => ({ order: { xs: order, lg: 0 } })
 
 interface Props {
   leagueName: string
@@ -35,13 +37,6 @@ interface Props {
   leagueTemplate?: LeagueTemplate | null
   templatiness?: TemplatinessStats | null
 }
-
-const tiles = (summary: GwSummaryData) => [
-  { label: 'Best Score', value: String(summary.best) },
-  { label: 'Worst Score', value: String(summary.worst) },
-  { label: 'Median', value: formatDecimal(summary.median) },
-  { label: 'Avg', value: formatDecimal(summary.avg) },
-]
 
 const GwSummaryView: React.FC<Props> = ({
   leagueName,
@@ -82,8 +77,9 @@ const GwSummaryView: React.FC<Props> = ({
 
   return (
     <Box sx={mainGridSx}>
-      <Box sx={columnSx}>
+      <Box sx={stackedColumnSx}>
         <SectionCard
+          sx={mobileOrder(1)}
           title="Captains"
           action={
             <Tooltip title="Download as Image">
@@ -101,45 +97,37 @@ const GwSummaryView: React.FC<Props> = ({
           <SummaryCaptainsTable captains={captains} totalTeams={totalTeams} />
         </SectionCard>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 3 }}>
-          <GwPodium leaders={summary.leaders} />
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+            gap: 3,
+            ...mobileOrder(3),
+          }}
+        >
           <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} />
+          {summary.transfer_hero !== undefined ? (
+            <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} />
+          ) : null}
         </Box>
       </Box>
 
-      <Box sx={columnSx}>
-        <SectionCard title={`GW ${gameweek} Scores`}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
-            {tiles(summary).map((tile) => (
-              <StatTile key={tile.label} sx={{ px: 1.5, py: 1 }}>
-                <Typography
-                  sx={{
-                    fontFamily: 'PremierLeagueBold',
-                    fontSize: '0.56rem',
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                    opacity: 0.6,
-                  }}
-                >
-                  {tile.label}
-                </Typography>
-                <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1.1rem', sm: '1.25rem' }, lineHeight: 1.15 }}>
-                  {tile.value}
-                </Typography>
-              </StatTile>
-            ))}
-          </Box>
-        </SectionCard>
+      <Box sx={stackedColumnSx}>
+        <Box sx={mobileOrder(2)}>
+          <GwScoresCard gameweek={gameweek} summary={summary} />
+        </Box>
 
-        <LeagueTemplateCard
-          template={leagueTemplate ?? null}
-          templatiness={templatiness ?? null}
-          totalTeams={totalTeams}
-          compact
-          showGwPoints
-          templateGwPoints={summary.template_gw_points}
-          leagueAvgPoints={summary.avg}
-        />
+        <Box sx={mobileOrder(4)}>
+          <LeagueTemplateCard
+            template={leagueTemplate ?? null}
+            templatiness={templatiness ?? null}
+            totalTeams={totalTeams}
+            compact
+            showGwPoints
+            templateGwPoints={summary.template_gw_points}
+            leagueAvgPoints={summary.avg}
+          />
+        </Box>
       </Box>
 
       <Dialog open={Boolean(preparedImage)} onClose={() => !exporting && setPreparedImage(null)}>

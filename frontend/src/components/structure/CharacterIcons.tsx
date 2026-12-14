@@ -11,7 +11,49 @@ export const CHARACTER_ACCENT = {
   door: '#E65100',
   saver: '#D81B60',
   taxes: '#6A1B9A',
+  oracle: '#3949AB',
+  ownGoal: '#D84315',
 } as const
+
+const sparkle = (x: number, y: number, s: number) =>
+  `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`
+
+/** Best transfer net — saw it coming. */
+export const OracleIcon: React.FC<IconProps> = ({ size = 44 }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M15 37 h18 l3.5 6 h-25 z" fill="#8d6e63" />
+    <rect x="10" y="42" width="28" height="3.5" rx="1.75" fill="#6d4c41" />
+    <circle cx="24" cy="21" r="16" fill="#3949AB" />
+    <circle cx="24" cy="21" r="12.5" fill="#7986CB" opacity="0.55" />
+    <ellipse cx="17.5" cy="13.5" rx="4.5" ry="2.6" fill="#fff" opacity="0.6" transform="rotate(-35 17.5 13.5)" />
+    <path d={sparkle(28, 23, 5)} fill="#FFF59D" />
+    <path d={sparkle(20, 28, 2.8)} fill="#FFF59D" />
+    <path d={sparkle(31, 13, 2.2)} fill="#fff" />
+  </svg>
+)
+
+const NET_X = [10, 14, 18, 22, 26, 30, 34, 38]
+const NET_Y = [18, 22, 26, 30, 34]
+
+/** Worst transfer net — put it in your own net. */
+export const OwnGoalIcon: React.FC<IconProps> = ({ size = 44 }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <rect x="2" y="39" width="44" height="3" rx="1.5" fill="#66bb6a" />
+    <rect x="6" y="14" width="36" height="25" fill="rgba(144,164,174,0.18)" />
+    {NET_X.map((x) => (
+      <line key={`v${x}`} x1={x} y1="14" x2={x} y2="39" stroke="#90a4ae" strokeWidth="0.8" />
+    ))}
+    {NET_Y.map((y) => (
+      <line key={`h${y}`} x1="6" y1={y} x2="42" y2={y} stroke="#90a4ae" strokeWidth="0.8" />
+    ))}
+    <path d="M5 40 V13 H43 V40" fill="none" stroke="#455a64" strokeWidth="4" strokeLinejoin="round" />
+    <path d="M5 40 V13 H43 V40" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinejoin="round" />
+    <circle cx="31" cy="32" r="6.5" fill="#ffffff" stroke="#263238" strokeWidth="1.3" />
+    <path d="M31 29 l2.6 1.9 -1 3 h-3.2 l-1 -3 z" fill="#263238" />
+    <rect x="1" y="2" width="19" height="11" rx="3.5" fill="#D84315" />
+    <text x="10.5" y="10.6" fontSize="7.5" fontWeight="700" fill="#ffffff" textAnchor="middle" fontFamily="Arial, sans-serif">OG</text>
+  </svg>
+)
 
 const WOOL: Array<[number, number, number]> = [
   [14, 17, 7.5],

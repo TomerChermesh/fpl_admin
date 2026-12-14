@@ -294,20 +294,19 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
 
             const dealer = transferStats.most_gw_transfers
             const hit = transferStats.biggest_hit
-            const moveSubtitle = (count: number, verb: string) =>
-              leagueSize ? `${verb} by ${Math.round((count / leagueSize) * 100)}%` : `${verb} by ${teamLabel(count)}`
+            const hasHit = !!hit && hit.points > 0
+            const taxed = pointsBurned > 0 && transferStats.penalties_count > 0
+            const moveSubtitle = (count: number, verb: string, tied: boolean) =>
+              `${verb} by ${leagueSize ? `${Math.round((count / leagueSize) * 100)}%` : teamLabel(count)}${tied ? ' each' : ''}`
             const playersTitle = (players: TransferHighlightPlayer[]) => {
               if (!players.length) return '—'
-              const [first, ...rest] = players
+              const first = players[0]
               return (
                 <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 5, maxWidth: '100%' }}>
                   {shirtImages[first.team_id] ? (
                     <img src={shirtImages[first.team_id]} alt="" style={{ width: 14, height: 18, objectFit: 'contain', flexShrink: 0 }} />
                   ) : null}
-                  <span style={{ overflowWrap: 'anywhere' }}>
-                    {first.web_name}
-                    {rest.length ? <span style={{ opacity: 0.65 }}> +{rest.length}</span> : null}
-                  </span>
+                  <span style={{ overflowWrap: 'anywhere' }}>{players.map((p) => p.web_name).join(' / ')}</span>
                 </span>
               )
             }
@@ -323,40 +322,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                     valueLabel: dealer.count === 1 ? 'transfer' : 'transfers',
                   })
                 : null,
-              hit && hit.points > 0
-                ? characterRow({
-                    icon: <GamblerIcon size={36} />,
-                    label: 'The Gambler',
-                    accent: CHARACTER_ACCENT.gambler,
-                    title: hit.entry_name || '—',
-                    subtitle: hit.manager_name || 'Biggest hit this GW',
-                    value: `-${hit.points}`,
-                    valueColor: colors.CARMINE_RED,
-                    valueLabel: 'pts hit',
-                  })
-                : null,
-              transferStats.most_transferred_in?.count > 0
-                ? characterRow({
-                    icon: <BandwagonIcon size={36} />,
-                    label: 'The Bandwagon',
-                    accent: CHARACTER_ACCENT.bandwagon,
-                    title: playersTitle(transferStats.most_transferred_in.players),
-                    subtitle: moveSubtitle(transferStats.most_transferred_in.count, 'Brought in'),
-                    value: transferStats.most_transferred_in.count,
-                    valueLabel: 'in',
-                  })
-                : null,
-              transferStats.most_transferred_out?.count > 0
-                ? characterRow({
-                    icon: <ShownTheDoorIcon size={36} />,
-                    label: 'Shown the Door',
-                    accent: CHARACTER_ACCENT.door,
-                    title: playersTitle(transferStats.most_transferred_out.players),
-                    subtitle: moveSubtitle(transferStats.most_transferred_out.count, 'Sold'),
-                    value: transferStats.most_transferred_out.count,
-                    valueLabel: 'out',
-                  })
-                : null,
               characterRow({
                 icon: <PiggyBankIcon size={36} />,
                 label: 'The Piggy Bank',
@@ -368,18 +333,50 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                 value: transferStats.save_transfer_count,
                 valueLabel: transferStats.save_transfer_count === 1 ? 'team' : 'teams',
               }),
-              pointsBurned > 0
+              transferStats.most_transferred_in?.count > 0
                 ? characterRow({
-                    icon: <TaxBillIcon size={36} />,
-                    label: 'Tax Season',
-                    accent: CHARACTER_ACCENT.taxes,
-                    title: `${teamLabel(transferStats.penalties_count)} paid up`,
-                    subtitle: `${leagueSize ? `${Math.round(transferStats.penalties_pct)}% · ` : ''}avg. -${formatDecimal(pointsBurned / transferStats.penalties_count)} each`,
-                    value: `-${pointsBurned}`,
-                    valueColor: colors.CARMINE_RED,
-                    valueLabel: 'total pts burned',
+                    icon: <BandwagonIcon size={36} />,
+                    label: 'The Bandwagon',
+                    accent: CHARACTER_ACCENT.bandwagon,
+                    title: playersTitle(transferStats.most_transferred_in.players),
+                    subtitle: moveSubtitle(transferStats.most_transferred_in.count, 'Brought in', transferStats.most_transferred_in.players.length > 1),
+                    value: transferStats.most_transferred_in.count,
+                    valueLabel: 'in',
                   })
                 : null,
+              transferStats.most_transferred_out?.count > 0
+                ? characterRow({
+                    icon: <ShownTheDoorIcon size={36} />,
+                    label: 'Shown the Door',
+                    accent: CHARACTER_ACCENT.door,
+                    title: playersTitle(transferStats.most_transferred_out.players),
+                    subtitle: moveSubtitle(transferStats.most_transferred_out.count, 'Sold', transferStats.most_transferred_out.players.length > 1),
+                    value: transferStats.most_transferred_out.count,
+                    valueLabel: 'out',
+                  })
+                : null,
+              characterRow({
+                icon: <GamblerIcon size={36} />,
+                label: 'The Gambler',
+                accent: CHARACTER_ACCENT.gambler,
+                title: hasHit ? hit.entry_name || '—' : 'Nobody gambled',
+                subtitle: hasHit ? hit.manager_name || 'Biggest hit this GW' : 'No hits taken this GW',
+                value: hasHit ? `-${hit.points}` : 0,
+                valueColor: hasHit ? colors.CARMINE_RED : undefined,
+                valueLabel: 'pts hit',
+              }),
+              characterRow({
+                icon: <TaxBillIcon size={36} />,
+                label: 'Tax Season',
+                accent: CHARACTER_ACCENT.taxes,
+                title: taxed ? `${teamLabel(transferStats.penalties_count)} paid up` : 'Tax-free week',
+                subtitle: taxed
+                  ? `${leagueSize ? `${Math.round(transferStats.penalties_pct)}% · ` : ''}avg. -${formatDecimal(pointsBurned / transferStats.penalties_count)} each`
+                  : 'No points burned this GW',
+                value: taxed ? `-${pointsBurned}` : 0,
+                valueColor: taxed ? colors.CARMINE_RED : undefined,
+                valueLabel: 'total pts burned',
+              }),
             ].filter(Boolean)
 
             return (

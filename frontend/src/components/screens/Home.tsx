@@ -23,6 +23,7 @@ import type { ClassicLeague } from '../../types/fpl/leagues'
 import {
   buildCacheKey,
   buildSummaryCacheKey,
+  clearUserInsightsCache,
   getCachedInsights,
   getCachedSummary,
   setCachedInsights,
@@ -79,6 +80,23 @@ const Home: React.FC = () => {
   }, [])
 
   React.useEffect(() => () => cancelInFlightFetch(), [cancelInFlightFetch])
+
+  const handleClearCache = React.useCallback(() => {
+    if (!userTeamData) return
+    cancelInFlightFetch()
+    clearUserInsightsCache(userTeamData.id)
+    setCaptains([])
+    setChips([])
+    setTransferStats(null)
+    setInterest(null)
+    setError('')
+    setLastUpdated(null)
+    setFromCache(false)
+    setCaptainMultiplierTotal(0)
+    setLeagueTemplate(null)
+    setTemplatinessStats(null)
+    setSummaryResult(null)
+  }, [userTeamData, cancelInFlightFetch])
 
   const applyCachedInsights = React.useCallback((cached: CachedInsights) => {
     setCaptains(cached.captains)
@@ -318,6 +336,7 @@ const Home: React.FC = () => {
             excludedTeams={excludedTeams}
             setExcludedTeams={setExcludedTeams}
             onCalculate={handleCalculate}
+            onClearCache={handleClearCache}
             isMobile={isMobile}
             loading={loading}
             lastUpdated={lastUpdated}

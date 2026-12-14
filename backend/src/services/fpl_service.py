@@ -972,8 +972,9 @@ class FPLService:
         gw_number: int,
         captains: List[Dict[str, Any]],
         league_template: Dict[str, Any],
+        transfers_by_entry: Optional[Dict[int, Tuple[List[int], List[int]]]] = None,
     ) -> Optional[Dict[str, Any]]:
-        """GW scores, podium, bench points, and template XI points for the summary view."""
+        """GW scores, podium, bench points, transfer verdicts and template XI points for the summary view."""
         if not results:
             return None
         live_points = self._event_live_points(gw_number)
@@ -1002,6 +1003,35 @@ class FPLService:
                     bench += element_points
             return played - int(history.get('event_transfers_cost') or 0), bench
 
+        def element_points(element_id: int) -> int:
+            return live_points.get(element_id, 0)
+
+        def transfer_verdict(entry_id: int) -> Optional[Dict[str, Any]]:
+            """Points of players bought minus players sold, minus the hit. None when no transfers."""
+            ins, outs = (transfers_by_entry or {}).get(entry_id) or ([], [])
+            if not ins or not live_points:
+                return None
+            entry_data = picks_by_entry.get(entry_id) or {}
+            history = entry_data.get('entry_history') or {}
+            hit = int(history.get('event_transfers_cost') or 0)
+            chip = entry_data.get('active_chip')
+            moves = [
+                {
+                    'in': self.get_player_name(i),
+                    'in_points': element_points(i),
+                    'out': self.get_player_name(o),
+                    'out_points': element_points(o),
+                }
+                for i, o in zip(ins, outs)
+            ]
+            gained = sum(m['in_points'] - m['out_points'] for m in moves)
+            return {
+                'net': gained - hit,
+                'hit': hit,
+                'moves': moves,
+                'chip': chip if chip in ('wildcard', 'freehit') else None,
+            }
+
         teams: List[Dict[str, Any]] = []
         for team in results:
             entry_id = int(team.get('entry') or 0)
@@ -1012,6 +1042,7 @@ class FPLService:
                 'manager_name': team.get('player_name') or '',
                 'points': points,
                 'bench_points': bench_points,
+                'transfers': transfer_verdict(entry_id),
             })
         if not teams:
             return None
@@ -1050,6 +1081,34 @@ class FPLService:
         bench_gaffer = bench_entry(gaffer)
         bench_sheep = bench_entry(sheep) if int(sheep['bench_points']) > 0 else None
 
+        def verdict_entry(pick_best: bool) -> Optional[Dict[str, Any]]:
+            """Best (or worst) transfer net; ties collapse to 'N Teams'. None unless net is > 0 (or < 0)."""
+            movers = [t for t in teams if t['transfers'] is not None]
+            if not movers:
+                return None
+            pick = max if pick_best else min
+            target = int(pick(t['transfers']['net'] for t in movers))
+            if (pick_best and target <= 0) or (not pick_best and target >= 0):
+                return None
+            top = [t for t in movers if int(t['transfers']['net']) == target]
+            if len(top) > 1:
+                return {
+                    'entry': 0, 'entry_name': f'{len(top)} Teams', 'manager_name': '',
+                    'points': target, 'hit': 0, 'moves': [], 'chip': None,
+                }
+            team = top[0]
+            return {
+                'entry': team['entry'],
+                'entry_name': team['entry_name'],
+                'manager_name': team['manager_name'],
+                'points': target,
+                'hit': team['transfers']['hit'],
+                'moves': team['transfers']['moves'],
+                'chip': team['transfers']['chip'],
+            }
+
+        worst_team = min(teams, key=lambda team: (int(team['points']), str(team['entry_name']).lower()))
+
         template_points = 0
         for row in league_template.get('players') or []:
             player = row.get('player') or {}
@@ -1065,6 +1124,15 @@ class FPLService:
             'leaders': leaders,
             'bench_gaffer': bench_gaffer,
             'bench_sheep': bench_sheep,
+            'transfer_hero': verdict_entry(True),
+            'transfer_flop': verdict_entry(False),
+            'worst_team': {
+                'entry': worst_team['entry'],
+                'entry_name': worst_team['entry_name'],
+                'manager_name': worst_team['manager_name'],
+                'points': worst_team['points'],
+            },
+            'scores': ordered,
             'best': max(scores),
             'worst': min(scores),
             'median': round(median, 1),
@@ -1168,8 +1236,13 @@ class FPLService:
         )
         league_template = self.build_league_template_xi(starts_counts, total_teams)
         self._mark_template_captain(league_template, captains)
+        transfers_by_entry: Dict[int, Tuple[List[int], List[int]]] = {}
+        with ThreadPoolExecutor(max_workers=min(12, max(1, len(entry_ids)))) as pool:
+            futures = {pool.submit(self._gw_transfer_element_ids, eid, gw_number): eid for eid in entry_ids}
+            for fut in as_completed(futures):
+                transfers_by_entry[futures[fut]] = fut.result()
         gw_summary = self.build_gw_summary(
-            results, picks_by_entry, gw_number, captains, league_template
+            results, picks_by_entry, gw_number, captains, league_template, transfers_by_entry
         )
 
         elapsed = (time.time() - start) * 1000

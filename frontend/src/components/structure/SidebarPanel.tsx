@@ -1,5 +1,6 @@
 import React from 'react'
 import { Box, Button, Divider, Paper, Typography, useTheme } from '@mui/material'
+import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData, TeamSummary } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'
@@ -23,6 +24,7 @@ interface SidebarPanelProps {
   excludedTeams: TeamSummary[]
   setExcludedTeams: (teams: TeamSummary[]) => void
   onCalculate: (mode: InsightType) => void
+  onClearCache: () => void
   isMobile: boolean
   loading?: boolean
   lastUpdated: number | null
@@ -77,6 +79,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   excludedTeams,
   setExcludedTeams,
   onCalculate,
+  onClearCache,
   isMobile,
   loading = false,
   lastUpdated,
@@ -213,6 +216,23 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           {loading ? 'Loading…' : 'Get Insights'}
         </Button>
         {lastUpdatedText}
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.75 }}>
+          <Button
+            size='small'
+            onClick={onClearCache}
+            disabled={loading || !userTeamData}
+            startIcon={<DeleteSweepOutlinedIcon sx={{ fontSize: '1rem !important' }} />}
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: '0.72rem',
+              textTransform: 'none',
+              color: 'text.secondary',
+              '&:hover': { color: 'text.primary' },
+            }}
+          >
+            Clear cached data
+          </Button>
+        </Box>
       </Box>
     </Paper>
   )
