@@ -9,6 +9,7 @@ import GWSelect from 'components/structure/GWSelect'
 import InsightTypeSelect, { type InsightType } from 'components/structure/InsightTypeSelect'
 import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
 import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
+import BuyMeCoffeeButton from './BuyMeCoffeeButton'
 import { colors } from 'constants/colors'
 
 interface SidebarPanelProps {
@@ -234,6 +235,9 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           </Button>
         </Box>
       </Box>
+
+      <Divider sx={{ my: 2 }} />
+      <BuyMeCoffeeButton />
     </Paper>
   )
 }
