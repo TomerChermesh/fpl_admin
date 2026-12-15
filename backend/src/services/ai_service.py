@@ -294,7 +294,7 @@ def _build_fallback_summary(
         if triple > 0 and len(sentences) < 2:
             if phase == 'opener':
                 sentences.append(
-                    f"Triple Captain on GW1, maximum risk before a single Premier League result is in."
+                    "Triple Captain on GW1, maximum risk before a single Premier League result is in."
                 )
             else:
                 sentences.append(
@@ -478,7 +478,6 @@ def generate_gw_interest_score(
         if transfers
         else '- No transfer data'
     )
-    transfer_act = _transfer_activity(transfers, total_teams)
 
     if not os.getenv('OPENAI_API_KEY', '').strip():
         return compute_interest_score_fallback(

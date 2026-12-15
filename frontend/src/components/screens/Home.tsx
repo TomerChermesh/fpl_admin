@@ -120,10 +120,12 @@ const Home: React.FC = () => {
     }
   }, [])
 
+  const selectedLeagueId = selectedLeague?.id
+
   useEffect(() => {
     cancelInFlightFetch()
 
-    if (!selectedLeague || !selectedGW || !userTeamData) {
+    if (selectedLeagueId == null || !selectedGW || !userTeamData) {
       setCaptains([])
       setChips([])
       setTransferStats(null)
@@ -141,7 +143,7 @@ const Home: React.FC = () => {
     }
     const excludedIds = excludedPlayers.map(p => p.id)
     const excludedTeamIds = excludedTeams.map(t => t.id)
-    const cacheKeyArgs = [userTeamData.id, Number(selectedLeague.id), Number(selectedGW), excludedIds, excludedTeamIds] as const
+    const cacheKeyArgs = [userTeamData.id, Number(selectedLeagueId), Number(selectedGW), excludedIds, excludedTeamIds] as const
     const cacheKey = buildCacheKey(...cacheKeyArgs)
     setSummaryResult(getCachedSummary(buildSummaryCacheKey(...cacheKeyArgs)))
     const cached = getCachedInsights(cacheKey)
@@ -171,7 +173,7 @@ const Home: React.FC = () => {
       setTemplatinessStats(null)
       setLeagueTotalTeams(0)
     }
-  }, [selectedLeague?.id, selectedGW, userTeamData, applyCachedInsights, excludedPlayers, excludedTeams, cancelInFlightFetch])
+  }, [selectedLeagueId, selectedGW, userTeamData, applyCachedInsights, excludedPlayers, excludedTeams, cancelInFlightFetch])
 
   const handleCalculate = (mode: InsightType) => {
     setViewMode(mode)

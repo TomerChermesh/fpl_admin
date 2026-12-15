@@ -97,6 +97,14 @@ const CaptainsGrid: React.FC<Props> = ({
     () => resolveLeagueTeamCount(totalTeams, captains),
     [totalTeams, captains],
   )
+  const multTotal = React.useMemo(() => {
+    if (captainMultiplierTotal && captainMultiplierTotal > 0) {
+      return captainMultiplierTotal
+    }
+    const fromRows = captains.reduce((a, c) => a + (c.multiplier_sum ?? 0), 0)
+    if (fromRows > 0) return fromRows
+    return captains.reduce((a, c) => a + c.count, 0) * 2
+  }, [captainMultiplierTotal, captains])
   const gwLabel = gameweek ?? '—'
 
   const handleExport = async () => {
@@ -206,15 +214,6 @@ const CaptainsGrid: React.FC<Props> = ({
     backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.02)',
   }
 
-  const multTotal = React.useMemo(() => {
-    if (captainMultiplierTotal && captainMultiplierTotal > 0) {
-      return captainMultiplierTotal
-    }
-    const fromRows = captains.reduce((a, c) => a + (c.multiplier_sum ?? 0), 0)
-    if (fromRows > 0) return fromRows
-    return captains.reduce((a, c) => a + c.count, 0) * 2
-  }, [captainMultiplierTotal, captains])
-
   return (
     <Box
       sx={{
@@ -273,7 +272,6 @@ const CaptainsGrid: React.FC<Props> = ({
               const expanded = expandedId === id
               const leaguePctNum = captainPct(c.count, totalTeams, captains)
               const leaguePct = formatDecimal(leaguePctNum)
-              const captainedFraction = leagueSize ? `${c.count}/${leagueSize}` : '—'
               const startsCount = typeof c.starts_league_count === 'number' ? c.starts_league_count : null
               const startsPctBackend =
                 typeof c.starts_league_pct === 'number' ? c.starts_league_pct : null

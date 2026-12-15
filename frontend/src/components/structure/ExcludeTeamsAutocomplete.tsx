@@ -4,11 +4,9 @@ import {
   Box,
   Checkbox,
   Chip,
-  IconButton,
   TextField,
   Typography,
 } from '@mui/material'
-import CloseIcon from '@mui/icons-material/Close'
 import type { TeamSummary } from 'types/fpl/teams'
 import { getTeams } from 'api/league'
 import { shirtImageSrc } from 'utils/shirtSrc'
