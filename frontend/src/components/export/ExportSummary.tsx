@@ -15,6 +15,7 @@ import {
 } from 'components/structure/CharacterIcons'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
+import { pageBackground } from 'constants/theme'
 import { exportStyles } from 'components/export/exportStyles'
 
 interface Props {
@@ -126,6 +127,7 @@ const ExportSummary: React.FC<Props> = ({
       style={{
         width: 1100,
         backgroundColor: bgColor,
+        backgroundImage: isDarkMode ? pageBackground.dark : pageBackground.light,
         padding: '36px 40px 40px',
         fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
         color: textColor,

@@ -21,7 +21,7 @@ import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
-import { radius } from 'constants/theme'
+import { pageBackground, radius } from 'constants/theme'
 import { exportStyles } from 'components/export/exportStyles'
 
 interface ExportPreviewProps {
@@ -127,6 +127,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
       style={{
         width: '1100px',
         backgroundColor: bgColor,
+        backgroundImage: isDarkMode ? pageBackground.dark : pageBackground.light,
         padding: '36px 40px 40px',
         fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
         color: textColor,
