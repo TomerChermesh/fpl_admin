@@ -25,6 +25,21 @@ export const cardBorder = {
   dark: 'rgba(255,255,255,0.08)',
 } as const
 
+/**
+ * Mowed-pitch page background: a soft diagonal gradient with faint vertical stripes,
+ * matching the README banner (docs/banner.svg). Stripes are 40px wide on an 80px repeat.
+ */
+const pitchBackground = (from: string, to: string, stripe: string): string =>
+  [
+    `repeating-linear-gradient(90deg, ${stripe} 0 40px, transparent 40px 80px)`,
+    `linear-gradient(135deg, ${from}, ${to})`,
+  ].join(', ')
+
+export const pageBackground = {
+  light: pitchBackground('#3bbac0', '#2a9ea4', 'rgba(255,255,255,0.045)'),
+  dark: pitchBackground(colors.RICH_BLACK, colors.ALMOST_BLACK, 'rgba(255,255,255,0.025)'),
+} as const
+
 const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
   const isDark = mode === 'dark'
   const base = createTheme({
@@ -38,6 +53,14 @@ const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
 
   const overrides: ThemeOptions = {
     components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: {
+            backgroundColor: backgroundDefault,
+            backgroundImage: isDark ? pageBackground.dark : pageBackground.light,
+          },
+        },
+      },
       MuiPaper: {
         defaultProps: { elevation: 0 },
         styleOverrides: {
