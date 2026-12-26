@@ -64,12 +64,12 @@ const LoginCard: React.FC = () => {
       try {
         if (mode === 'id') {
           const id = parseInt(query.trim(), 10)
-          if (isNaN(id)) { setError('Enter a valid number'); return }
+          if (isNaN(id)) { setError('A team ID is numbers only'); return }
           const team: TeamData = await getTeamData(id, controller.signal)
           if (team?.id) {
             setResults([{ entry: team.id, entry_name: team.name, player_name: `${team.player_first_name} ${team.player_last_name}` }])
           } else {
-            setError('Team not found')
+            setError('No team found with that ID')
           }
         } else {
           if (query.trim().length < 2) return
@@ -82,11 +82,11 @@ const LoginCard: React.FC = () => {
         else if (mode === 'name' && isMongoUnavailableError(e)) {
           setError('Team name search is unavailable right now. Please sign in with your Team ID.')
         }
-        else if (e?.response?.status === 404) setError('Team not found')
+        else if (e?.response?.status === 404) setError(mode === 'id' ? 'No team found with that ID' : 'No teams found')
         else if (e?.response?.status >= 500 || e?.code === 'ERR_NETWORK' || e?.code === 'ECONNABORTED') {
-          setError('Server is starting up, please try again in a few seconds')
+          setError('The server is starting up. Try again in a few seconds.')
         }
-        else setError('Something went wrong')
+        else setError("Couldn't look up that team. Try again.")
       } finally {
         setSearching(false)
       }
@@ -116,20 +116,17 @@ const LoginCard: React.FC = () => {
       redirect(navigate, generalRoutes.HOME)
     } catch (e: any) {
       if (e?.response?.status >= 500 || e?.code === 'ERR_NETWORK' || e?.code === 'ECONNABORTED') {
-        setError('Server is starting up, please try again in a few seconds')
+        setError('The server is starting up. Try again in a few seconds.')
       } else {
-        setError('Failed to sign in')
+        setError("Couldn't open that team. Try again.")
       }
     } finally { setLoggingIn(false) }
   }
 
   return (
     <Paper
-      elevation={8}
       sx={{
-        flex: 1,
-        borderRadius: 3,
-        p: { xs: 3, sm: 4 },
+        p: { xs: 2.5, sm: 3 },
         display: 'flex',
         flexDirection: 'column',
         backgroundImage: 'none',
@@ -139,11 +136,12 @@ const LoginCard: React.FC = () => {
       <Typography
         fontFamily='PremierLeagueBold'
         component='h2'
-        sx={{ color: isDark ? colors.WHITE : colors.ALMOST_BLACK, textAlign: 'center', mb: 2.5, fontSize: '1.35rem' }}
+        sx={{ color: isDark ? colors.WHITE : colors.ALMOST_BLACK, mb: 2, fontSize: '1.15rem' }}
       >
-        Access Your Mini-Leagues
+        {mode === 'id' ? 'Enter your team ID' : 'Find your team'}
       </Typography>
 
+      {NAME_SEARCH_AVAILABLE && (
       <ToggleButtonGroup value={mode} exclusive onChange={handleModeChange} size='medium' sx={{ mb: 2.5, width: '100%' }}>
         {(['id', 'name'] as Mode[]).map(m => {
           const unavailable = m === 'name' && !NAME_SEARCH_AVAILABLE
@@ -171,13 +169,14 @@ const LoginCard: React.FC = () => {
           )
         })}
       </ToggleButtonGroup>
+      )}
 
       <Box sx={{ width: '100%', position: 'relative' }}>
         <TextField
           key={mode}
           fullWidth
           autoFocus
-          label={mode === 'id' ? 'Enter your Team ID' : 'Enter your team or manager name'}
+          label={mode === 'id' ? 'Team ID' : 'Team or manager name'}
           value={query}
           onChange={e => setQuery(e.target.value)}
           inputProps={mode === 'id' ? { inputMode: 'numeric', pattern: '[0-9]*' } : {}}
@@ -204,32 +203,29 @@ const LoginCard: React.FC = () => {
         )}
       </Box>
 
-      <Box sx={{ minHeight: 24, mt: 0.75 }}>
-        <Typography fontFamily='PremierLeagueRegular' fontSize='0.8rem' color='error'>
-          {error}
-        </Typography>
+      {/* Help sits right under the field; the error line below keeps a fixed height so the card never resizes */}
+      <Box sx={{ mt: 1.25 }}>
+        {mode === 'id' && (
+          <Typography fontFamily='PremierLeagueRegular' fontSize='0.85rem' color='text.secondary'>
+            It's the number in your Points page address.{' '}
+            <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={isDark ? colors.MOONSTONE : colors.RICH_BLACK} fontFamily='PremierLeagueBold'>
+              How to find it
+            </Link>
+          </Typography>
+        )}
+        {mode === 'name' && (
+          <Typography fontFamily='PremierLeagueRegular' fontSize='0.75rem' color='text.secondary'>
+            Team Name search is available on the following regions: <b>Israel</b>.
+            <br />
+            If name search is unavailable, sign in with your Team ID instead.
+          </Typography>
+        )}
       </Box>
 
-      {/* Push footer to bottom and lock its height so the card never resizes */}
-      <Box sx={{ mt: 'auto' }}>
-        <Divider sx={{ my: 2 }} />
-        <Box sx={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {mode === 'id' && (
-            <Typography fontFamily='PremierLeagueBold' fontSize='0.8rem' color='text.secondary' align='center'>
-              Can't find your Team ID?{' '}
-              <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={colors.MOONSTONE}>
-                Find it here
-              </Link>
-            </Typography>
-          )}
-          {mode === 'name' && (
-            <Typography fontFamily='PremierLeagueRegular' fontSize='0.75rem' color='text.secondary' align='center'>
-              Team Name search is available on the following regions: <b>Israel</b>.
-              <br />
-              If name search is unavailable, sign in with your Team ID instead.
-            </Typography>
-          )}
-        </Box>
+      <Box sx={{ minHeight: 22, mt: 0.75 }} aria-live='polite'>
+        <Typography fontFamily='PremierLeagueBold' fontSize='0.85rem' color='error'>
+          {error}
+        </Typography>
       </Box>
     </Paper>
   )
