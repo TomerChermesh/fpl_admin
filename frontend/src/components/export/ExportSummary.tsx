@@ -206,7 +206,7 @@ const ExportSummary: React.FC<Props> = ({
           </div>
 
           <div style={card()}>
-            {cardHeader('GW Leaders')}
+            {cardHeader('Top three this gameweek')}
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10, minHeight: 150 }}>
               {slots.map(({ place, team }) => (
                 <div key={team.entry} style={{ flex: 1, maxWidth: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0 }}>
