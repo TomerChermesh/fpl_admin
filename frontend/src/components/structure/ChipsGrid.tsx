@@ -30,15 +30,15 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         field: 'chipLabel',
         headerName: 'Chip',
         // Flexible widths: the card sits in the narrow side column, so fixed widths overflowed
-        flex: 1.2,
-        minWidth: 96,
+        flex: 1.4,
+        minWidth: 120,
         align: 'left',
         headerAlign: 'left',
         renderCell: (params) => {
           const icon = CHIP_ICON[params.row.chip as ChipType]
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              {icon && <img src={icon} alt={params.value} style={{ width: isMobile ? 16 : 24, height: isMobile ? 16 : 24, objectFit: 'contain' }} />}
+              {icon && <img src={icon} alt={params.value} style={{ width: isMobile ? 16 : 20, height: isMobile ? 16 : 20, objectFit: 'contain' }} />}
               <span style={{ fontFamily: 'PremierLeagueBold', fontSize: isMobile ? '0.75rem' : '0.875rem' }}>{params.value}</span>
             </Box>
           )
@@ -47,8 +47,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'count',
         headerName: 'Used',
-        flex: 0.9,
-        minWidth: 84,
+        flex: 0.8,
+        minWidth: 72,
         align: 'center',
         headerAlign: 'center',
         type: 'number',
@@ -58,9 +58,9 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     },
     {
         field: 'percentage',
-        headerName: 'Used %',
-        flex: 0.9,
-        minWidth: 76,
+        headerName: '%',
+        flex: 0.7,
+        minWidth: 58,
         align: 'center',
         headerAlign: 'center',
         type: 'number',
@@ -81,6 +81,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
               fontFamily: 'PremierLeagueRegular',
               fontSize: isMobile ? '0.75rem' : '0.875rem',
             },
+            // Tighter cell padding so the three columns fit the narrow side column
+            '& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader': { px: 1 },
             '& .MuiDataGrid-root': {
               fontSize: isMobile ? '0.75rem' : '0.875rem',
             },
