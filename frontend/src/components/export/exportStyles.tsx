@@ -1,6 +1,8 @@
 import React from 'react'
 import { colors } from 'constants/colors'
-import { cardBorder, cardShadow, radius } from 'constants/theme'
+import { cardBorder, cardShadow, radius, readableAccent } from 'constants/theme'
+import { APP_NAME, APP_URL } from 'constants/brand'
+import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { accentGradient, accentTint } from 'components/structure/StatTile'
 
 const BOLD = 'PremierLeagueBold, Arial, sans-serif'
@@ -126,7 +128,7 @@ export const exportStyles = (isDarkMode: boolean) => {
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flexShrink: 0, display: 'flex' }}>{icon}</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: BOLD, fontSize: '0.66rem', color: accent }}>
+          <div style={{ fontFamily: BOLD, fontSize: '0.66rem', color: readableAccent(accent, isDarkMode) }}>
             {label}
           </div>
           <div style={{ fontFamily: BOLD, fontSize: '0.8rem', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
@@ -146,5 +148,49 @@ export const exportStyles = (isDarkMode: boolean) => {
       { padding: '8px 10px' },
     )
 
-  return { textColor, border, card, tile, cardHeader, th, td, accentTile, characterRow }
+  /** Page header: league name and what the image shows, left-aligned like the app. */
+  const pageHeader = (leagueName: string, subtitle: string) => (
+    <div style={{ marginBottom: 24 }}>
+      <h1 style={{ margin: 0, fontSize: 32, fontFamily: BOLD, color: textColor, lineHeight: 1.15 }}>{leagueName}</h1>
+      <h2 style={{ margin: '6px 0 0', fontSize: 18, fontFamily: 'PremierLeagueRegular, Arial, sans-serif', color: textColor, fontWeight: 'normal' }}>
+        {subtitle}
+      </h2>
+    </div>
+  )
+
+  /** Credit line at the bottom of every export: full-strength logo, app name and address. */
+  const signature = (
+    <div
+      style={{
+        marginTop: 24,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 16,
+        color: textColor,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: '50%',
+            backgroundColor: colors.ALMOST_BLACK,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 7,
+            boxSizing: 'border-box',
+          }}
+        >
+          <img src={FPL_CHERMESH_LOGO} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+        </div>
+        <span style={{ fontFamily: BOLD, fontSize: 16 }}>{APP_NAME}</span>
+      </div>
+      <span style={{ fontFamily: BOLD, fontSize: 16 }}>{APP_URL}</span>
+    </div>
+  )
+
+  return { textColor, border, card, tile, cardHeader, th, td, accentTile, characterRow, pageHeader, signature }
 }

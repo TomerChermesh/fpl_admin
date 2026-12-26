@@ -367,7 +367,7 @@ const Home: React.FC = () => {
             />
           ) : (
             <Box sx={mainGridSx}>
-              {/* LEFT — captains + chips (matches export) */}
+              {/* LEFT — captains + transfers (matches export) */}
               <Box sx={columnSx}>
                 <SectionCard
                   title='Captains'
@@ -403,16 +403,12 @@ const Home: React.FC = () => {
                   />
                 </SectionCard>
 
-                <SectionCard title='Chips'>
-                  <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
-                </SectionCard>
-
                 <SectionCard title='Transfers'>
                   <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} />
                 </SectionCard>
               </Box>
 
-              {/* RIGHT — interest score + pitch (matches export) */}
+              {/* RIGHT — interest score, pitch, chips (matches export) */}
               <Box sx={columnSx}>
                 <InterestScoreCard interest={interest} loading={loading} />
 
@@ -422,6 +418,10 @@ const Home: React.FC = () => {
                   totalTeams={effectiveTotalTeams}
                   compact
                 />
+
+                <SectionCard title='Chips'>
+                  <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
+                </SectionCard>
               </Box>
             </Box>
           )}
