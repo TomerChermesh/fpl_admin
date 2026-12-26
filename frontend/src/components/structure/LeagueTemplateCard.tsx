@@ -280,10 +280,8 @@ const LeagueTemplateCard: React.FC<Props> = ({
       <Typography
         sx={{
           fontFamily: 'PremierLeagueBold',
-          fontSize: compact ? '0.4rem' : '0.44rem',
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          opacity: 0.65,
+          fontSize: compact ? '0.5rem' : '0.56rem',
+          opacity: 0.75,
           lineHeight: 1.2,
           textAlign: 'center',
           color: isDark ? '#fff' : 'inherit',
@@ -326,10 +324,8 @@ const LeagueTemplateCard: React.FC<Props> = ({
         <Typography
           sx={{
             fontFamily: 'PremierLeagueBold',
-            fontSize: compact ? '0.4rem' : '0.44rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            opacity: 0.65,
+            fontSize: compact ? '0.5rem' : '0.56rem',
+            opacity: 0.75,
             lineHeight: 1.2,
             textAlign: 'center',
             color: isDark ? '#fff' : 'inherit',

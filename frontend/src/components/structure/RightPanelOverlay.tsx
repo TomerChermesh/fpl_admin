@@ -49,8 +49,7 @@ const CyclingText: React.FC<{ color: string }> = ({ color }) => {
         fontFamily='PremierLeagueBold'
         sx={{
           color,
-          fontSize: '0.85rem',
-          letterSpacing: '0.04em',
+          fontSize: '0.9rem',
           animation: `${fadePhrase} 2s ease forwards`,
         }}
       >
@@ -148,15 +147,15 @@ const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
           <Box sx={{ opacity: 0.18, fontSize: '3.5rem', lineHeight: 1, userSelect: 'none' }}>⚽</Box>
           <Typography
             fontFamily='PremierLeagueBold'
-            sx={{ color: textPrimary, opacity: 0.45, fontSize: '1rem', letterSpacing: '0.05em' }}
+            sx={{ color: textPrimary, fontSize: '1.1rem' }}
           >
-            No data yet
+            No report yet
           </Typography>
           <Typography
             fontFamily='PremierLeagueRegular'
-            sx={{ color: textMuted, opacity: 0.45, fontSize: '0.78rem' }}
+            sx={{ color: textMuted, fontSize: '0.9rem', maxWidth: 320 }}
           >
-            Select a league & gameweek, then hit Get Insights
+            Pick a league and a gameweek, then select Get insights.
           </Typography>
         </Box>
       )}

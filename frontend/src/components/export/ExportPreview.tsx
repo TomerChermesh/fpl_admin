@@ -108,7 +108,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
             style={{
               fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
               fontSize: '0.65rem',
-              fontStyle: 'italic',
               opacity: 0.8,
               lineHeight: '1.35',
               margin: 0,
@@ -402,9 +401,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                     <div
                       style={{
                         fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-                        fontSize: '0.58rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.06em',
+                        fontSize: '0.68rem',
                         opacity: 0.65,
                         marginBottom: 8,
                       }}

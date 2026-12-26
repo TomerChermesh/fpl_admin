@@ -12,6 +12,18 @@ export const radius = {
   pill: 999,
 } as const
 
+/**
+ * Small label beside or above a value (tile captions, chart markers, field labels).
+ * Sentence case at a readable size, no tracking: spread uppercase made these hard to read.
+ */
+export const smallLabelSx = {
+  fontFamily: 'PremierLeagueBold',
+  fontSize: '0.72rem',
+  lineHeight: 1.2,
+  letterSpacing: 0,
+  textTransform: 'none',
+} as const
+
 export const cardShadow = {
   light: '0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)',
   dark: 'none',
@@ -167,9 +179,8 @@ const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
         styleOverrides: {
           root: { borderBottom: `1px solid ${border}` },
           head: {
-            fontSize: '0.7rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
+            fontFamily: 'PremierLeagueBold',
+            fontSize: '0.8rem',
             color: base.palette.text.secondary,
           },
         },

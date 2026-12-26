@@ -41,10 +41,8 @@ export const exportStyles = (isDarkMode: boolean) => {
     padding: '5px 8px',
     textAlign: 'left',
     fontFamily: BOLD,
-    fontSize: '0.62rem',
+    fontSize: '0.7rem',
     fontWeight: 500,
-    textTransform: 'uppercase',
-    letterSpacing: '0.06em',
     color: isDarkMode ? 'rgba(255,255,255,0.6)' : 'rgba(0,34,41,0.6)',
     borderBottom: `1px solid ${border}`,
     whiteSpace: 'nowrap',
@@ -128,7 +126,7 @@ export const exportStyles = (isDarkMode: boolean) => {
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flexShrink: 0, display: 'flex' }}>{icon}</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: BOLD, fontSize: '0.55rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: accent }}>
+          <div style={{ fontFamily: BOLD, fontSize: '0.66rem', color: accent }}>
             {label}
           </div>
           <div style={{ fontFamily: BOLD, fontSize: '0.8rem', lineHeight: 1.25, overflowWrap: 'anywhere' }}>

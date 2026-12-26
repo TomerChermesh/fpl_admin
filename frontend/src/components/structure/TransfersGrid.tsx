@@ -3,6 +3,7 @@ import { Box, Skeleton, Typography, useMediaQuery, useTheme } from '@mui/materia
 import type { LeagueTransferStats, TransferHighlightPlayer } from 'types/fpl/transfers'
 import { formatDecimal } from '../../utils/numbers'
 import { colors } from 'constants/colors'
+import { smallLabelSx } from 'constants/theme'
 import { shirtImageSrc } from 'utils/shirtSrc'
 
 interface Props {
@@ -149,7 +150,7 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
     },
     {
       key: 'pen',
-      title: 'Took Points deduction',
+      title: 'Took a points hit',
       right: stats.penalties_count,
       center: ( <Typography
             fontFamily='PremierLeagueBold'
@@ -261,10 +262,8 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
                 zIndex: 1,
                 flex: { xs: '0 0 40%', sm: '0 0 35%' },
                 minWidth: 0,
-                fontFamily: 'PremierLeagueBold',
-                fontSize: isMobile ? '0.58rem' : '0.63rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
+                ...smallLabelSx,
+                fontSize: isMobile ? '0.72rem' : '0.78rem',
                 color: 'text.secondary',
                 lineHeight: 1,
                 pr: 1.5

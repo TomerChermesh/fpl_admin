@@ -53,7 +53,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
       action={<InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />}
     >
       <MetricRow
-        label="Captain Diversity"
+        label="Captain diversity"
         value={interest.captain_diversity}
         color={getScoreColor(interest.captain_diversity * 10)}
       />
@@ -63,12 +63,12 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         color={getScoreColor(interest.differentials_captains * 10)}
       />
       <MetricRow
-        label="Chip Activity"
+        label="Chip activity"
         value={interest.chips_usability}
         color={getScoreColor(interest.chips_usability * 10)}
       />
       <MetricRow
-        label="Transfer Activity"
+        label="Transfer activity"
         value={interest.transfer_activity ?? 0}
         color={getScoreColor((interest.transfer_activity ?? 0) * 10)}
       />
@@ -84,10 +84,9 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
         <Typography
           sx={{
             fontFamily: 'PremierLeagueRegular',
-            fontSize: '0.78rem',
+            fontSize: '0.85rem',
             lineHeight: 1.55,
-            fontStyle: 'italic',
-            opacity: 0.78,
+            opacity: 0.88,
           }}
         >
           {interest.summary}

@@ -232,9 +232,7 @@ const ExportTemplatePitch: React.FC<Props> = ({
       <span
         style={{
           fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-          fontSize: embedded ? '0.38rem' : '0.42rem',
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
+          fontSize: embedded ? '0.46rem' : '0.5rem',
           opacity: 0.65,
           textAlign: 'center',
           color: isDarkMode ? '#fff' : textColor,
@@ -275,9 +273,7 @@ const ExportTemplatePitch: React.FC<Props> = ({
         <span
           style={{
             fontFamily: 'PremierLeagueBold, Arial, sans-serif',
-            fontSize: embedded ? '0.38rem' : '0.42rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
+            fontSize: embedded ? '0.46rem' : '0.5rem',
             opacity: 0.65,
             textAlign: 'center',
             color: isDarkMode ? '#fff' : textColor,
