@@ -19,7 +19,6 @@ import { formatDecimal } from 'utils/numbers'
 import { captainPct, resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 import ExportTemplatePitch from 'components/export/ExportTemplatePitch'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
-import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
 import { pageBackground, radius } from 'constants/theme'
 import { exportStyles } from 'components/export/exportStyles'
@@ -61,7 +60,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
 
   const bgColor       = isDarkMode ? colors.RICH_BLACK  : colors.MOONSTONE
   const borderColor   = isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(224,224,224,1)'
-  const { textColor, card, tile, cardHeader, th, td, characterRow } = exportStyles(isDarkMode)
+  const { textColor, card, tile, cardHeader, th, td, characterRow, pageHeader, signature } = exportStyles(isDarkMode)
 
   const thStyle = (extra?: React.CSSProperties): React.CSSProperties => th({ padding: '5px 10px', ...extra })
 
@@ -82,9 +81,9 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
   const interestDetailsCard = interest && interestScoreColor && interestCfg ? (() => {
     const xfer = interest.transfer_activity ?? 0
     const metrics = [
-      { label: 'Capt. Diversity', value: Math.round(interest.captain_diversity * 10), color: getScoreColor(interest.captain_diversity * 10) },
+      { label: 'Captain diversity', value: Math.round(interest.captain_diversity * 10), color: getScoreColor(interest.captain_diversity * 10) },
       { label: 'Differentials', value: Math.round(interest.differentials_captains * 10), color: getScoreColor(interest.differentials_captains * 10) },
-      { label: 'Chip Activity', value: Math.round(interest.chips_usability * 10), color: getScoreColor(interest.chips_usability * 10) },
+      { label: 'Chip activity', value: Math.round(interest.chips_usability * 10), color: getScoreColor(interest.chips_usability * 10) },
       { label: 'Transfers', value: Math.round(xfer * 10), color: getScoreColor(xfer * 10) },
     ]
     return (
@@ -93,7 +92,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
           {metrics.map(({ label, value, color: c }) => (
             <div key={label} style={{ textAlign: 'center', flex: 1 }}>
-              <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.52rem', opacity: 0.6, marginBottom: 2, lineHeight: 1.15 }}>{label}</div>
+              <div style={{ fontFamily: 'PremierLeagueRegular, Arial, sans-serif', fontSize: '0.68rem', opacity: 0.75, marginBottom: 3, lineHeight: 1.15 }}>{label}</div>
               <div style={{ fontFamily: 'PremierLeagueBold, Arial, sans-serif', fontSize: '0.8rem', color: c }}>{value}</div>
             </div>
           ))}
@@ -135,47 +134,12 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         position: 'relative',
       }}
     >
-      {/* ── Header row: logo | centered title ── */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '48px 1fr 48px',
-          gap: 12,
-          alignItems: 'start',
-          marginBottom: 28,
-        }}
-      >
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            backgroundColor: colors.ALMOST_BLACK,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 10,
-            boxSizing: 'border-box',
-            opacity: 0.7,
-          }}
-        >
-          <img src={FPL_CHERMESH_LOGO} alt="FPL Chermesh Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-        </div>
+      {pageHeader(leagueName, `GW ${gameweek} preview`)}
 
-        <div style={{ textAlign: 'center', alignSelf: 'center' }}>
-          <h1 style={{ margin: 0, fontSize: '32px', fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, lineHeight: 1.2 }}>
-            {leagueName}
-          </h1>
-          <h2 style={{ margin: '8px 0 0', fontSize: '18px', fontFamily: 'PremierLeagueRegular, Arial, sans-serif', color: textColor, fontWeight: 'normal' }}>
-            GW {gameweek} Preview
-          </h2>
-        </div>
-      </div>
-
-      {/* Two columns: tables left | interest + pitch right */}
+      {/* Two columns: captains + transfers left | interest, pitch and chips right (keeps both columns about the same height) */}
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
 
-        {/* LEFT — tables only */}
+        {/* LEFT — captains + transfers */}
         <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={card()}>
             {cardHeader('Captains')}
@@ -234,56 +198,6 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
                 })}
               </tbody>
             </table>
-          </div>
-
-          <div style={card()}>
-            {cardHeader('Chips')}
-            {sortedChips.length === 0 ? (
-              <div
-                style={{
-                  fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
-                  fontSize: '0.8rem',
-                  color: textColor,
-                  opacity: 0.75,
-                  padding: '2px 2px 4px',
-                }}
-              >
-                No team activated a chip this GW
-              </div>
-            ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', tableLayout: 'fixed' }}>
-                <colgroup>
-                  <col style={{ width: '52%' }} />
-                  <col style={{ width: '24%' }} />
-                  <col style={{ width: '24%' }} />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th style={thStyle({ padding: '5px 8px' })}>Chip</th>
-                    <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used</th>
-                    <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used %</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedChips.map((ch, i) => {
-                    const pct = leagueSize ? formatDecimal((ch.count / leagueSize) * 100) : 0
-                    const cell = i === sortedChips.length - 1 ? lastRowTd : tdStyle
-                    return (
-                      <tr key={ch.chip}>
-                        <td style={cell(true, { padding: '4px 8px' })}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            {CHIP_ICON[ch.chip] && <img src={CHIP_ICON[ch.chip]} alt="" style={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }} />}
-                            {CHIP_LABEL[ch.chip]}
-                          </div>
-                        </td>
-                        <td style={cell(true, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{ch.count}</td>
-                        <td style={cell(false, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{pct}%</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            )}
           </div>
 
           {transferStats ? (() => {
@@ -449,7 +363,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
           })() : null}
         </div>
 
-        {/* RIGHT — interest details + pitch */}
+        {/* RIGHT — interest details, pitch, chips */}
         <div style={{ width: PITCH_COL_W, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {interestDetailsCard}
 
@@ -466,9 +380,61 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
               />
             </div>
           ) : null}
+
+          <div style={card()}>
+            {cardHeader('Chips')}
+            {sortedChips.length === 0 ? (
+              <div
+                style={{
+                  fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
+                  fontSize: '0.8rem',
+                  color: textColor,
+                  opacity: 0.75,
+                  padding: '2px 2px 4px',
+                }}
+              >
+                No team activated a chip this GW
+              </div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', tableLayout: 'fixed' }}>
+                <colgroup>
+                  <col style={{ width: '52%' }} />
+                  <col style={{ width: '24%' }} />
+                  <col style={{ width: '24%' }} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th style={thStyle({ padding: '5px 8px' })}>Chip</th>
+                    <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used</th>
+                    <th style={thStyle({ textAlign: 'center', padding: '5px 10px', whiteSpace: 'nowrap' })}>Used %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedChips.map((ch, i) => {
+                    const pct = leagueSize ? formatDecimal((ch.count / leagueSize) * 100) : 0
+                    const cell = i === sortedChips.length - 1 ? lastRowTd : tdStyle
+                    return (
+                      <tr key={ch.chip}>
+                        <td style={cell(true, { padding: '4px 8px' })}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            {CHIP_ICON[ch.chip] && <img src={CHIP_ICON[ch.chip]} alt="" style={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }} />}
+                            {CHIP_LABEL[ch.chip]}
+                          </div>
+                        </td>
+                        <td style={cell(true, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{ch.count}</td>
+                        <td style={cell(false, { textAlign: 'center', padding: '4px 10px', whiteSpace: 'nowrap' })}>{pct}%</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
 
       </div>
+
+      {signature}
     </div>
   )
 }

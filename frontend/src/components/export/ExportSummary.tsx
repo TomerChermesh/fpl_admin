@@ -13,7 +13,6 @@ import {
   OwnGoalIcon,
   SheepIcon,
 } from 'components/structure/CharacterIcons'
-import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { colors } from 'constants/colors'
 import { pageBackground } from 'constants/theme'
 import { exportStyles } from 'components/export/exportStyles'
@@ -53,7 +52,7 @@ const ExportSummary: React.FC<Props> = ({
 }) => {
   const bgColor = isDarkMode ? colors.RICH_BLACK : colors.MOONSTONE
   const borderColor = isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(224,224,224,1)'
-  const { textColor, card, cardHeader, th, td, accentTile, characterRow } = exportStyles(isDarkMode)
+  const { textColor, card, cardHeader, th, td, accentTile, characterRow, pageHeader, signature } = exportStyles(isDarkMode)
   const leagueSize = resolveLeagueTeamCount(totalTeams, captains)
   const rankedCaptains = [...captains]
     .filter((captain) => captain.player.id > 0)
@@ -133,17 +132,7 @@ const ExportSummary: React.FC<Props> = ({
         border: `5px solid ${borderColor}`,
       }}
     >
-      <div style={{ display: 'grid', gridTemplateColumns: '48px 1fr 48px', gap: 12, alignItems: 'start', marginBottom: 24 }}>
-        <div style={{ width: 48, height: 48, borderRadius: '50%', backgroundColor: colors.ALMOST_BLACK, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, boxSizing: 'border-box', opacity: 0.7 }}>
-          <img src={FPL_CHERMESH_LOGO} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-        </div>
-        <div style={{ textAlign: 'center', alignSelf: 'center' }}>
-          <h1 style={{ margin: 0, fontSize: 32, fontFamily: 'PremierLeagueBold, Arial, sans-serif', color: textColor, lineHeight: 1.2 }}>{leagueName}</h1>
-          <h2 style={{ margin: '8px 0 0', fontSize: 18, fontFamily: 'PremierLeagueRegular, Arial, sans-serif', color: textColor, fontWeight: 'normal' }}>
-            GW {gameweek} Summary
-          </h2>
-        </div>
-      </div>
+      {pageHeader(leagueName, `GW ${gameweek} summary`)}
 
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -217,7 +206,7 @@ const ExportSummary: React.FC<Props> = ({
           </div>
 
           <div style={card()}>
-            {cardHeader('GW Leaders')}
+            {cardHeader('Top three this gameweek')}
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10, minHeight: 150 }}>
               {slots.map(({ place, team }) => (
                 <div key={team.entry} style={{ flex: 1, maxWidth: 140, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0 }}>
@@ -320,6 +309,8 @@ const ExportSummary: React.FC<Props> = ({
           ) : null}
         </div>
       </div>
+
+      {signature}
     </div>
   )
 }

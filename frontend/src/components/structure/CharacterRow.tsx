@@ -1,7 +1,7 @@
 import React from 'react'
-import { Box, Typography } from '@mui/material'
+import { Box, Typography, useTheme } from '@mui/material'
 import { AccentTile } from 'components/structure/StatTile'
-import { smallLabelSx } from 'constants/theme'
+import { readableAccent, smallLabelSx } from 'constants/theme'
 
 interface Props {
   icon: React.ReactNode
@@ -27,12 +27,14 @@ const CharacterRow: React.FC<Props> = ({
   valueLabel,
   valueColor,
   subtitleLines = 1,
-}) => (
+}) => {
+  const isDark = useTheme().palette.mode === 'dark'
+  return (
   <AccentTile accent={accent} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25 }}>
     <Box sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography
-        sx={{ ...smallLabelSx, fontSize: '0.75rem', color: accent }}
+        sx={{ ...smallLabelSx, fontSize: '0.75rem', color: readableAccent(accent, isDark) }}
       >
         {label}
       </Typography>
@@ -73,6 +75,7 @@ const CharacterRow: React.FC<Props> = ({
       <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', opacity: 0.7 }}>{valueLabel}</Typography>
     </Box>
   </AccentTile>
-)
+  )
+}
 
 export default CharacterRow

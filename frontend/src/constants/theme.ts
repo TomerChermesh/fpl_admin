@@ -1,4 +1,4 @@
-import { alpha, createTheme, Theme, ThemeOptions } from '@mui/material/styles'
+import { alpha, createTheme, lighten, Theme, ThemeOptions } from '@mui/material/styles'
 import type { PaletteMode } from '@mui/material'
 import { colors } from 'constants/colors'
 
@@ -23,6 +23,13 @@ export const smallLabelSx = {
   letterSpacing: 0,
   textTransform: 'none',
 } as const
+
+/**
+ * Accent colour for small text on a card. The character accents are mid-dark, so on dark
+ * cards they're lightened to stay readable.
+ */
+export const readableAccent = (accent: string, isDark: boolean): string =>
+  isDark ? lighten(accent, 0.45) : accent
 
 export const cardShadow = {
   light: '0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)',
