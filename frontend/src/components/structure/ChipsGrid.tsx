@@ -29,10 +29,11 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'chipLabel',
         headerName: 'Chip',
-        flex: 1,
-        minWidth: isMobile ? 100 : 140,
+        // Flexible widths: the card sits in the narrow side column, so fixed widths overflowed
+        flex: 1.4,
+        minWidth: 110,
         align: 'left',
-        headerAlign: 'center',
+        headerAlign: 'left',
         renderCell: (params) => {
           const icon = CHIP_ICON[params.row.chip as ChipType]
           return (
@@ -46,7 +47,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'count',
         headerName: 'Used',
-        width: isMobile ? 100 : 110,
+        flex: 0.8,
+        minWidth: 68,
         align: 'center',
         headerAlign: 'center',
         type: 'number',
@@ -57,7 +59,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
     {
         field: 'percentage',
         headerName: 'Used %',
-        width: isMobile ? 90 : 98,
+        flex: 0.9,
+        minWidth: 72,
         align: 'center',
         headerAlign: 'center',
         type: 'number',
