@@ -90,9 +90,7 @@ const ExportSummary: React.FC<Props> = ({
 
   const markerLabel: React.CSSProperties = {
     fontFamily: BOLD,
-    fontSize: '0.56rem',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
+    fontSize: '0.64rem',
     whiteSpace: 'nowrap',
     lineHeight: 1,
   }
@@ -109,7 +107,7 @@ const ExportSummary: React.FC<Props> = ({
           gap: 8,
         }}
       >
-        <div style={{ fontFamily: BOLD, fontSize: '0.55rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: accent }}>{label}</div>
+        <div style={{ fontFamily: BOLD, fontSize: '0.66rem', color: accent }}>{label}</div>
         <div style={{ fontFamily: BOLD, fontSize: '1.2rem', lineHeight: 1 }}>{value}</div>
       </div>,
       { padding: '6px 12px' },

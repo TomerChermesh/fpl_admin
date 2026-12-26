@@ -4,6 +4,7 @@ import type { InterestVerdict } from 'api/league'
 import { VERDICT_CONFIG } from 'constants/interest'
 import { getScoreColor } from 'utils/scoreColor'
 import RIcon from 'components/structure/RIcon'
+import { smallLabelSx } from 'constants/theme'
 
 interface Props {
   score: number
@@ -33,15 +34,7 @@ const InterestScoreBadge: React.FC<Props> = ({ score, verdict }) => {
     >
       <RIcon icon={cfg.Icon} size={12} color={cfg.color} />
       <Typography
-        sx={{
-          fontFamily: 'PremierLeagueBold',
-          fontSize: '0.62rem',
-          lineHeight: 1,
-          color: cfg.color,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          whiteSpace: 'nowrap',
-        }}
+        sx={{ ...smallLabelSx, fontSize: '0.75rem', lineHeight: 1, color: cfg.color, whiteSpace: 'nowrap' }}
       >
         {cfg.label}
       </Typography>

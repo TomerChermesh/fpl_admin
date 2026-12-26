@@ -1,9 +1,9 @@
 import * as React from 'react'
-import { Box, Typography, useMediaQuery, useTheme } from '@mui/material'
+import { Box, Typography, useTheme } from '@mui/material'
 import type { LeagueTransferStats, TransferHighlightPlayer } from 'types/fpl/transfers'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
-import { radius } from 'constants/theme'
+import { radius, smallLabelSx } from 'constants/theme'
 import CharacterRow from 'components/structure/CharacterRow'
 import {
   BandwagonIcon,
@@ -47,7 +47,6 @@ const PlayersTitle: React.FC<{ players: TransferHighlightPlayer[] }> = ({ player
 
 const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
   const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isDark = theme.palette.mode === 'dark'
 
   if (!stats) return null
@@ -188,10 +187,8 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
         <Box>
           <Typography
             sx={{
-              fontFamily: 'PremierLeagueBold',
-              fontSize: isMobile ? '0.58rem' : '0.62rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
+              ...smallLabelSx,
+              fontSize: '0.8rem',
               color: 'text.secondary',
               mb: 0.75,
             }}

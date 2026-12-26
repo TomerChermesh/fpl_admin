@@ -11,6 +11,7 @@ import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
 import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
 import BuyMeCoffeeButton from './BuyMeCoffeeButton'
 import { colors } from 'constants/colors'
+import { smallLabelSx } from 'constants/theme'
 
 interface SidebarPanelProps {
   userTeamData: TeamData | null
@@ -51,13 +52,11 @@ const Field: React.FC<{ label: string; htmlFor: string; span?: 1 | 2; children: 
     <Typography
       component='label'
       htmlFor={htmlFor}
-      fontFamily='PremierLeagueBold'
       sx={{
+        ...smallLabelSx,
         display: 'block',
         mb: 0.75,
-        fontSize: '0.7rem',
-        letterSpacing: '0.04em',
-        textTransform: 'uppercase',
+        fontSize: '0.85rem',
         color: 'text.secondary',
       }}
     >
@@ -124,14 +123,14 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         fontFamily='PremierLeagueBold'
         sx={{ mb: 0.5, fontSize: { xs: '1rem', sm: '1.1rem' } }}
       >
-        No Team Loaded
+        No team loaded
       </Typography>
       <Typography
         variant='body1'
         fontFamily='PremierLeagueRegular'
         sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}
       >
-        Return to the sign-in page to enter your FPL Team ID (or click the website logo).
+        Go back to the sign-in page and enter your FPL team ID. The logo takes you there too.
       </Typography>
     </Box>
   )
@@ -141,7 +140,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       variant='caption'
       fontFamily='PremierLeagueRegular'
       color={isDark ? colors.WHITE : colors.ALMOST_BLACK}
-      sx={{ display: 'block', textAlign: 'center', mt: 1, fontSize: { xs: '0.65rem', sm: '0.7rem' }, opacity: 0.75 }}
+      sx={{ display: 'block', textAlign: 'center', mt: 1, fontSize: '0.75rem', opacity: 0.75 }}
     >
       Last updated: {new Date(lastUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at {new Date(lastUpdated).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
     </Typography>
@@ -181,7 +180,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         <Field label='Type' htmlFor='sidebar-type'>
           <InsightTypeSelect id='sidebar-type' value={insightType} onChange={setInsightType} />
         </Field>
-        <Field label='Exclude Teams' htmlFor='sidebar-exclude-teams' span={isMobile ? 1 : 2}>
+        <Field label='Exclude teams' htmlFor='sidebar-exclude-teams' span={isMobile ? 1 : 2}>
           <ExcludeTeamsAutocomplete
             id='sidebar-exclude-teams'
             excludedTeams={excludedTeams}
@@ -189,7 +188,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
             isMobile={isMobile}
           />
         </Field>
-        <Field label='Exclude Players' htmlFor='sidebar-exclude-players' span={2}>
+        <Field label='Exclude players' htmlFor='sidebar-exclude-players' span={2}>
           <ExcludePlayersAutocomplete
             id='sidebar-exclude-players'
             excludedPlayers={excludedPlayers}
@@ -208,13 +207,13 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           fullWidth
           sx={{
             fontFamily: 'PremierLeagueBold',
-            bgcolor: '#2e7d32',
-            color: '#fff',
-            '&:hover': { bgcolor: '#1b5e20' },
+            bgcolor: isDark ? colors.MOONSTONE : colors.RICH_BLACK,
+            color: isDark ? colors.ALMOST_BLACK : colors.WHITE,
+            '&:hover': { bgcolor: isDark ? '#3fc2c7' : colors.ALMOST_BLACK },
             fontSize: { xs: '0.875rem', sm: '1rem' },
           }}
         >
-          {loading ? 'Loading…' : 'Get Insights'}
+          {loading ? 'Loading…' : 'Get insights'}
         </Button>
         {lastUpdatedText}
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.75 }}>
@@ -225,7 +224,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
             startIcon={<DeleteSweepOutlinedIcon sx={{ fontSize: '1rem !important' }} />}
             sx={{
               fontFamily: 'PremierLeagueRegular',
-              fontSize: '0.72rem',
+              fontSize: '0.8rem',
               textTransform: 'none',
               color: 'text.secondary',
               '&:hover': { color: 'text.primary' },

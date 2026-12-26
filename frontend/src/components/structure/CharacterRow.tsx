@@ -1,6 +1,7 @@
 import React from 'react'
 import { Box, Typography } from '@mui/material'
 import { AccentTile } from 'components/structure/StatTile'
+import { smallLabelSx } from 'constants/theme'
 
 interface Props {
   icon: React.ReactNode
@@ -31,13 +32,7 @@ const CharacterRow: React.FC<Props> = ({
     <Box sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography
-        sx={{
-          fontFamily: 'PremierLeagueBold',
-          fontSize: '0.62rem',
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: accent,
-        }}
+        sx={{ ...smallLabelSx, fontSize: '0.75rem', color: accent }}
       >
         {label}
       </Typography>
@@ -58,8 +53,8 @@ const CharacterRow: React.FC<Props> = ({
         <Typography
           sx={{
             fontFamily: 'PremierLeagueRegular',
-            fontSize: '0.72rem',
-            opacity: 0.65,
+            fontSize: '0.78rem',
+            opacity: 0.7,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             ...(subtitleLines > 1
@@ -75,7 +70,7 @@ const CharacterRow: React.FC<Props> = ({
       <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.5rem', lineHeight: 1, color: valueColor }}>
         {value}
       </Typography>
-      <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.62rem', opacity: 0.65 }}>{valueLabel}</Typography>
+      <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', opacity: 0.7 }}>{valueLabel}</Typography>
     </Box>
   </AccentTile>
 )

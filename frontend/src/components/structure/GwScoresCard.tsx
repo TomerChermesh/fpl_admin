@@ -5,6 +5,7 @@ import SectionCard from 'components/structure/SectionCard'
 import { AccentTile } from 'components/structure/StatTile'
 import { Podium } from 'components/structure/GwPodium'
 import { colors } from 'constants/colors'
+import { smallLabelSx } from 'constants/theme'
 import { formatDecimal } from 'utils/numbers'
 import { labelShift, scoreHue, scoreStrip } from 'utils/scoreStrip'
 
@@ -13,14 +14,14 @@ interface Props {
   summary: GwSummary
 }
 
+/** Same green as the high end of the score strip */
+const SCORE_GREEN = '#2e7d32'
+
 const DOT = 9
 const STEP = DOT + 2
 
 const markerLabelSx = {
-  fontFamily: 'PremierLeagueBold',
-  fontSize: '0.6rem',
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
+  ...smallLabelSx,
   whiteSpace: 'nowrap',
   lineHeight: 1,
 } as const
@@ -43,7 +44,7 @@ const ExtremeTile: React.FC<{ label: string; value: number; accent: string; alig
       gap: 1,
     }}
   >
-    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.6rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: accent }}>
+    <Typography sx={{ ...smallLabelSx, fontSize: '0.78rem', color: accent }}>
       {label}
     </Typography>
     <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1.2rem', sm: '1.35rem' }, lineHeight: 1 }}>{value}</Typography>
@@ -61,7 +62,7 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary }) => {
     <SectionCard title={`GW ${gameweek} Scores`}>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
         <ExtremeTile label="Lowest" value={summary.worst} accent={colors.CARMINE_RED} align="left" />
-        <ExtremeTile label="Highest" value={summary.best} accent="#2e7d32" align="right" />
+        <ExtremeTile label="Highest" value={summary.best} accent={SCORE_GREEN} align="right" />
       </Box>
 
       {scores.length > 1 ? (
@@ -143,8 +144,8 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary }) => {
 
       {summary.leaders.length ? (
         <Box sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Typography sx={{ ...markerLabelSx, fontSize: '0.62rem', letterSpacing: '0.08em', color: 'text.secondary', mb: 1 }}>
-            GW Leaders
+          <Typography sx={{ ...markerLabelSx, fontSize: '0.8rem', color: 'text.secondary', mb: 1 }}>
+            Top three this gameweek
           </Typography>
           <Podium leaders={summary.leaders} />
         </Box>
