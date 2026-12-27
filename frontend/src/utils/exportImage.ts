@@ -46,19 +46,40 @@ const waitImages = async (rootEl: HTMLElement) => {
   await new Promise(resolve => setTimeout(resolve, 300))
 }
 
-const supportsFileShare = (file: File) => {
-  const navigatorWithShare = navigator as unknown as {
-    canShare?: (data: { files: File[] }) => boolean
-    share?: (data: { files: File[]; title: string }) => Promise<void>
-  }
-
-  return Boolean(
-    navigatorWithShare.share &&
-    (!navigatorWithShare.canShare || navigatorWithShare.canShare({ files: [file] })),
-  )
+export interface ExportImage {
+  blob: Blob
+  filename: string
 }
 
-const downloadBlob = (blob: Blob, filename: string) => {
+type ShareNavigator = {
+  canShare?: (data: { files: File[] }) => boolean
+  share?: (data: { files: File[]; title: string }) => Promise<void>
+}
+
+const toFile = ({ blob, filename }: ExportImage) => new File([blob], filename, { type: 'image/png' })
+
+/** True when the browser can hand the image to the system share sheet. */
+export const canShareImage = (image: ExportImage): boolean => {
+  const nav = navigator as unknown as ShareNavigator
+  return Boolean(nav.share && (!nav.canShare || nav.canShare({ files: [toFile(image)] })))
+}
+
+/**
+ * Opens the system share sheet (send to a chat, save to photos, etc.).
+ * Resolves false if the user closed the sheet without picking anything.
+ */
+export const shareImage = async (image: ExportImage): Promise<boolean> => {
+  const nav = navigator as unknown as ShareNavigator
+  try {
+    await nav.share!({ files: [toFile(image)], title: `${APP_NAME} · ${image.filename.replace(/\.png$/, '')}` })
+    return true
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return false
+    throw error
+  }
+}
+
+export const downloadImage = ({ blob, filename }: ExportImage) => {
   const objectUrl = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = objectUrl
@@ -67,34 +88,6 @@ const downloadBlob = (blob: Blob, filename: string) => {
   link.click()
   document.body.removeChild(link)
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-}
-
-export interface ExportImage {
-  blob: Blob
-  filename: string
-}
-
-export const saveImage = async (
-  { blob, filename }: ExportImage,
-  useNativeShare = false,
-): Promise<void> => {
-  const image = new File([blob], filename, { type: 'image/png' })
-  const navigatorWithShare = navigator as unknown as {
-    share?: (data: { files: File[]; title: string }) => Promise<void>
-  }
-
-  if (useNativeShare && supportsFileShare(image)) {
-    try {
-      await navigatorWithShare.share!({ files: [image], title: `${APP_NAME} · ${filename.replace(/\.png$/, '')}` })
-      return
-    } catch (error) {
-      // Closing the share sheet is expected; in that case no fallback is needed.
-      if (error instanceof DOMException && error.name === 'AbortError') return
-      throw error
-    }
-  }
-
-  downloadBlob(blob, filename)
 }
 
 export const createLeagueInsightsImage = async (data: ExportData): Promise<ExportImage> => {
@@ -262,6 +255,5 @@ export const createSummaryImage = async (data: SummaryExportData): Promise<Expor
 }
 
 export const exportLeagueInsightsImage = async (data: ExportData): Promise<void> => {
-  const image = await createLeagueInsightsImage(data)
-  await saveImage(image)
+  downloadImage(await createLeagueInsightsImage(data))
 }

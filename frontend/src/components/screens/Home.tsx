@@ -32,6 +32,7 @@ import {
 } from 'utils/insightsCache'
 import { resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 import { PAGE_MAX_WIDTH, columnSx, mainGridSx } from 'constants/layout'
+import { createLeagueInsightsImage, createSummaryImage, type ExportImage } from 'utils/exportImage'
 
 
 const Home: React.FC = () => {
@@ -312,6 +313,43 @@ const Home: React.FC = () => {
     captains,
   )
 
+
+  // Builds the image for the report on screen; the sidebar's Share / Download button calls it.
+  const isDarkMode = theme.palette.mode === 'dark'
+  const leagueName = selectedLeague?.name
+  let createReportImage: (() => Promise<ExportImage>) | null = null
+  if (!loading && !error && leagueName && selectedGW) {
+    if (viewMode === 'summary' && summaryResult?.gw_summary) {
+      const result = summaryResult
+      const summary = summaryResult.gw_summary
+      createReportImage = () =>
+        createSummaryImage({
+          leagueName,
+          gameweek: selectedGW,
+          captains: result.captains,
+          totalTeams: resolveLeagueTeamCount((result.total_teams || selectedLeague?.rank_count) ?? 0, result.captains),
+          summary,
+          isDarkMode,
+          leagueTemplate: result.league_template,
+          templatiness: result.templatiness,
+        })
+    } else if (viewMode !== 'summary' && captains.length > 0) {
+      createReportImage = () =>
+        createLeagueInsightsImage({
+          leagueName,
+          gameweek: selectedGW,
+          captains,
+          chips,
+          totalTeams: resolveLeagueTeamCount(effectiveTotalTeams, captains),
+          isDarkMode,
+          interest,
+          leagueTemplate,
+          templatiness: templatinessStats,
+          transferStats,
+        })
+    }
+  }
+
   return (
     <Box
       sx={{
@@ -343,6 +381,7 @@ const Home: React.FC = () => {
             loading={loading}
             lastUpdated={lastUpdated}
             fromCache={fromCache}
+            createReportImage={createReportImage}
           />
 
         <Box sx={{ minWidth: 0 }}>
@@ -371,32 +410,12 @@ const Home: React.FC = () => {
               <Box sx={columnSx}>
                 <SectionCard
                   title='Captains'
-                  action={selectedLeague?.name && selectedGW ? (
-                    <CaptainsGrid
-                      captains={captains}
-                      loading={false}
-                      totalTeams={effectiveTotalTeams}
-                      leagueName={selectedLeague.name}
-                      gameweek={selectedGW}
-                      chips={chips}
-                      interest={interest}
-                      leagueTemplate={leagueTemplate}
-                      templatiness={templatinessStats}
-                      transferStats={transferStats}
-                      showHeaderButton={true}
-                      captainMultiplierTotal={captainMultiplierTotal}
-                      userPickMultipliers={userPickMultipliers}
-                      viewerInLeague={viewerInLeague}
-                    />
-                  ) : null}
                 >
                   <CaptainsGrid
                     captains={captains}
                     loading={false}
                     totalTeams={effectiveTotalTeams}
-                    leagueName={selectedLeague?.name}
                     gameweek={selectedGW}
-                    chips={chips}
                     captainMultiplierTotal={captainMultiplierTotal}
                     userPickMultipliers={userPickMultipliers}
                     viewerInLeague={viewerInLeague}

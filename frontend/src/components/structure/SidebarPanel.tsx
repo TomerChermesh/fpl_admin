@@ -9,6 +9,8 @@ import GWSelect from 'components/structure/GWSelect'
 import InsightTypeSelect, { type InsightType } from 'components/structure/InsightTypeSelect'
 import ExcludePlayersAutocomplete from './ExcludePlayersAutocomplete'
 import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
+import ShareReportButton from 'components/structure/ShareReportButton'
+import type { ExportImage } from 'utils/exportImage'
 import BuyMeCoffeeButton from './BuyMeCoffeeButton'
 import { colors } from 'constants/colors'
 import { smallLabelSx } from 'constants/theme'
@@ -31,6 +33,8 @@ interface SidebarPanelProps {
   loading?: boolean
   lastUpdated: number | null
   fromCache: boolean
+  /** Builds the image of the report on screen; null while there's no report. */
+  createReportImage?: (() => Promise<ExportImage>) | null
 }
 
 const iso2ToFlag = (iso2?: string): string => {
@@ -84,6 +88,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   loading = false,
   lastUpdated,
   fromCache,
+  createReportImage,
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
@@ -236,6 +241,11 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       </Box>
 
       <Divider sx={{ my: 2 }} />
+      {createReportImage !== undefined && (
+        <Box sx={{ mb: 1.5 }}>
+          <ShareReportButton createImage={createReportImage} disabled={loading} />
+        </Box>
+      )}
       <BuyMeCoffeeButton />
     </Paper>
   )
