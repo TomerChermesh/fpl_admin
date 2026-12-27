@@ -87,7 +87,7 @@ const SignInSide: React.FC = () => {
             fontFamily='PremierLeagueRegular'
             sx={{ mt: 1.25, fontSize: '0.85rem', color: softInk }}
           >
-            Sample report for a 41-manager league, gameweek 16.
+            Sample report for a 41-manager league, gameweek 17.
           </Typography>
         </Box>
       </Box>
