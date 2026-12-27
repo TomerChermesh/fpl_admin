@@ -4,7 +4,6 @@ import {
   useTheme,
   useMediaQuery,
   IconButton,
-  Tooltip,
   Table,
   TableBody,
   TableCell,
@@ -12,44 +11,20 @@ import {
   TableHead,
   TableRow,
   Collapse,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
 } from '@mui/material'
-import DownloadIcon from '@mui/icons-material/Download'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { Captain } from 'types/fpl/elements'
-import type { Chip } from 'types/fpl/chips'
-import type { InterestScore, LeagueTemplate, TemplatinessStats } from 'api/league'
-import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { formatDecimal } from '../../utils/numbers'
-import { captainPct, resolveLeagueTeamCount } from '../../utils/leagueTeamCount'
-import {
-  createLeagueInsightsImage,
-  saveImage,
-  type ExportImage,
-} from '../../utils/exportImage'
+import { captainPct } from '../../utils/leagueTeamCount'
 import { shirtImageSrc } from 'utils/shirtSrc'
-import { colors } from 'constants/colors'
 import CaptainDetailLine from 'components/structure/CaptainDetailLine'
 
 interface Props {
   captains: Captain[]
   loading?: boolean
   totalTeams: number
-  leagueName?: string
   gameweek?: string
-  chips?: Chip[]
-  interest?: InterestScore | null
-  leagueTemplate?: LeagueTemplate | null
-  templatiness?: TemplatinessStats | null
-  transferStats?: LeagueTransferStats | null
-  onExport?: () => void
-  showHeaderButton?: boolean
   captainMultiplierTotal?: number
   /** element id → FPL pick multiplier (1 squad, 2 captain, 3 triple captain) */
   userPickMultipliers?: Record<number, number>
@@ -71,15 +46,7 @@ const CaptainsGrid: React.FC<Props> = ({
   captains,
   loading,
   totalTeams,
-  leagueName,
   gameweek,
-  chips,
-  interest,
-  leagueTemplate,
-  templatiness,
-  transferStats,
-  onExport,
-  showHeaderButton = false,
   captainMultiplierTotal = 0,
   userPickMultipliers = {},
   viewerInLeague = false,
@@ -87,16 +54,9 @@ const CaptainsGrid: React.FC<Props> = ({
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
-  const [exporting, setExporting] = React.useState(false)
-  const [preparedImage, setPreparedImage] = React.useState<ExportImage | null>(null)
   const [expandedId, setExpandedId] = React.useState<number | null>(null)
-  const isMobileDevice = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)
 
   const sorted = React.useMemo(() => sortCaptains(captains), [captains])
-  const leagueSize = React.useMemo(
-    () => resolveLeagueTeamCount(totalTeams, captains),
-    [totalTeams, captains],
-  )
   const multTotal = React.useMemo(() => {
     if (captainMultiplierTotal && captainMultiplierTotal > 0) {
       return captainMultiplierTotal
@@ -107,98 +67,7 @@ const CaptainsGrid: React.FC<Props> = ({
   }, [captainMultiplierTotal, captains])
   const gwLabel = gameweek ?? '—'
 
-  const handleExport = async () => {
-    if (!leagueName || !gameweek || !chips || captains.length === 0) {
-      return
-    }
-
-    setExporting(true)
-    try {
-      const image = await createLeagueInsightsImage({
-        leagueName,
-        gameweek,
-        captains,
-        chips: chips ?? [],
-        totalTeams: leagueSize,
-        isDarkMode: isDark,
-        interest,
-        leagueTemplate,
-        templatiness,
-        transferStats,
-      })
-
-      // Safari requires a fresh user gesture for navigator.share() after a
-      // lengthy canvas conversion. Preparing first makes the next tap reliable.
-      if (isMobileDevice) {
-        setPreparedImage(image)
-      } else {
-        await saveImage(image)
-        onExport?.()
-      }
-    } catch (error) {
-      console.error('Export failed:', error)
-    } finally {
-      setExporting(false)
-    }
-  }
-
-  const handleSavePreparedImage = async () => {
-    if (!preparedImage) return
-
-    setExporting(true)
-    try {
-      await saveImage(preparedImage, true)
-      setPreparedImage(null)
-      onExport?.()
-    } catch (error) {
-      console.error('Image save failed:', error)
-    } finally {
-      setExporting(false)
-    }
-  }
-
-  const exportDialog = (
-    <Dialog open={Boolean(preparedImage)} onClose={() => !exporting && setPreparedImage(null)}>
-      <DialogTitle>Image ready</DialogTitle>
-      <DialogContent>
-        <DialogContentText>
-          Tap Save image, then choose “Save Image” in your phone’s share menu.
-        </DialogContentText>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={() => setPreparedImage(null)} disabled={exporting}>Cancel</Button>
-        <Button onClick={handleSavePreparedImage} disabled={exporting} variant="contained">
-          Save image
-        </Button>
-      </DialogActions>
-    </Dialog>
-  )
-
   const shirtColWidth = isMobile ? 36 : 48
-  const canExport = leagueName && gameweek && captains.length > 0
-
-  if (showHeaderButton && canExport) {
-    return (
-      <>
-        <Tooltip title="Download as Image">
-          <IconButton
-            onClick={handleExport}
-            disabled={exporting || loading}
-            size="small"
-            sx={{
-              color: isDark ? colors.WHITE : colors.ALMOST_BLACK,
-              '&:hover': {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
-              },
-            }}
-          >
-            <DownloadIcon />
-          </IconButton>
-        </Tooltip>
-        {exportDialog}
-      </>
-    )
-  }
 
   const cellSx = {
     fontFamily: 'PremierLeagueRegular',
@@ -442,7 +311,6 @@ const CaptainsGrid: React.FC<Props> = ({
           </TableBody>
         </Table>
       </TableContainer>
-      {exportDialog}
     </Box>
   )
 }

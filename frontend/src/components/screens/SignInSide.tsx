@@ -12,7 +12,7 @@ const REPORT_SECTIONS = [
   { title: 'Transfers', text: 'The busiest managers, the most-bought and most-sold players, and who took points hits.' },
   { title: 'Interest Score', text: 'A 0–100 score for how eventful the week was, with a short written summary.' },
   { title: 'League Template XI', text: "The league's most-started players on a pitch, and how alike everyone's teams are." },
-  { title: 'Image export', text: 'Download any section as an image for the group chat.' },
+  { title: 'Image export', text: 'Share the report as an image to the group chat, or download it.' },
 ]
 
 const SignInSide: React.FC = () => {
