@@ -12,6 +12,7 @@ import ExcludeTeamsAutocomplete from './ExcludeTeamsAutocomplete'
 import ShareReportButton from 'components/structure/ShareReportButton'
 import type { ExportImage } from 'utils/exportImage'
 import BuyMeCoffeeButton from './BuyMeCoffeeButton'
+import InstallAppButton from './InstallAppButton'
 import { colors } from 'constants/colors'
 import { smallLabelSx } from 'constants/theme'
 
@@ -246,6 +247,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           <ShareReportButton createImage={createReportImage} disabled={loading} />
         </Box>
       )}
+      <InstallAppButton />
       <BuyMeCoffeeButton />
     </Paper>
   )
