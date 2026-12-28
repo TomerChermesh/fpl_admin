@@ -13,6 +13,7 @@ import ShareReportButton from 'components/structure/ShareReportButton'
 import type { ExportImage } from 'utils/exportImage'
 import BuyMeCoffeeButton from './BuyMeCoffeeButton'
 import InstallAppButton from './InstallAppButton'
+import FeedbackButton from './FeedbackButton'
 import { colors } from 'constants/colors'
 import { smallLabelSx } from 'constants/theme'
 
@@ -248,6 +249,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         </Box>
       )}
       <InstallAppButton />
+      <FeedbackButton leagueId={selectedLeague?.id ?? null} gw={Number(selectedGW) || null} />
       <BuyMeCoffeeButton />
     </Paper>
   )
