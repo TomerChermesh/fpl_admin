@@ -2,11 +2,13 @@ import React from 'react'
 import { Box, Link, Typography, useTheme, useMediaQuery } from '@mui/material'
 import { colors } from 'constants/colors'
 import type { Theme } from '@mui/material/styles'
+import FeedbackDialog from './FeedbackDialog'
 
 const Footer: React.FC = () => {
   const theme: Theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const bgColor: string = theme.palette.mode === 'dark' ? colors.ALMOST_BLACK : colors.RICH_BLACK
+  const [feedbackOpen, setFeedbackOpen] = React.useState(false)
 
   return (
     <Box
@@ -41,6 +43,17 @@ const Footer: React.FC = () => {
         <Link href='/privacy' underline='hover' color='inherit' sx={{ fontSize: 'inherit' }}>
           Privacy
         </Link>
+        {' // '}
+        <Link
+          component='button'
+          type='button'
+          onClick={() => setFeedbackOpen(true)}
+          underline='hover'
+          color='inherit'
+          sx={{ fontSize: 'inherit', fontFamily: 'inherit', verticalAlign: 'baseline' }}
+        >
+          Feedback
+        </Link>
         {isMobile ? <br /> : ' // '}All data from the official FPL API (
         <Link
           href='https://medium.com/@frenzelts/fantasy-premier-league-api-endpoints-a-detailed-guide-acbd5598eb19'
@@ -54,6 +67,7 @@ const Footer: React.FC = () => {
         </Link>
         )
       </Typography>
+      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </Box>
   )
 }

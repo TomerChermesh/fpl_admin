@@ -3,7 +3,7 @@ import time
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.routes import fpl
+from src.routes import feedback, fpl
 from src.logger import AppLogger
 
 logger = AppLogger.get()
@@ -35,6 +35,7 @@ def create_app() -> FastAPI:
         return response
 
     fast_api_app.include_router(fpl.router)
+    fast_api_app.include_router(feedback.router)
 
     @fast_api_app.get('/')
     def _health() -> dict:
