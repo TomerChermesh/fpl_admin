@@ -1,0 +1,69 @@
+name: Deadline notifications
+
+# Every 10 minutes, checks whether a gameweek deadline passed an hour ago.
+# Only then it wakes the backend, which sends the push reminder once per gameweek.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deadline-notifications
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BACKEND_URL: ${{ vars.BACKEND_URL || 'https://fpl-captain-web-app-989cc33eb2df.herokuapp.com' }}
+      NOTIFY_CRON_SECRET: ${{ secrets.NOTIFY_CRON_SECRET }}
+    steps:
+      - name: Check whether a reminder is due
+        id: due
+        run: |
+          if [ -z "$NOTIFY_CRON_SECRET" ]; then
+            echo "NOTIFY_CRON_SECRET is not set; skipping."
+            echo "due=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Same window as the backend: from 1 to 4 hours after a deadline.
+          # If the FPL API can't be reached from here, let the backend decide.
+          if curl -fsS --max-time 20 -A 'fpl-admin-cron' https://fantasy.premierleague.com/api/bootstrap-static/ -o bootstrap.json; then
+            due=$(python3 - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone.utc)
+          for e in json.load(open('bootstrap.json')).get('events', []):
+              d = e.get('deadline_time')
+              if not d:
+                  continue
+              send_at = datetime.fromisoformat(d.replace('Z', '+00:00')) + timedelta(hours=1)
+              if send_at <= now < send_at + timedelta(hours=3):
+                  print(f"GW{e['id']}")
+                  break
+          PY
+            )
+            if [ -n "$due" ]; then
+              echo "Reminder due for $due"
+              echo "due=yes" >> "$GITHUB_OUTPUT"
+            else
+              echo "No reminder due"
+              echo "due=no" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "FPL API unreachable; asking the backend"
+            echo "due=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send the reminder
+        if: steps.due.outputs.due == 'yes'
+        run: |
+          # Heroku may be asleep; give it time to wake up
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -X POST "$BACKEND_URL/notifications/dispatch" \
+            -H "X-Cron-Secret: $NOTIFY_CRON_SECRET"
+          echo

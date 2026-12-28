@@ -35,11 +35,13 @@
 
       <h2>What the server keeps</h2>
       <p>To answer faster, FPL Admin's server caches what the official FPL API already shows publicly about a team: the team ID, team name, manager name, country and league memberships. The team-name search uses this cache. It holds nothing that isn't already public on fantasy.premierleague.com.</p>
+      <p>If you turn on the deadline reminder (the bell at the top), the server keeps the push address your browser creates for it and your browser's name, and nothing that links it to your FPL team. Turning the reminder off deletes it.</p>
 
       <h2>Who it is shared with</h2>
       <ul>
         <li><strong>The official FPL API:</strong> team and league IDs are sent to it to fetch the data.</li>
         <li><strong>Hosting:</strong> the site runs on Cloudflare, the API on Heroku, and the cache in MongoDB.</li>
+        <li><strong>Your browser's push service</strong> (for example Apple, Google or Mozilla) delivers the deadline reminder, if you turned it on.</li>
       </ul>
       <p>The data is not sold, not shared for ads and not used to train AI models. Images you export are built in your browser and are not uploaded anywhere.</p>
 
