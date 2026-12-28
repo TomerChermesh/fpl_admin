@@ -1,15 +1,9 @@
-/* eslint-disable */
+// Every kit image, bundled at build time and looked up by file name
+const shirts = import.meta.glob<string>('../assets/shirts/*.png', { eager: true, import: 'default' })
+
+const shirt = (name: string): string | undefined => shirts[`../assets/shirts/${name}.png`]
+
 export function shirtImageSrc(teamId: number, goalkeeper = false): string {
-  if (goalkeeper) {
-    try {
-      return require(`../assets/shirts/${teamId}_gk.png`)
-    } catch {
-      // fall through to outfield shirt if GK asset missing
-    }
-  }
-  try {
-    return require(`../assets/shirts/${teamId}.png`)
-  } catch {
-    return require('../assets/shirts/0.png')
-  }
+  // Falls back to the outfield shirt when there is no goalkeeper kit, then to the blank shirt
+  return (goalkeeper ? shirt(`${teamId}_gk`) : undefined) ?? shirt(String(teamId)) ?? shirt('0') ?? ''
 }

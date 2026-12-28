@@ -64,7 +64,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         align: 'center',
         headerAlign: 'center',
         type: 'number',
-        valueFormatter: (p) => `${p.value}%`,
+        valueFormatter: (value) => `${value}%`,
     }
   ]
 
@@ -91,7 +91,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
         rows={rows}
         columns={columns}
         loading={loading}
-        disableSelectionOnClick
+        disableRowSelectionOnClick
         hideFooter
         sortingOrder={['desc', 'asc']}
         autoHeight

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://fpl.tomerchermesh.com"><img src="https://img.shields.io/badge/live-fpl.tomerchermesh.com-33b0b6?style=flat-square&labelColor=00313a" alt="Live site"></a>
-  <img src="https://img.shields.io/badge/React_18-TypeScript-33b0b6?style=flat-square&labelColor=00313a" alt="React 18 and TypeScript">
+  <img src="https://img.shields.io/badge/React_19-TypeScript-33b0b6?style=flat-square&labelColor=00313a" alt="React 19 and TypeScript">
   <img src="https://img.shields.io/badge/FastAPI-Python_3.11-33b0b6?style=flat-square&labelColor=00313a" alt="FastAPI and Python 3.11">
   <img src="https://img.shields.io/badge/data-official_FPL_API-33b0b6?style=flat-square&labelColor=00313a" alt="Official FPL API">
 </p>
@@ -62,7 +62,7 @@ React app (Cloudflare)            FastAPI (Heroku)                       Upstrea
 
 | Layer | Tools |
 | :- | :- |
-| Frontend | React 18, TypeScript, Material UI 5, MUI X Data Grid, Redux Toolkit, React Router, axios, modern-screenshot / html2canvas |
+| Frontend | React 19, TypeScript, Vite, Material UI 5, MUI X Data Grid, Redux Toolkit, React Router, axios, modern-screenshot |
 | Backend | Python 3.11, FastAPI, Uvicorn, requests |
 | Data | Official FPL API; MongoDB (optional cache) |
 | AI | OpenAI `gpt-4o-mini`, with a heuristic fallback |
@@ -79,7 +79,7 @@ pip install -r requirements.txt
 uvicorn src.main:app --reload --port 8000
 ```
 
-**Frontend** (Node.js 18+):
+**Frontend** (Node.js 22+):
 
 ```bash
 cd frontend
