@@ -389,7 +389,8 @@ const Home: React.FC = () => {
     loading,
     lastUpdated,
     fromCache,
-    createReportImage,
+    // On phones the share button lives in the report bar instead
+    createReportImage: isMobile ? undefined : createReportImage,
     insightType: pendingType,
     onInsightTypeChange: setPendingType,
   }
