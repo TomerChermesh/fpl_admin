@@ -37,6 +37,9 @@ interface SidebarPanelProps {
   fromCache: boolean
   /** Builds the image of the report on screen; null while there's no report. */
   createReportImage?: (() => Promise<ExportImage>) | null
+  /** Optional controlled report type, so two copies of the panel (phone screen + sheet) stay in sync. */
+  insightType?: InsightType
+  onInsightTypeChange?: (type: InsightType) => void
 }
 
 const iso2ToFlag = (iso2?: string): string => {
@@ -91,10 +94,14 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   lastUpdated,
   fromCache,
   createReportImage,
+  insightType: controlledType,
+  onInsightTypeChange,
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const [insightType, setInsightType] = React.useState<InsightType>('preview')
+  const [localType, setLocalType] = React.useState<InsightType>('preview')
+  const insightType = controlledType ?? localType
+  const setInsightType = onInsightTypeChange ?? setLocalType
 
   const teamHeader = userTeamData ? (
     <Box sx={{ minWidth: 0 }}>
