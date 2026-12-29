@@ -5,6 +5,7 @@ import { getScoreColor } from 'utils/scoreColor'
 import { radius } from 'constants/theme'
 import MetricRow from 'components/structure/MetricRow'
 import MetricTile from 'components/structure/MetricTile'
+import { TbArrowsExchange, TbCards, TbCrown, TbTargetArrow } from 'react-icons/tb'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import SectionCard from 'components/structure/SectionCard'
 import StatTile from 'components/structure/StatTile'
@@ -50,28 +51,49 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
 
   const scoreColor = getScoreColor(interest.total_interest_score)
   const metrics = [
-    { label: 'Captain diversity', value: interest.captain_diversity },
-    { label: 'Differentials', value: interest.differentials_captains },
-    { label: 'Chip activity', value: interest.chips_usability },
-    { label: 'Transfer activity', value: interest.transfer_activity ?? 0 },
+    { label: 'Captain diversity', value: interest.captain_diversity, icon: TbCrown },
+    { label: 'Differentials', value: interest.differentials_captains, icon: TbTargetArrow },
+    { label: 'Chip activity', value: interest.chips_usability, icon: TbCards },
+    { label: 'Transfer activity', value: interest.transfer_activity ?? 0, icon: TbArrowsExchange },
   ]
 
-  return (
-    <SectionCard
-      title="Interest Score"
-      action={<InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />}
+  const summaryText = (
+    <Typography
+      sx={{
+        fontFamily: 'PremierLeagueRegular',
+        fontSize: '0.85rem',
+        lineHeight: 1.55,
+        opacity: 0.88,
+      }}
     >
-      {layout === 'tiles' ? (
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
-          {metrics.map(m => (
-            <MetricTile key={m.label} label={m.label} value={m.value} color={getScoreColor(m.value * 10)} />
-          ))}
-        </Box>
-      ) : (
-        metrics.map(m => (
-          <MetricRow key={m.label} label={m.label} value={m.value} color={getScoreColor(m.value * 10)} />
-        ))
-      )}
+      {interest.summary}
+    </Typography>
+  )
+  const badge = <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />
+
+  // Phone Interest tab: metric tiles in one card, the written summary in its own card
+  if (layout === 'tiles') {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <SectionCard title="Interest Score" action={badge}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
+            {metrics.map(m => (
+              <MetricTile key={m.label} label={m.label} value={m.value} icon={m.icon} color={getScoreColor(m.value * 10)} />
+            ))}
+          </Box>
+        </SectionCard>
+        <SectionCard title="Summary" sx={{ borderLeft: `3px solid ${scoreColor}` }}>
+          {summaryText}
+        </SectionCard>
+      </Box>
+    )
+  }
+
+  return (
+    <SectionCard title="Interest Score" action={badge}>
+      {metrics.map(m => (
+        <MetricRow key={m.label} label={m.label} value={m.value} color={getScoreColor(m.value * 10)} />
+      ))}
 
       <StatTile
         sx={{
@@ -81,16 +103,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
           borderLeft: `2.5px solid ${scoreColor}`,
         }}
       >
-        <Typography
-          sx={{
-            fontFamily: 'PremierLeagueRegular',
-            fontSize: '0.85rem',
-            lineHeight: 1.55,
-            opacity: 0.88,
-          }}
-        >
-          {interest.summary}
-        </Typography>
+        {summaryText}
       </StatTile>
     </SectionCard>
   )

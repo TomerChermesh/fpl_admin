@@ -6,18 +6,21 @@ interface Props {
   children: React.ReactNode
   overlay?: React.ReactNode
   borderRadius?: number | string
+  /** Lets the pitch grow taller than square (phone Template tab fills the screen). */
+  minHeight?: string
 }
 
 /**
  * Pitch surface — square at minimum, GK row at the top. The outer box must not clip
  * (overflow: visible), otherwise aspect-ratio stops growing with the content in narrow columns.
  */
-const TemplatePitchSurface: React.FC<Props> = ({ children, overlay, borderRadius = 8 }) => (
+const TemplatePitchSurface: React.FC<Props> = ({ children, overlay, borderRadius = 8, minHeight }) => (
   <Box
     sx={{
       position: 'relative',
       width: '100%',
       aspectRatio: '1 / 1',
+      ...(minHeight ? { minHeight } : {}),
       borderRadius,
       display: 'flex',
       flexDirection: 'column',

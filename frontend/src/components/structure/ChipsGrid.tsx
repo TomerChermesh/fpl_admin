@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Box, useTheme, useMediaQuery } from '@mui/material'
+import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTheme, useMediaQuery } from '@mui/material'
 import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import { type Chip, CHIP_LABEL, CHIP_ICON, type ChipRow, type ChipType } from 'types/fpl/chips'
 import { formatDecimal } from '../../utils/numbers'
@@ -8,9 +8,11 @@ interface Props {
   chips: Chip[]
   loading?: boolean
   totalTeams: number
+  /** Phone Chips tab: a plain table styled like the captains table */
+  compact?: boolean
 }
 
-const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
+const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams, compact = false }) => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
@@ -24,6 +26,47 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams }) => {
       percentage: totalTeams ? formatDecimal((c.count / totalTeams) * 100) : 0
     }
   })
+
+  if (compact) {
+    const isDark = theme.palette.mode === 'dark'
+    const cellSx = { fontFamily: 'PremierLeagueRegular', fontSize: '0.8rem', py: 1, borderColor: 'divider' }
+    const headSx = {
+      ...cellSx,
+      fontFamily: 'PremierLeagueBold',
+      fontWeight: 600,
+      backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.02)',
+    }
+    const sorted = [...rows].sort((a, b) => b.count - a.count)
+    return (
+      <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell sx={{ ...headSx, width: 36 }} />
+              <TableCell sx={headSx}>Chip</TableCell>
+              <TableCell sx={{ ...headSx, textAlign: 'center' }}>Used</TableCell>
+              <TableCell sx={{ ...headSx, textAlign: 'center' }}>Used %</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {sorted.map((r) => {
+              const icon = CHIP_ICON[r.chip as ChipType]
+              return (
+                <TableRow key={r.id}>
+                  <TableCell sx={{ ...cellSx, width: 36, pr: 0 }}>
+                    {icon && <img src={icon} alt="" style={{ width: 20, height: 20, objectFit: 'contain', display: 'block' }} />}
+                  </TableCell>
+                  <TableCell sx={{ ...cellSx, fontFamily: 'PremierLeagueBold' }}>{r.chipLabel}</TableCell>
+                  <TableCell sx={{ ...cellSx, textAlign: 'center', fontFamily: 'PremierLeagueBold' }}>{r.count}</TableCell>
+                  <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{totalTeams ? formatDecimal((r.count / totalTeams) * 100) : 0}%</TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    )
+  }
 
   const columns: GridColDef<ChipRow>[] = [
     {
