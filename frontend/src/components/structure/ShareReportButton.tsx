@@ -11,6 +11,7 @@ import {
   useTheme,
 } from '@mui/material'
 import { Download as DownloadIcon, IosShare as IosShareIcon, Share as ShareIcon } from '@mui/icons-material'
+import { TbShare3 } from 'react-icons/tb'
 import { colors } from 'constants/colors'
 import { canShareImage, downloadImage, shareImage, type ExportImage } from 'utils/exportImage'
 
@@ -89,8 +90,7 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = '
     }
   }
 
-  // The phone report bar always uses the classic share arrow
-  const ShareGlyph = variant === 'icon' || isApple() ? IosShareIcon : ShareIcon
+  const ShareGlyph = isApple() ? IosShareIcon : ShareIcon
   const label = mobile ? 'Share image' : 'Download image'
 
   return (
@@ -100,9 +100,9 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = '
           onClick={handleClick}
           disabled={disabled || busy || !createImage}
           aria-label={busy && !prepared ? 'Creating image' : label}
-          sx={{ color: isDark ? colors.MOONSTONE : colors.RICH_BLACK }}
+          sx={{ p: 0.75, color: isDark ? colors.MOONSTONE : colors.RICH_BLACK }}
         >
-          {mobile ? <ShareGlyph /> : <DownloadIcon />}
+          <TbShare3 size={22} aria-hidden />
         </IconButton>
       ) : (
       <Button

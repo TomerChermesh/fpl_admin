@@ -20,11 +20,11 @@ const MobileReportBar: React.FC<Props> = ({ leagueName, gameweek, typeLabel, onE
   const isDark = theme.palette.mode === 'dark'
 
   return (
-    <Paper sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pl: 0.5, pr: 0.5, py: 0.5 }}>
+    <Paper sx={{ display: 'flex', alignItems: 'center', pl: 0.5, pr: 1, py: 0.5 }}>
       <ButtonBase
         onClick={onEdit}
         aria-label='Change report settings'
-        sx={{ flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 1.25, px: 1, py: 0.75, borderRadius: 1, textAlign: 'left' }}
+        sx={{ flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 1, pl: 1, pr: 0.75, py: 0.75, borderRadius: 1, textAlign: 'left' }}
       >
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography
