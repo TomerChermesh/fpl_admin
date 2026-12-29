@@ -12,8 +12,7 @@ import {
   TableRow,
   Collapse,
 } from '@mui/material'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material'
 import type { Captain } from 'types/fpl/elements'
 import { formatDecimal } from '../../utils/numbers'
 import { captainPct } from '../../utils/leagueTeamCount'
