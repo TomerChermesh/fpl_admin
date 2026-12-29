@@ -15,6 +15,8 @@ interface Props {
   totalTeams: number
   /** Narrow side column — smaller pitch, badges above grass */
   compact?: boolean
+  /** Phone Template tab: the pitch stretches down to fill the screen */
+  tall?: boolean
   /** Show each player's GW points, plus a template total next to similarity */
   showGwPoints?: boolean
   templateGwPoints?: number | null
@@ -38,6 +40,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
   templatiness,
   totalTeams,
   compact = false,
+  tall = false,
   showGwPoints = false,
   templateGwPoints = null,
   leagueAvgPoints = null,
@@ -353,6 +356,8 @@ const LeagueTemplateCard: React.FC<Props> = ({
       <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
         <TemplatePitchSurface
           borderRadius={`${radius.tile}px`}
+          // app bar + report bar + card title + tab bar + gaps ≈ 330px
+          minHeight={tall ? 'calc(100dvh - 330px - env(safe-area-inset-bottom))' : undefined}
           overlay={
             showSimilarity || (showGwPoints && templateGwPoints != null) ? (
               <Box

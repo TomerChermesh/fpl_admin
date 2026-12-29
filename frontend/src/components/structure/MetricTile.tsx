@@ -1,27 +1,50 @@
 import React from 'react'
 import { Box, Typography, LinearProgress } from '@mui/material'
+import { alpha } from '@mui/material/styles'
+import type { IconType } from 'react-icons'
 import StatTile from 'components/structure/StatTile'
 
 interface Props {
   label: string
   value: number
   color: string
+  icon: IconType
 }
 
-/** Tile version of MetricRow for the phone's Score tab: same numbers, more room. */
-const MetricTile: React.FC<Props> = ({ label, value, color }) => (
+/** Tile version of MetricRow for the phone's Interest tab: same numbers, more room. */
+const MetricTile: React.FC<Props> = ({ label, value, color, icon: Icon }) => (
   <StatTile
     sx={{
-      px: 1.5,
-      py: 1.25,
+      p: 1.75,
+      minHeight: 'clamp(128px, calc((100dvh - 560px) / 2), 180px)',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      gap: 1,
       minWidth: 0,
     }}
   >
-    <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.8rem', opacity: 0.65, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-      {label}
-    </Typography>
-    <Box sx={{ mt: 0.75 }}>
-      <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.6rem', lineHeight: 1, color }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+      <Box
+        sx={{
+          flexShrink: 0,
+          width: 32,
+          height: 32,
+          borderRadius: '50%',
+          display: 'grid',
+          placeItems: 'center',
+          bgcolor: alpha(color, 0.14),
+          color,
+        }}
+      >
+        <Icon size={18} aria-hidden />
+      </Box>
+      <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.8rem', opacity: 0.75, lineHeight: 1.25 }}>
+        {label}
+      </Typography>
+    </Box>
+    <Box>
+      <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '2rem', lineHeight: 1, color }}>
         {Math.round(value * 10)}
       </Typography>
       <LinearProgress

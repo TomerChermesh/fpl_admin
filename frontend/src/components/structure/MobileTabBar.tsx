@@ -4,14 +4,14 @@ import type { IconType } from 'react-icons'
 import { TbArrowsExchange, TbCards, TbCrown, TbFlame, TbShirtSport } from 'react-icons/tb'
 import { colors } from 'constants/colors'
 
-export type MobileTab = 'captains' | 'transfers' | 'score' | 'template' | 'chips'
+export type MobileTab = 'captains' | 'chips' | 'transfers' | 'template' | 'interest'
 
 export const MOBILE_TABS: { value: MobileTab; label: string; icon: IconType }[] = [
   { value: 'captains', label: 'Captains', icon: TbCrown },
-  { value: 'transfers', label: 'Transfers', icon: TbArrowsExchange },
-  { value: 'score', label: 'Score', icon: TbFlame },
-  { value: 'template', label: 'Template', icon: TbShirtSport },
   { value: 'chips', label: 'Chips', icon: TbCards },
+  { value: 'transfers', label: 'Transfers', icon: TbArrowsExchange },
+  { value: 'template', label: 'Template', icon: TbShirtSport },
+  { value: 'interest', label: 'Interest', icon: TbFlame },
 ]
 
 export const MOBILE_TAB_BAR_HEIGHT = 56

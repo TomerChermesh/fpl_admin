@@ -480,8 +480,22 @@ const Home: React.FC = () => {
         />
       </SectionCard>
     )
+    const chipsCompactCard = (
+      <SectionCard title='Chips'>
+        <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} compact />
+      </SectionCard>
+    )
+    const templateTallCard = (
+      <LeagueTemplateCard template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} compact tall />
+    )
     const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} layout='tiles' />
-    const tabCard = { captains: captainsCompactCard, transfers: transfersCard, score: scoreTilesCard, template: templateCard, chips: chipsCard }[activeTab]
+    const tabCard = {
+      captains: captainsCompactCard,
+      chips: chipsCompactCard,
+      transfers: transfersCard,
+      template: templateTallCard,
+      interest: scoreTilesCard,
+    }[activeTab]
     const showTabs = !showOverlay && viewMode !== 'summary'
     return (
       <Box sx={{ px: 2, mt: 2, pb: showTabs ? `${MOBILE_TAB_BAR_HEIGHT + 16}px` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
