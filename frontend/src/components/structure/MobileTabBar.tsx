@@ -4,13 +4,13 @@ import type { IconType } from 'react-icons'
 import { TbArrowsExchange, TbCards, TbCrown, TbFlame, TbShirtSport } from 'react-icons/tb'
 import { colors } from 'constants/colors'
 
-export type MobileTab = 'captains' | 'transfers' | 'score' | 'xi' | 'chips'
+export type MobileTab = 'captains' | 'transfers' | 'score' | 'template' | 'chips'
 
 export const MOBILE_TABS: { value: MobileTab; label: string; icon: IconType }[] = [
   { value: 'captains', label: 'Captains', icon: TbCrown },
   { value: 'transfers', label: 'Transfers', icon: TbArrowsExchange },
   { value: 'score', label: 'Score', icon: TbFlame },
-  { value: 'xi', label: 'XI', icon: TbShirtSport },
+  { value: 'template', label: 'Template', icon: TbShirtSport },
   { value: 'chips', label: 'Chips', icon: TbCards },
 ]
 

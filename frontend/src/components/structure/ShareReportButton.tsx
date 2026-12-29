@@ -33,7 +33,8 @@ const isApple = () => /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent)
 const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = 'button' }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const mobile = React.useMemo(isMobileDevice, [])
+  // The icon version lives in the phone layout, so it always shares (preview dialog, then share sheet)
+  const mobile = React.useMemo(() => variant === 'icon' || isMobileDevice(), [variant])
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [prepared, setPrepared] = React.useState<ExportImage | null>(null)
