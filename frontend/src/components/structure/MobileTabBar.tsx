@@ -48,7 +48,7 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
       aria-label='Report sections'
       square
       elevation={6}
-      sx={{ position: 'fixed', left: 0, right: 0, bottom: footerHeight, zIndex: 1001 }}
+      sx={{ position: 'fixed', left: 0, right: 0, bottom: footerHeight, zIndex: 1001, pb: 'env(safe-area-inset-bottom)' }}
     >
       <BottomNavigation
         showLabels

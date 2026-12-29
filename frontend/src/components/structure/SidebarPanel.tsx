@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Button, Divider, Paper, Typography, useTheme } from '@mui/material'
+import { Box, Button, Divider, Link, Paper, Typography, useTheme } from '@mui/material'
 import { DeleteSweepOutlined as DeleteSweepOutlinedIcon } from '@mui/icons-material'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData, TeamSummary } from 'types/fpl/teams'
@@ -258,6 +258,23 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       <InstallAppButton />
       <FeedbackButton leagueId={selectedLeague?.id ?? null} gw={Number(selectedGW) || null} />
       <BuyMeCoffeeButton />
+      {isMobile && (
+        <Typography
+          fontFamily='PremierLeagueRegular'
+          sx={{ mt: 2, fontSize: '0.72rem', lineHeight: 1.6, color: 'text.secondary', textAlign: 'center' }}
+        >
+          © 2026 by{' '}
+          <Link href='https://tomerchermesh.com' target='_blank' rel='noopener noreferrer' color='inherit' underline='always'>
+            Tomer Chermesh
+          </Link>
+          {' · '}
+          <Link href='/privacy' color='inherit' underline='always'>
+            Privacy
+          </Link>
+          <br />
+          All data from the official FPL API
+        </Typography>
+      )}
     </Paper>
   )
 }

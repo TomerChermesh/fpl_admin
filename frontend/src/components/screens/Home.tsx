@@ -466,8 +466,22 @@ const Home: React.FC = () => {
   }
 
   if (isMobile && onReportScreen) {
+    const captainsCompactCard = (
+      <SectionCard title='Captains'>
+        <CaptainsGrid
+          captains={captains}
+          loading={false}
+          totalTeams={effectiveTotalTeams}
+          gameweek={selectedGW}
+          captainMultiplierTotal={captainMultiplierTotal}
+          userPickMultipliers={userPickMultipliers}
+          viewerInLeague={viewerInLeague}
+          compact
+        />
+      </SectionCard>
+    )
     const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} layout='tiles' />
-    const tabCard = { captains: captainsCard, transfers: transfersCard, score: scoreTilesCard, template: templateCard, chips: chipsCard }[activeTab]
+    const tabCard = { captains: captainsCompactCard, transfers: transfersCard, score: scoreTilesCard, template: templateCard, chips: chipsCard }[activeTab]
     const showTabs = !showOverlay && viewMode !== 'summary'
     return (
       <Box sx={{ px: 2, mt: 2, pb: showTabs ? `${MOBILE_TAB_BAR_HEIGHT + 16}px` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>

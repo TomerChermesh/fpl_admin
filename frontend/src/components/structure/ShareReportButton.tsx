@@ -89,7 +89,8 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = '
     }
   }
 
-  const ShareGlyph = isApple() ? IosShareIcon : ShareIcon
+  // The phone report bar always uses the classic share arrow
+  const ShareGlyph = variant === 'icon' || isApple() ? IosShareIcon : ShareIcon
   const label = mobile ? 'Share image' : 'Download image'
 
   return (
