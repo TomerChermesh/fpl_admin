@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box, Button, Divider, Paper, Typography, useTheme } from '@mui/material'
-import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined'
+import { DeleteSweepOutlined as DeleteSweepOutlinedIcon } from '@mui/icons-material'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData, TeamSummary } from 'types/fpl/teams'
 import type { PlayerSummary } from 'types/fpl/elements'

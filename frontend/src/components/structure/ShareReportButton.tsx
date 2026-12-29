@@ -9,9 +9,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
-import DownloadIcon from '@mui/icons-material/Download'
-import IosShareIcon from '@mui/icons-material/IosShare'
-import ShareIcon from '@mui/icons-material/Share'
+import { Download as DownloadIcon, IosShare as IosShareIcon, Share as ShareIcon } from '@mui/icons-material'
 import { colors } from 'constants/colors'
 import { canShareImage, downloadImage, shareImage, type ExportImage } from 'utils/exportImage'
 

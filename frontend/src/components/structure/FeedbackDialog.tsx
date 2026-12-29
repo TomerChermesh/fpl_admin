@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography, useTheme } from '@mui/material'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material'
 import { sendFeedback } from 'api/feedback'
 import { colors } from 'constants/colors'
 
