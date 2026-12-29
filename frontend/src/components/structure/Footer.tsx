@@ -1,5 +1,6 @@
 import React from 'react'
 import { Box, Link, Typography, useTheme, useMediaQuery } from '@mui/material'
+import { useLocation } from 'react-router-dom'
 import { colors } from 'constants/colors'
 import type { Theme } from '@mui/material/styles'
 import FeedbackDialog from './FeedbackDialog'
@@ -9,6 +10,11 @@ const Footer: React.FC = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const bgColor: string = theme.palette.mode === 'dark' ? colors.ALMOST_BLACK : colors.RICH_BLACK
   const [feedbackOpen, setFeedbackOpen] = React.useState(false)
+  const { pathname } = useLocation()
+  const isPhoneApp = useMediaQuery(theme.breakpoints.down('md')) && pathname === '/home'
+
+  // Inside the app on phones there's no web footer; its links sit under the settings instead
+  if (isPhoneApp) return null
 
   return (
     <Box

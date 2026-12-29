@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Button, Divider, Paper, Typography, useTheme } from '@mui/material'
+import { Box, Button, Divider, Link, Paper, Typography, useTheme } from '@mui/material'
 import { DeleteSweepOutlined as DeleteSweepOutlinedIcon } from '@mui/icons-material'
 import type { ClassicLeague } from 'types/fpl/leagues'
 import type { TeamData, TeamSummary } from 'types/fpl/teams'
@@ -37,6 +37,9 @@ interface SidebarPanelProps {
   fromCache: boolean
   /** Builds the image of the report on screen; null while there's no report. */
   createReportImage?: (() => Promise<ExportImage>) | null
+  /** Optional controlled report type, so two copies of the panel (phone screen + sheet) stay in sync. */
+  insightType?: InsightType
+  onInsightTypeChange?: (type: InsightType) => void
 }
 
 const iso2ToFlag = (iso2?: string): string => {
@@ -91,10 +94,14 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   lastUpdated,
   fromCache,
   createReportImage,
+  insightType: controlledType,
+  onInsightTypeChange,
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const [insightType, setInsightType] = React.useState<InsightType>('preview')
+  const [localType, setLocalType] = React.useState<InsightType>('preview')
+  const insightType = controlledType ?? localType
+  const setInsightType = onInsightTypeChange ?? setLocalType
 
   const teamHeader = userTeamData ? (
     <Box sx={{ minWidth: 0 }}>
@@ -251,6 +258,23 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       <InstallAppButton />
       <FeedbackButton leagueId={selectedLeague?.id ?? null} gw={Number(selectedGW) || null} />
       <BuyMeCoffeeButton />
+      {isMobile && (
+        <Typography
+          fontFamily='PremierLeagueRegular'
+          sx={{ mt: 2, fontSize: '0.72rem', lineHeight: 1.6, color: 'text.secondary', textAlign: 'center' }}
+        >
+          © 2026 by{' '}
+          <Link href='https://tomerchermesh.com' target='_blank' rel='noopener noreferrer' color='inherit' underline='always'>
+            Tomer Chermesh
+          </Link>
+          {' · '}
+          <Link href='/privacy' color='inherit' underline='always'>
+            Privacy
+          </Link>
+          <br />
+          All data from the official FPL API
+        </Typography>
+      )}
     </Paper>
   )
 }

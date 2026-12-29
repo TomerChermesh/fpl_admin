@@ -1,11 +1,16 @@
 import React, { ReactElement } from 'react'
-import { Box } from '@mui/material'
+import { Box, useMediaQuery, useTheme } from '@mui/material'
+import { useLocation } from 'react-router-dom'
 
 interface layoutProps {
   children: ReactElement<any, any>
 }
 
 const Layout: React.FC<layoutProps> = ({ children }) => {
+  const theme = useTheme()
+  const { pathname } = useLocation()
+  // Matches Footer: no fixed footer inside the app on phones
+  const noFooter = useMediaQuery(theme.breakpoints.down('md')) && pathname === '/home'
   return (
     <Box
       sx={{
@@ -13,7 +18,7 @@ const Layout: React.FC<layoutProps> = ({ children }) => {
         minHeight: 0,
         overflowY: 'auto',
         overflowX: 'hidden',
-        pb: { xs: 12, sm: 6 }, // space above fixed footer
+        pb: noFooter ? 0 : { xs: 12, sm: 6 }, // space above fixed footer
       }}
     >
       {children}

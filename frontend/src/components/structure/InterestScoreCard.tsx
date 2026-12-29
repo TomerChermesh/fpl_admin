@@ -1,9 +1,10 @@
 import React from 'react'
-import { Typography, Skeleton } from '@mui/material'
+import { Box, Typography, Skeleton } from '@mui/material'
 import type { InterestScore } from 'api/league'
 import { getScoreColor } from 'utils/scoreColor'
 import { radius } from 'constants/theme'
 import MetricRow from 'components/structure/MetricRow'
+import MetricTile from 'components/structure/MetricTile'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import SectionCard from 'components/structure/SectionCard'
 import StatTile from 'components/structure/StatTile'
@@ -11,9 +12,11 @@ import StatTile from 'components/structure/StatTile'
 interface Props {
   interest: InterestScore | null
   loading?: boolean
+  /** 'tiles' shows each metric as a square tile (phone Score tab). Default: one row per metric. */
+  layout?: 'rows' | 'tiles'
 }
 
-const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
+const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows' }) => {
   if (loading) {
     return (
       <SectionCard
@@ -46,32 +49,29 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading }) => {
   }
 
   const scoreColor = getScoreColor(interest.total_interest_score)
+  const metrics = [
+    { label: 'Captain diversity', value: interest.captain_diversity },
+    { label: 'Differentials', value: interest.differentials_captains },
+    { label: 'Chip activity', value: interest.chips_usability },
+    { label: 'Transfer activity', value: interest.transfer_activity ?? 0 },
+  ]
 
   return (
     <SectionCard
       title="Interest Score"
       action={<InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />}
     >
-      <MetricRow
-        label="Captain diversity"
-        value={interest.captain_diversity}
-        color={getScoreColor(interest.captain_diversity * 10)}
-      />
-      <MetricRow
-        label="Differentials"
-        value={interest.differentials_captains}
-        color={getScoreColor(interest.differentials_captains * 10)}
-      />
-      <MetricRow
-        label="Chip activity"
-        value={interest.chips_usability}
-        color={getScoreColor(interest.chips_usability * 10)}
-      />
-      <MetricRow
-        label="Transfer activity"
-        value={interest.transfer_activity ?? 0}
-        color={getScoreColor((interest.transfer_activity ?? 0) * 10)}
-      />
+      {layout === 'tiles' ? (
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
+          {metrics.map(m => (
+            <MetricTile key={m.label} label={m.label} value={m.value} color={getScoreColor(m.value * 10)} />
+          ))}
+        </Box>
+      ) : (
+        metrics.map(m => (
+          <MetricRow key={m.label} label={m.label} value={m.value} color={getScoreColor(m.value * 10)} />
+        ))
+      )}
 
       <StatTile
         sx={{

@@ -29,6 +29,8 @@ interface Props {
   userPickMultipliers?: Record<number, number>
   /** When true, importance compares to league average excluding viewer (n−1 denominator) */
   viewerInLeague?: boolean
+  /** Phone report tab: fits the width with no sideways scroll; Triple and the rest open on tap. */
+  compact?: boolean
 }
 
 const sortCaptains = (list: Captain[]): Captain[] =>
@@ -49,10 +51,12 @@ const CaptainsGrid: React.FC<Props> = ({
   captainMultiplierTotal = 0,
   userPickMultipliers = {},
   viewerInLeague = false,
+  compact = false,
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+  const isSmall = useMediaQuery(theme.breakpoints.down('sm'))
+  const isMobile = compact || isSmall
   const [expandedId, setExpandedId] = React.useState<number | null>(null)
 
   const sorted = React.useMemo(() => sortCaptains(captains), [captains])
@@ -86,14 +90,14 @@ const CaptainsGrid: React.FC<Props> = ({
     <Box
       sx={{
         width: '100%',
-        pb: 2.5,
-        overflowX: 'auto',
+        pb: compact ? 0 : 2.5,
+        overflowX: compact ? 'hidden' : 'auto',
         touchAction: 'pan-x pan-y',
       }}
     >
       <TableContainer
         sx={{
-          minWidth: isMobile ? 320 : 480,
+          minWidth: compact ? 0 : isMobile ? 320 : 480,
           ...(isMobile && {
             border: '1px solid',
             borderColor: 'divider',
@@ -118,20 +122,20 @@ const CaptainsGrid: React.FC<Props> = ({
               <TableCell
                 sx={{
                   ...headSx,
-                  minWidth: isMobile ? 100 : 120,
+                  minWidth: compact ? 0 : isMobile ? 100 : 120,
                   position: 'sticky',
                   left: shirtColWidth,
                   zIndex: 3,
-                  boxShadow: isDark ? '4px 0 8px rgba(0,0,0,0.35)' : '4px 0 8px rgba(0,0,0,0.06)',
+                  boxShadow: compact ? 'none' : isDark ? '4px 0 8px rgba(0,0,0,0.35)' : '4px 0 8px rgba(0,0,0,0.06)',
                   backgroundColor: isDark ? theme.palette.background.paper : theme.palette.background.paper,
                 }}
               >
                 Player
               </TableCell>
-              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Captained</TableCell>
-              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Captained %</TableCell>
-              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Triple</TableCell>
-              <TableCell sx={{ ...headSx, width: 44, minWidth: 44, px: 0.5 }} aria-label="" />
+              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>{compact ? 'Cap.' : 'Captained'}</TableCell>
+              <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>{compact ? 'Cap. %' : 'Captained %'}</TableCell>
+              {!compact && <TableCell sx={{ ...headSx, textAlign: 'center', whiteSpace: 'nowrap' }}>Triple</TableCell>}
+              <TableCell sx={{ ...headSx, width: compact ? 32 : 44, minWidth: compact ? 32 : 44, px: 0.5 }} aria-label="" />
             </TableRow>
           </TableHead>
           <TableBody>
@@ -203,7 +207,12 @@ const CaptainsGrid: React.FC<Props> = ({
 
               return (
                 <React.Fragment key={id}>
-                  <TableRow hover selected={expanded}>
+                  <TableRow
+                    hover
+                    selected={expanded}
+                    onClick={compact && id >= 0 ? () => setExpandedId(expanded ? null : id) : undefined}
+                    sx={compact ? { cursor: 'pointer' } : undefined}
+                  >
                     <TableCell
                       sx={{
                         ...cellSx,
@@ -227,7 +236,7 @@ const CaptainsGrid: React.FC<Props> = ({
                         position: 'sticky',
                         left: shirtColWidth,
                         zIndex: 2,
-                        boxShadow: isDark ? '4px 0 8px rgba(0,0,0,0.35)' : '4px 0 8px rgba(0,0,0,0.06)',
+                        boxShadow: compact ? 'none' : isDark ? '4px 0 8px rgba(0,0,0,0.35)' : '4px 0 8px rgba(0,0,0,0.06)',
                         backgroundColor: theme.palette.background.paper,
                         fontFamily: 'PremierLeagueBold',
                         fontSize: isMobile ? '0.75rem' : '0.875rem',
@@ -248,12 +257,15 @@ const CaptainsGrid: React.FC<Props> = ({
                     <TableCell sx={{ ...cellSx, textAlign: 'center', whiteSpace: 'nowrap' }}>
                       {leaguePct}%
                     </TableCell>
-                    <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{c.triple}</TableCell>
-                    <TableCell sx={{ ...cellSx, width: 44, minWidth: 44, px: 0.5, textAlign: 'center', verticalAlign: 'middle' }}>
+                    {!compact && <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{c.triple}</TableCell>}
+                    <TableCell sx={{ ...cellSx, width: compact ? 32 : 44, minWidth: compact ? 32 : 44, px: 0.5, textAlign: 'center', verticalAlign: 'middle' }}>
                       <IconButton
                         aria-label={expanded ? 'Collapse' : 'Expand'}
                         size="small"
-                        onClick={() => setExpandedId(expanded ? null : id)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setExpandedId(expanded ? null : id)
+                        }}
                         disabled={id < 0}
                         sx={{ p: 0.25 }}
                       >
@@ -262,7 +274,7 @@ const CaptainsGrid: React.FC<Props> = ({
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ py: 0, border: 0, p: 0 }} colSpan={6}>
+                    <TableCell sx={{ py: 0, border: 0, p: 0 }} colSpan={compact ? 5 : 6}>
                       <Collapse in={expanded} timeout="auto" unmountOnExit>
                         <Box
                           sx={{
@@ -280,13 +292,14 @@ const CaptainsGrid: React.FC<Props> = ({
                             sx={{
                               display: 'grid',
                               gridTemplateColumns: {
-                                xs: '1fr',
+                                xs: compact ? 'repeat(2, minmax(0, 1fr))' : '1fr',
                                 sm: '1fr 1fr',
                                 md: 'repeat(3, minmax(0, 1fr))',
                               },
                               gap: { xs: 1, sm: 1.25 },
                             }}
                           >
+                            {compact && <CaptainDetailLine label="Triple captains" value={String(c.triple)} />}
                             <CaptainDetailLine label="Current Price" value={`£${price}m`} />
                             <CaptainDetailLine
                               label="Starts in league"

@@ -1,6 +1,7 @@
 import { useMediaQuery, useTheme, Box } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
 import { getLeagueAll, getLeagueSummary, getGwUserPicks, gwPicksToMultiplierMap, isLeagueRequestCanceled } from 'api/league'
@@ -19,6 +20,9 @@ import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import SectionCard from 'components/structure/SectionCard'
 import GwSummaryView from 'components/structure/GwSummary'
+import MobileReportBar from 'components/structure/MobileReportBar'
+import MobileSettingsSheet from 'components/structure/MobileSettingsSheet'
+import MobileTabBar, { MOBILE_TABS, MOBILE_TAB_BAR_HEIGHT, type MobileTab } from 'components/structure/MobileTabBar'
 import type { ClassicLeague } from '../../types/fpl/leagues'
 import {
   buildCacheKey,
@@ -69,6 +73,18 @@ const Home: React.FC = () => {
   const [leagueTotalTeams, setLeagueTotalTeams] = useState(0)
   const [summaryResult, setSummaryResult] = useState<LeagueSummaryResult | null>(null)
   const [viewMode, setViewMode] = useState<InsightType>('preview')
+  const [pendingType, setPendingType] = useState<InsightType>('preview')
+
+  // Phone only: the report opens as its own screen, one section per tab (?view=…), so the
+  // phone's back button steps through tabs and back to the settings. Desktop ignores this.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const viewParam = searchParams.get('view')
+  const activeTab: MobileTab = MOBILE_TABS.some(t => t.value === viewParam) ? (viewParam as MobileTab) : 'captains'
+  const goToTab = React.useCallback(
+    (tab: MobileTab, replace = false) => setSearchParams({ view: tab }, { replace }),
+    [setSearchParams],
+  )
 
   const fetchGenerationRef = React.useRef(0)
   const abortControllerRef = React.useRef<AbortController | null>(null)
@@ -178,6 +194,11 @@ const Home: React.FC = () => {
 
   const handleCalculate = (mode: InsightType) => {
     setViewMode(mode)
+    if (isMobile) {
+      // From the settings screen: push the report screen. From the sheet: stay on the report.
+      setSearchParams({ view: mode === 'summary' ? 'report' : 'captains' }, { replace: Boolean(viewParam) })
+      setSheetOpen(false)
+    }
     if (mode === 'summary') handleSummary()
     else handlePreview()
   }
@@ -350,6 +371,154 @@ const Home: React.FC = () => {
     }
   }
 
+  const sidebarProps = {
+    userTeamData,
+    leagues,
+    gws,
+    selectedLeague,
+    setSelectedLeague,
+    selectedGW,
+    setSelectedGW,
+    excludedPlayers,
+    setExcludedPlayers,
+    excludedTeams,
+    setExcludedTeams,
+    onCalculate: handleCalculate,
+    onClearCache: handleClearCache,
+    isMobile,
+    loading,
+    lastUpdated,
+    fromCache,
+    // On phones the share button lives in the report bar instead
+    createReportImage: isMobile ? undefined : createReportImage,
+    insightType: pendingType,
+    onInsightTypeChange: setPendingType,
+  }
+
+  const hasReport = viewMode === 'summary' ? Boolean(summaryResult?.gw_summary) : captains.length > 0
+  const showOverlay = loading || Boolean(error) || !hasReport
+
+  const overlay = <RightPanelOverlay loading={loading} hasData={hasReport} error={error} />
+
+  const summaryView =
+    viewMode === 'summary' && summaryResult?.gw_summary && selectedLeague?.name ? (
+      <GwSummaryView
+        leagueName={selectedLeague.name}
+        gameweek={selectedGW}
+        captains={summaryResult.captains}
+        totalTeams={resolveLeagueTeamCount(
+          (summaryResult.total_teams || selectedLeague.rank_count) ?? 0,
+          summaryResult.captains,
+        )}
+        summary={summaryResult.gw_summary}
+        leagueTemplate={summaryResult.league_template}
+        templatiness={summaryResult.templatiness}
+      />
+    ) : null
+
+  const captainsCard = (
+    <SectionCard title='Captains'>
+      <CaptainsGrid
+        captains={captains}
+        loading={false}
+        totalTeams={effectiveTotalTeams}
+        gameweek={selectedGW}
+        captainMultiplierTotal={captainMultiplierTotal}
+        userPickMultipliers={userPickMultipliers}
+        viewerInLeague={viewerInLeague}
+      />
+    </SectionCard>
+  )
+  const transfersCard = (
+    <SectionCard title='Transfers'>
+      <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} />
+    </SectionCard>
+  )
+  const interestCard = <InterestScoreCard interest={interest} loading={loading} />
+  const templateCard = (
+    <LeagueTemplateCard template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} compact />
+  )
+  const chipsCard = (
+    <SectionCard title='Chips'>
+      <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
+    </SectionCard>
+  )
+
+  // ── Phone layout ──────────────────────────────────────────────
+  const onReportScreen = isMobile && Boolean(viewParam) && (loading || Boolean(error) || hasReport)
+
+  const swipeStart = React.useRef<{ x: number; y: number } | null>(null)
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0]
+    swipeStart.current = { x: t.clientX, y: t.clientY }
+  }
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    const index = MOBILE_TABS.findIndex(tab => tab.value === activeTab)
+    const next = MOBILE_TABS[index + (dx < 0 ? 1 : -1)]
+    if (next) goToTab(next.value)
+  }
+
+  if (isMobile && onReportScreen) {
+    const captainsCompactCard = (
+      <SectionCard title='Captains'>
+        <CaptainsGrid
+          captains={captains}
+          loading={false}
+          totalTeams={effectiveTotalTeams}
+          gameweek={selectedGW}
+          captainMultiplierTotal={captainMultiplierTotal}
+          userPickMultipliers={userPickMultipliers}
+          viewerInLeague={viewerInLeague}
+          compact
+        />
+      </SectionCard>
+    )
+    const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} layout='tiles' />
+    const tabCard = { captains: captainsCompactCard, transfers: transfersCard, score: scoreTilesCard, template: templateCard, chips: chipsCard }[activeTab]
+    const showTabs = !showOverlay && viewMode !== 'summary'
+    return (
+      <Box sx={{ px: 2, mt: 2, pb: showTabs ? `${MOBILE_TAB_BAR_HEIGHT + 16}px` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <MobileReportBar
+          leagueName={selectedLeague?.name}
+          gameweek={selectedGW}
+          typeLabel={viewMode === 'summary' ? 'Summary' : 'Preview'}
+          onEdit={() => setSheetOpen(true)}
+          createReportImage={createReportImage}
+          loading={loading}
+        />
+        {showOverlay ? (
+          overlay
+        ) : viewMode === 'summary' ? (
+          summaryView
+        ) : (
+          <Box key={activeTab} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} sx={{ minWidth: 0 }}>
+            {tabCard}
+          </Box>
+        )}
+        {showTabs && <MobileTabBar value={activeTab} onChange={tab => goToTab(tab)} />}
+        <MobileSettingsSheet open={sheetOpen} onOpen={() => setSheetOpen(true)} onClose={() => setSheetOpen(false)}>
+          <SidebarPanel {...sidebarProps} />
+        </MobileSettingsSheet>
+      </Box>
+    )
+  }
+
+  if (isMobile) {
+    return (
+      <Box sx={{ px: 2, mt: 2, pb: 2 }}>
+        <SidebarPanel {...sidebarProps} />
+      </Box>
+    )
+  }
+
+  // ── Desktop layout (unchanged) ────────────────────────────────
   return (
     <Box
       sx={{
@@ -363,88 +532,30 @@ const Home: React.FC = () => {
         gap: 3,
       }}
     >
-          <SidebarPanel
-            userTeamData={userTeamData}
-            leagues={leagues}
-            gws={gws}
-            selectedLeague={selectedLeague}
-            setSelectedLeague={setSelectedLeague}
-            selectedGW={selectedGW}
-            setSelectedGW={setSelectedGW}
-            excludedPlayers={excludedPlayers}
-            setExcludedPlayers={setExcludedPlayers}
-            excludedTeams={excludedTeams}
-            setExcludedTeams={setExcludedTeams}
-            onCalculate={handleCalculate}
-            onClearCache={handleClearCache}
-            isMobile={isMobile}
-            loading={loading}
-            lastUpdated={lastUpdated}
-            fromCache={fromCache}
-            createReportImage={createReportImage}
-          />
+      <SidebarPanel {...sidebarProps} />
 
-        <Box sx={{ minWidth: 0 }}>
-          {(loading || error || (viewMode === 'summary' ? !summaryResult?.gw_summary : captains.length === 0)) ? (
-            <RightPanelOverlay
-              loading={loading}
-              hasData={viewMode === 'summary' ? Boolean(summaryResult?.gw_summary) : captains.length > 0}
-              error={error}
-            />
-          ) : viewMode === 'summary' && summaryResult?.gw_summary && selectedLeague?.name ? (
-            <GwSummaryView
-              leagueName={selectedLeague.name}
-              gameweek={selectedGW}
-              captains={summaryResult.captains}
-              totalTeams={resolveLeagueTeamCount(
-                (summaryResult.total_teams || selectedLeague.rank_count) ?? 0,
-                summaryResult.captains,
-              )}
-              summary={summaryResult.gw_summary}
-              leagueTemplate={summaryResult.league_template}
-              templatiness={summaryResult.templatiness}
-            />
-          ) : (
-            <Box sx={mainGridSx}>
-              {/* LEFT — captains + transfers (matches export) */}
-              <Box sx={columnSx}>
-                <SectionCard
-                  title='Captains'
-                >
-                  <CaptainsGrid
-                    captains={captains}
-                    loading={false}
-                    totalTeams={effectiveTotalTeams}
-                    gameweek={selectedGW}
-                    captainMultiplierTotal={captainMultiplierTotal}
-                    userPickMultipliers={userPickMultipliers}
-                    viewerInLeague={viewerInLeague}
-                  />
-                </SectionCard>
-
-                <SectionCard title='Transfers'>
-                  <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} />
-                </SectionCard>
-              </Box>
-
-              {/* RIGHT — interest score, pitch, chips (matches export) */}
-              <Box sx={columnSx}>
-                <InterestScoreCard interest={interest} loading={loading} />
-
-                <LeagueTemplateCard
-                  template={leagueTemplate}
-                  templatiness={templatinessStats}
-                  totalTeams={effectiveTotalTeams}
-                  compact
-                />
-
-                <SectionCard title='Chips'>
-                  <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
-                </SectionCard>
-              </Box>
+      <Box sx={{ minWidth: 0 }}>
+        {showOverlay ? (
+          overlay
+        ) : summaryView ? (
+          summaryView
+        ) : (
+          <Box sx={mainGridSx}>
+            {/* LEFT — captains + transfers (matches export) */}
+            <Box sx={columnSx}>
+              {captainsCard}
+              {transfersCard}
             </Box>
-          )}
-        </Box>
+
+            {/* RIGHT — interest score, pitch, chips (matches export) */}
+            <Box sx={columnSx}>
+              {interestCard}
+              {templateCard}
+              {chipsCard}
+            </Box>
+          </Box>
+        )}
+      </Box>
     </Box>
   )
 }

@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   Dialog,
+  IconButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -10,6 +11,7 @@ import {
   useTheme,
 } from '@mui/material'
 import { Download as DownloadIcon, IosShare as IosShareIcon, Share as ShareIcon } from '@mui/icons-material'
+import { TbShare3 } from 'react-icons/tb'
 import { colors } from 'constants/colors'
 import { canShareImage, downloadImage, shareImage, type ExportImage } from 'utils/exportImage'
 
@@ -17,6 +19,8 @@ interface Props {
   /** Builds the report image. Null while there's no report to share. */
   createImage: (() => Promise<ExportImage>) | null
   disabled?: boolean
+  /** 'icon' renders a compact icon button (phone report bar). Default is the full-width button. */
+  variant?: 'button' | 'icon'
 }
 
 const isMobileDevice = () => /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)
@@ -27,10 +31,11 @@ const isApple = () => /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent)
  * Phones: builds the image, shows it, then opens the phone's share sheet
  * (send to WhatsApp, save to photos, etc.). Desktop: downloads the PNG.
  */
-const ShareReportButton: React.FC<Props> = ({ createImage, disabled }) => {
+const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = 'button' }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  const mobile = React.useMemo(isMobileDevice, [])
+  // The icon version lives in the phone layout, so it always shares (preview dialog, then share sheet)
+  const mobile = React.useMemo(() => variant === 'icon' || isMobileDevice(), [variant])
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [prepared, setPrepared] = React.useState<ExportImage | null>(null)
@@ -90,6 +95,16 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled }) => {
 
   return (
     <>
+      {variant === 'icon' ? (
+        <IconButton
+          onClick={handleClick}
+          disabled={disabled || busy || !createImage}
+          aria-label={busy && !prepared ? 'Creating image' : label}
+          sx={{ p: 0.75, color: isDark ? colors.MOONSTONE : colors.RICH_BLACK }}
+        >
+          <TbShare3 size={22} aria-hidden />
+        </IconButton>
+      ) : (
       <Button
         variant='outlined'
         fullWidth
@@ -111,6 +126,7 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled }) => {
       >
         {busy && !prepared ? 'Creating image…' : label}
       </Button>
+      )}
       {error && (
         <Typography
           role='alert'
