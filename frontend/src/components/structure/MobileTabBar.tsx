@@ -41,7 +41,7 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
   const footerHeight = useFooterHeight()
   // Dark mode: white when open, dimmed white when not
   const active = isDark ? '#fff' : colors.RICH_BLACK
-  const idle = isDark ? 'rgba(255,255,255,0.5)' : '#9aaaad'
+  const idle = isDark ? 'rgba(255,255,255,0.6)' : '#9aaaad'
 
   return (
     <Paper
