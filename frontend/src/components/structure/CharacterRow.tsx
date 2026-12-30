@@ -36,8 +36,8 @@ const CharacterRow: React.FC<Props> = ({
     sx={{
       display: 'flex',
       alignItems: 'center',
-      gap: 1.5,
-      px: 1.5,
+      gap: 1.25,
+      px: 1.25,
       py: 1.25,
       minWidth: 0,
       border: '1px solid',
@@ -49,9 +49,10 @@ const CharacterRow: React.FC<Props> = ({
       className='character-row-icon'
       sx={{
         flexShrink: 0,
-        width: 52,
-        height: 52,
-        borderRadius: '14px',
+        width: 44,
+        height: 44,
+        borderRadius: '12px',
+        '& svg': { width: 34, height: 34 },
         bgcolor: lighten(accent, 0.87),
         display: 'flex',
         alignItems: 'center',
