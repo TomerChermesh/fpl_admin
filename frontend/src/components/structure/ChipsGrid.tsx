@@ -38,7 +38,7 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams, compact = fals
     }
     const sorted = [...rows].sort((a, b) => b.count - a.count)
     return (
-      <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+      <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -49,10 +49,10 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams, compact = fals
             </TableRow>
           </TableHead>
           <TableBody>
-            {sorted.map((r) => {
+            {sorted.map((r, rowIndex) => {
               const icon = CHIP_ICON[r.chip as ChipType]
               return (
-                <TableRow key={r.id}>
+                <TableRow key={r.id} className='motion-row' style={{ animationDelay: `${120 + rowIndex * 50}ms` }}>
                   <TableCell sx={{ ...cellSx, width: 36, pr: 0 }}>
                     {icon && <img src={icon} alt="" style={{ width: 20, height: 20, objectFit: 'contain', display: 'block' }} />}
                   </TableCell>

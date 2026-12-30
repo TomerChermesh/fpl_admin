@@ -56,9 +56,8 @@ const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
     ...(direction !== 'none' && {
       animation: `${direction === 'right' ? slideFromRight : slideFromLeft} 260ms cubic-bezier(0.22, 1, 0.36, 1) both`,
     }),
-    // Captains and chips rows
-    '& tbody tr': { animation: `${riseIn} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` },
-    ...staggerDelays('tbody tr', 35, 30),
+    // Captains and chips rows (each row sets its own delay)
+    '& .motion-row': { animation: `${riseIn} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     // Transfer cards
     '& .transfers-grid > *': { animation: `${riseIn} 380ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     ...staggerDelays('.transfers-grid > *', 70),
