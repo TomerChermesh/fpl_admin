@@ -116,6 +116,8 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams, compact = fals
         sx={{
             width: '100%',
             pb: 1,
+            // Data Grid v8+ paints the header and the grid in its own grey; keep the page's colour behind the
+            // header and a transparent grid, as before
             '& .MuiDataGrid-columnHeaders': { 
               fontFamily: 'PremierLeagueBold',
               fontSize: isMobile ? '0.75rem' : '0.875rem',
@@ -128,6 +130,10 @@ const ChipsGrid: React.FC<Props> = ({ chips, loading, totalTeams, compact = fals
             '& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader': { px: 1 },
             '& .MuiDataGrid-root': {
               fontSize: isMobile ? '0.75rem' : '0.875rem',
+              // Data Grid v8+ paints the header and the grid in its own grey; keep the page's colour behind
+              // the header and a transparent grid, as before
+              '--DataGrid-t-header-background-base': theme.palette.background.default,
+              '--DataGrid-t-color-background-base': 'transparent',
             },
     }}>
       <DataGrid
