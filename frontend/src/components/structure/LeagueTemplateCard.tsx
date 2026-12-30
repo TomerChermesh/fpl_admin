@@ -48,9 +48,9 @@ const LeagueTemplateCard: React.FC<Props> = ({
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
-  // Phone Template tab: the similarity number runs up when the tab opens
+  // The similarity number runs up when the pitch appears
   const similarityTarget = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : 0
-  const similarityShown = useCountUp(similarityTarget, tall)
+  const similarityShown = useCountUp(similarityTarget)
 
   if (!template?.players?.length) {
     return null
@@ -267,7 +267,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
     </Box>
   )
 
-  const similarityBadge = (pct: number) => (
+  const similarityBadge = () => (
     <Box
       sx={{
         display: 'inline-flex',
@@ -305,7 +305,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
           color: isDark ? '#fff' : 'inherit',
         }}
       >
-        {formatDecimal(tall ? similarityShown : pct)}%
+        {formatDecimal(similarityShown)}%
       </Typography>
     </Box>
   )
@@ -378,7 +378,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
                   gap: 0.75,
                 }}
               >
-                {showSimilarity ? similarityBadge(jacLeaguePct!) : null}
+                {showSimilarity ? similarityBadge() : null}
                 {showGwPoints && templateGwPoints != null
                   ? templatePointsBadge(templateGwPoints, leagueAvgPoints)
                   : null}

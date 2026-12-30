@@ -99,7 +99,7 @@ const CaptainsGrid: React.FC<Props> = ({
         sx={{
           minWidth: compact ? 0 : isMobile ? 320 : 480,
           // Rows animate in on phones; never show a scrollbar while they move
-          ...(compact && { overflow: 'hidden' }),
+          ...(compact ? { overflow: 'hidden' } : { overflowY: 'hidden' }),
           ...(isMobile && {
             border: '1px solid',
             borderColor: 'divider',
@@ -212,8 +212,8 @@ const CaptainsGrid: React.FC<Props> = ({
                   <TableRow
                     hover
                     selected={expanded}
-                    className={compact ? 'motion-row' : undefined}
-                    style={compact ? { animationDelay: `${120 + rowIndex * 40}ms` } : undefined}
+                    className='motion-row'
+                    style={{ animationDelay: `${120 + rowIndex * 40}ms` }}
                     onClick={compact && id >= 0 ? () => setExpandedId(expanded ? null : id) : undefined}
                     sx={compact ? { cursor: 'pointer' } : undefined}
                   >
