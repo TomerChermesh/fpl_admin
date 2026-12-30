@@ -1,6 +1,5 @@
 import React from 'react'
 import { Box, Typography, LinearProgress } from '@mui/material'
-import { alpha } from '@mui/material/styles'
 import type { IconType } from 'react-icons'
 import StatTile from 'components/structure/StatTile'
 import { useCountUp, useGrowFromZero } from 'utils/useCountUp'
@@ -30,19 +29,8 @@ const MetricTile: React.FC<Props> = ({ label, value, color, icon: Icon }) => {
     }}
   >
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-      <Box
-        sx={{
-          flexShrink: 0,
-          width: 32,
-          height: 32,
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          bgcolor: alpha(color, 0.14),
-          color,
-        }}
-      >
-        <Icon size={18} aria-hidden />
+      <Box component="span" sx={{ flexShrink: 0, display: 'flex', color }}>
+        <Icon size={26} aria-hidden />
       </Box>
       <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.8rem', opacity: 0.75, lineHeight: 1.25 }}>
         {label}
