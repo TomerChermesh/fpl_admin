@@ -238,7 +238,9 @@ const Home: React.FC = () => {
     setViewMode(mode)
     if (isMobile) {
       // From the settings screen: push the report screen. From the sheet: stay on the report.
-      setSearchParams({ view: mode === 'summary' ? 'report' : 'captains' }, { replace: Boolean(viewParam) })
+      // Re-running from the sheet keeps the open tab
+      const keepTab = MOBILE_TABS.some(t => t.value === viewParam) ? (viewParam as MobileTab) : 'captains'
+      setSearchParams({ view: mode === 'summary' ? 'report' : keepTab }, { replace: Boolean(viewParam) })
       setSheetOpen(false)
     }
     if (mode === 'summary') handleSummary()
@@ -550,7 +552,8 @@ const Home: React.FC = () => {
       template: templateTallCard,
       interest: scoreTilesCard,
     }[activeTab]
-    const showTabs = !showOverlay && viewMode !== 'summary'
+    // Tabs stay available while the report loads, so the skeleton follows the open tab
+    const showTabs = (loading || !showOverlay) && !error && viewMode !== 'summary'
     return (
       <Box sx={{ px: 2, mt: 2, pb: showTabs ? `calc(${MOBILE_TAB_BAR_HEIGHT + 16}px + env(safe-area-inset-bottom))` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <MobileReportBar
@@ -562,7 +565,7 @@ const Home: React.FC = () => {
           loading={loading}
         />
         {showOverlay ? (
-          overlay
+          <RightPanelOverlay loading={loading} hasData={hasReport} error={error} mobileTab={activeTab} />
         ) : viewMode === 'summary' ? (
           summaryView
         ) : (
