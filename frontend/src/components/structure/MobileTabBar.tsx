@@ -1,21 +1,19 @@
 import * as React from 'react'
 import { BottomNavigation, BottomNavigationAction, Paper, useTheme } from '@mui/material'
-import type { IconType } from 'react-icons'
-import { TbArrowsExchange, TbCards, TbFlame, TbShirtSport } from 'react-icons/tb'
-import CaptainArmbandIcon from 'components/structure/CaptainArmbandIcon'
+import { CaptainIcon, ChipIcon, FPL_CAPTAIN_PURPLE, InterestIcon, TemplateIcon, TransferIcon, type AppIconProps } from 'components/structure/AppIcons'
 import { colors } from 'constants/colors'
 
 export type MobileTab = 'captains' | 'chips' | 'transfers' | 'template' | 'interest'
 
-export const MOBILE_TABS: { value: MobileTab; label: string; icon: IconType | React.FC<{ size?: number; 'aria-hidden'?: boolean }> }[] = [
-  { value: 'captains', label: 'Captains', icon: CaptainArmbandIcon },
-  { value: 'chips', label: 'Chips', icon: TbCards },
-  { value: 'transfers', label: 'Transfers', icon: TbArrowsExchange },
-  { value: 'template', label: 'Template', icon: TbShirtSport },
-  { value: 'interest', label: 'Interest', icon: TbFlame },
+export const MOBILE_TABS: { value: MobileTab; label: string; icon: React.FC<AppIconProps & { fill?: string }> }[] = [
+  { value: 'captains', label: 'Captains', icon: CaptainIcon },
+  { value: 'chips', label: 'Chips', icon: ChipIcon },
+  { value: 'transfers', label: 'Transfers', icon: TransferIcon },
+  { value: 'template', label: 'Template', icon: TemplateIcon },
+  { value: 'interest', label: 'Interest', icon: InterestIcon },
 ]
 
-export const MOBILE_TAB_BAR_HEIGHT = 56
+export const MOBILE_TAB_BAR_HEIGHT = 52
 
 /** The footer is fixed to the bottom; the tab bar sits right on top of it. */
 const useFooterHeight = (): number => {
@@ -49,7 +47,15 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
       aria-label='Report sections'
       square
       elevation={6}
-      sx={{ position: 'fixed', left: 0, right: 0, bottom: footerHeight, zIndex: 1001, pb: 'max(env(safe-area-inset-bottom), 8px)' }}
+      sx={{
+        position: 'fixed',
+        left: 0,
+        right: 0,
+        bottom: footerHeight,
+        zIndex: 1001,
+        // Sit just above the home bar: use most of the safe area, not all of it
+        pb: 'max(calc(env(safe-area-inset-bottom) - 18px), 6px)',
+      }}
     >
       <BottomNavigation
         showLabels
@@ -62,11 +68,20 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
             key={tab}
             value={tab}
             label={label}
-            icon={<Icon size={22} aria-hidden />}
+            icon={
+              <Icon
+                size={24}
+                aria-hidden
+                cut={theme.palette.background.paper}
+                // Captains keeps the pitch's purple C when it is the open tab
+                fill={tab === 'captains' && value === tab ? FPL_CAPTAIN_PURPLE : undefined}
+              />
+            }
             sx={{
               minWidth: 0,
               px: 0.5,
-              color: 'text.secondary',
+              color: isDark ? 'rgba(255,255,255,0.42)' : '#9aaaad',
+              gap: 0.25,
               '& .MuiBottomNavigationAction-label': { fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' },
               '& .MuiBottomNavigationAction-label.Mui-selected': { fontSize: '0.7rem' },
               '&.Mui-selected': { color: active },
