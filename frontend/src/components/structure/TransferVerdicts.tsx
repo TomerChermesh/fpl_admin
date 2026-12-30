@@ -18,7 +18,7 @@ const TransferVerdicts: React.FC<Props> = ({ hero, flop }) => (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         {hero ? (
           <CharacterRow
-            icon={<OracleIcon size={44} />}
+            icon={<OracleIcon size={40} />}
             label="The Oracle"
             accent={CHARACTER_ACCENT.oracle}
             title={hero.entry_name || '—'}
@@ -31,7 +31,7 @@ const TransferVerdicts: React.FC<Props> = ({ hero, flop }) => (
         ) : null}
         {flop ? (
           <CharacterRow
-            icon={<OwnGoalIcon size={44} />}
+            icon={<OwnGoalIcon size={40} />}
             label="The Own Goal"
             accent={CHARACTER_ACCENT.ownGoal}
             title={flop.entry_name || '—'}

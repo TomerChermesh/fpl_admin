@@ -68,7 +68,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
       key: 'dealer',
       node: (
         <CharacterRow
-          icon={<WheelerDealerIcon size={44} />}
+          icon={<WheelerDealerIcon size={40} />}
           label="The Wheeler-Dealer"
           accent={CHARACTER_ACCENT.dealer}
           title={dealer.entry_name || '—'}
@@ -83,7 +83,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
     key: 'saver',
     node: (
       <CharacterRow
-        icon={<PiggyBankIcon size={44} />}
+        icon={<PiggyBankIcon size={40} />}
         label="The Piggy Bank"
         accent={CHARACTER_ACCENT.saver}
         title="Rolled a transfer"
@@ -102,7 +102,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
       key: 'bandwagon',
       node: (
         <CharacterRow
-          icon={<BandwagonIcon size={44} />}
+          icon={<BandwagonIcon size={40} />}
           label="The Bandwagon"
           accent={CHARACTER_ACCENT.bandwagon}
           title={<PlayersTitle players={stats.most_transferred_in.players} />}
@@ -118,7 +118,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
       key: 'door',
       node: (
         <CharacterRow
-          icon={<ShownTheDoorIcon size={44} />}
+          icon={<ShownTheDoorIcon size={40} />}
           label="Shown the Door"
           accent={CHARACTER_ACCENT.door}
           title={<PlayersTitle players={stats.most_transferred_out.players} />}
@@ -129,42 +129,25 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
       ),
     })
   }
+  // Hits and points burned are one story: one row for both
   const hasHit = !!hit && hit.points > 0
+  const taxed = pointsBurned > 0 && stats.penalties_count > 0
+  const avgTax = taxed ? formatDecimal(pointsBurned / stats.penalties_count) : ''
+  const hitsSubtitle = !taxed
+    ? 'No hits, no points burned'
+    : `${teamLabel(stats.penalties_count)} paid up${leagueSize ? ` (${Math.round(stats.penalties_pct)}%)` : ''} · -${pointsBurned} pts, avg. -${avgTax}`
   characters.push({
     key: 'gambler',
     node: (
       <CharacterRow
-        icon={<GamblerIcon size={44} />}
-        label="The Gambler"
+        icon={hasHit ? <GamblerIcon size={40} /> : <TaxBillIcon size={40} />}
+        label={hasHit ? 'The Gambler' : 'Tax Season'}
         accent={CHARACTER_ACCENT.gambler}
         title={hasHit ? hit.entry_name || '—' : 'Nobody gambled'}
-        subtitle={hasHit ? hit.manager_name || 'Biggest hit this GW' : 'No hits taken this GW'}
+        subtitle={hasHit ? hitsSubtitle : 'No hits, no points burned'}
         value={hasHit ? `-${hit.points}` : 0}
         valueColor={hasHit ? colors.CARMINE_RED : undefined}
-        valueLabel="pts hit"
-      />
-    ),
-  })
-  const taxed = pointsBurned > 0 && stats.penalties_count > 0
-  const avgTax = taxed ? formatDecimal(pointsBurned / stats.penalties_count) : ''
-  characters.push({
-    key: 'taxes',
-    node: (
-      <CharacterRow
-        icon={<TaxBillIcon size={44} />}
-        label="Tax Season"
-        accent={CHARACTER_ACCENT.taxes}
-        title={taxed ? `${teamLabel(stats.penalties_count)} paid up` : 'Tax-free week'}
-        subtitle={
-          !taxed
-            ? 'No points burned this GW'
-            : leagueSize
-              ? `${Math.round(stats.penalties_pct)}% · avg. -${avgTax} each`
-              : `Avg. -${avgTax} each`
-        }
-        value={taxed ? `-${pointsBurned}` : 0}
-        valueColor={taxed ? colors.CARMINE_RED : undefined}
-        valueLabel="total pts burned"
+        valueLabel={hasHit ? 'biggest hit' : 'pts hit'}
       />
     ),
   })
@@ -177,8 +160,20 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
         flexDirection: 'column',
         gap: compact ? 1 : 1.5,
         ...(compact && {
-          '& .character-row': { py: 0.75, px: 1.25, gap: 1.25 },
-          '& .character-row-icon svg, & .character-row-icon img': { width: 34, height: 34 },
+          // Phone: one list of rows split by hairlines, not a stack of tiles
+          '& .character-row': {
+            py: 1,
+            px: 0,
+            gap: 1.5,
+            bgcolor: 'transparent',
+            border: 0,
+            borderRadius: 0,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+          },
+          '& .transfers-grid > :last-of-type .character-row': { borderBottom: 0 },
+          '& .character-row-icon': { width: 46, height: 46, borderRadius: '12px' },
+          '& .character-row-icon svg': { width: 36, height: 36 },
           '& .character-row .MuiTypography-root': { lineHeight: 1.25 },
         }),
       }}
@@ -188,7 +183,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
         sx={{
           display: 'grid',
           gridTemplateColumns: compact ? 'minmax(0, 1fr)' : { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
-          gap: compact ? 1 : 1.5,
+          gap: compact ? 0 : 1.5,
         }}
       >
         {characters.map((c, i) => (
