@@ -71,7 +71,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
     </Typography>
   )
   const badge = (
-    <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} animate={layout === 'tiles'} />
+    <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} animate />
   )
 
   // Phone Interest tab: metric tiles in one card, the written summary in its own card
@@ -95,7 +95,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
   return (
     <SectionCard title="Interest Score" action={badge}>
       {metrics.map(m => (
-        <MetricRow key={m.label} label={m.label} value={m.value} color={getScoreColor(m.value * 10)} />
+        <MetricRow key={m.label} label={m.label} value={m.value} icon={m.icon} color={getScoreColor(m.value * 10)} />
       ))}
 
       <StatTile

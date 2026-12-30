@@ -64,8 +64,22 @@ const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
     // Template players pop onto the pitch, row by row
     '& .template-player': { animation: `${popIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both`, animationDelay: '150ms' },
     ...staggerDelays('.template-player', 60, 5),
+    // Chips grid rows on desktop (Data Grid)
+    '& .MuiDataGrid-row': { animation: `${riseIn} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` },
+    ...staggerDelays('.MuiDataGrid-row', 50, 8),
   },
 })
+
+// Desktop: the two columns' cards rise in one after another, then their contents animate
+const desktopMotionSx = {
+  ...tabMotionSx('none'),
+  '@media (prefers-reduced-motion: no-preference)': {
+    ...tabMotionSx('none')['@media (prefers-reduced-motion: no-preference)'],
+    '& .report-column > *': { animation: `${riseIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both` },
+    '& .report-column > *:nth-of-type(2)': { animationDelay: '90ms' },
+    '& .report-column > *:nth-of-type(3)': { animationDelay: '180ms' },
+  },
+}
 
 const Home: React.FC = () => {
   const theme = useTheme()
@@ -594,15 +608,15 @@ const Home: React.FC = () => {
         ) : summaryView ? (
           summaryView
         ) : (
-          <Box sx={mainGridSx}>
+          <Box key={`${selectedLeague?.id}-${selectedGW}-${lastUpdated ?? ''}`} sx={{ ...mainGridSx, ...desktopMotionSx }}>
             {/* LEFT — captains + transfers (matches export) */}
-            <Box sx={columnSx}>
+            <Box className='report-column' sx={columnSx}>
               {captainsCard}
               {transfersCard}
             </Box>
 
             {/* RIGHT — interest score, pitch, chips (matches export) */}
-            <Box sx={columnSx}>
+            <Box className='report-column' sx={columnSx}>
               {interestCard}
               {templateCard}
               {chipsCard}
