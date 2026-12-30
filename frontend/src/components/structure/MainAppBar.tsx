@@ -61,7 +61,8 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                 position='static'
                 elevation={0}
                 style={{backgroundColor: appBarBGColor}}
-                sx={{ borderBottom: `1px solid ${cardBorder.dark}` }}
+                // Keeps the bar clear of the iPhone status bar / notch (viewport-fit=cover)
+                sx={{ borderBottom: `1px solid ${cardBorder.dark}`, pt: 'env(safe-area-inset-top)' }}
             >
                 <Toolbar 
                     disableGutters
