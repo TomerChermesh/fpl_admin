@@ -238,7 +238,9 @@ const Home: React.FC = () => {
     setViewMode(mode)
     if (isMobile) {
       // From the settings screen: push the report screen. From the sheet: stay on the report.
-      setSearchParams({ view: mode === 'summary' ? 'report' : 'captains' }, { replace: Boolean(viewParam) })
+      // Re-running from the sheet keeps the open tab
+      const keepTab = MOBILE_TABS.some(t => t.value === viewParam) ? (viewParam as MobileTab) : 'captains'
+      setSearchParams({ view: mode === 'summary' ? 'report' : keepTab }, { replace: Boolean(viewParam) })
       setSheetOpen(false)
     }
     if (mode === 'summary') handleSummary()
