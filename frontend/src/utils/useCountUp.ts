@@ -18,9 +18,11 @@ export const useCountUp = (target: number, enabled = true, durationMs = 900): nu
       return
     }
     let frame = 0
-    const start = performance.now()
+    // Start from the first frame's own timestamp: it can be earlier than performance.now()
+    let start: number | null = null
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / durationMs)
+      if (start === null) start = now
+      const t = Math.min(1, Math.max(0, (now - start) / durationMs))
       const eased = 1 - Math.pow(1 - t, 3)
       setValue(target * eased)
       if (t < 1) frame = requestAnimationFrame(tick)
