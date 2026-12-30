@@ -54,13 +54,12 @@ export const TemplateIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#fff', 
   </svg>
 )
 
-/** Score meter: a solid dial face (open at the bottom) with a needle, same size as the other round icons */
-export const InterestIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#fff', ...rest }) => (
+/** Score meter: the gauge arc with a needle (the chosen design), centred in the box */
+export const InterestIcon: React.FC<AppIconProps> = ({ size = 24, ...rest }) => (
   <svg width={size} height={size} viewBox="0 0 26 26" {...rest}>
-    <circle cx="13" cy="13" r="11" fill="currentColor" />
-    <path d="M13 14.5L6.5 25h13z" fill={cut} />
-    <path d="M13 14.5l4.6-5.4" stroke={cut} strokeWidth="2.2" strokeLinecap="round" />
-    <circle cx="13" cy="14.5" r="2.2" fill={cut} />
+    <path d="M3 17.5a10 10 0 0 1 20 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <path d="M13 17.5l5-6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="13" cy="17.5" r="2.8" fill="currentColor" />
   </svg>
 )
 

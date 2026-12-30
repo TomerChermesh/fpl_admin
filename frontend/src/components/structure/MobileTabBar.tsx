@@ -64,7 +64,7 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
         value={value}
         onChange={(_, tab: MobileTab) => onChange(tab)}
         // Keep the five tabs together instead of spread edge to edge
-        sx={{ height: MOBILE_TAB_BAR_HEIGHT, bgcolor: 'background.paper', maxWidth: 400, mx: 'auto' }}
+        sx={{ height: MOBILE_TAB_BAR_HEIGHT, bgcolor: 'background.paper', maxWidth: 330, mx: 'auto' }}
       >
         {MOBILE_TABS.map(({ value: tab, label, icon: Icon }) => (
           <BottomNavigationAction
