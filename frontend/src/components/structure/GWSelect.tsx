@@ -17,6 +17,8 @@ const GWSelect: React.FC<GWSelectProps> = ({ id, gws, selectedGW, setSelectedGW 
       fullWidth
       size='small'
       sx={{
+        // The chosen item renders inside the field: keep it clear of the arrow
+        '& .MuiSelect-select .MuiTypography-root': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
         '& .MuiSelect-select': {
           fontFamily: 'PremierLeagueRegular',
           fontSize: { xs: '0.75rem', sm: '0.875rem' },

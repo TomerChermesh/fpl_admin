@@ -27,6 +27,8 @@ const LeagueSelect: React.FC<LeagueSelectProps> = ({
       fullWidth
       size='small'
       sx={{
+        // The chosen item renders inside the field: keep it clear of the arrow
+        '& .MuiSelect-select .MuiTypography-root': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
         '& .MuiSelect-select': {
           overflow: 'hidden',
           textOverflow: 'ellipsis',

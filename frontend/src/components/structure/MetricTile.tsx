@@ -3,6 +3,7 @@ import { Box, Typography, LinearProgress } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import type { IconType } from 'react-icons'
 import StatTile from 'components/structure/StatTile'
+import { useCountUp, useGrowFromZero } from 'utils/useCountUp'
 
 interface Props {
   label: string
@@ -12,7 +13,11 @@ interface Props {
 }
 
 /** Tile version of MetricRow for the phone's Interest tab: same numbers, more room. */
-const MetricTile: React.FC<Props> = ({ label, value, color, icon: Icon }) => (
+const MetricTile: React.FC<Props> = ({ label, value, color, icon: Icon }) => {
+  // Numbers run up and the bar fills to its place when the tab opens
+  const shown = Math.round(useCountUp(value * 10))
+  const bar = useGrowFromZero(value * 10)
+  return (
   <StatTile
     sx={{
       p: 1.75,
@@ -45,21 +50,26 @@ const MetricTile: React.FC<Props> = ({ label, value, color, icon: Icon }) => (
     </Box>
     <Box>
       <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '2rem', lineHeight: 1, color }}>
-        {Math.round(value * 10)}
+        {shown}
       </Typography>
       <LinearProgress
         variant="determinate"
-        value={value * 10}
+        value={bar}
         sx={{
           mt: 1,
           height: 6,
           borderRadius: 3,
           backgroundColor: 'rgba(128,128,128,0.13)',
-          '& .MuiLinearProgress-bar': { borderRadius: 3, backgroundColor: color },
+          '& .MuiLinearProgress-bar': {
+            borderRadius: 3,
+            backgroundColor: color,
+            transition: 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)',
+          },
         }}
       />
     </Box>
   </StatTile>
-)
+  )
+}
 
 export default MetricTile

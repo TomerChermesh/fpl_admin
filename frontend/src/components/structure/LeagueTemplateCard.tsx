@@ -189,6 +189,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
         return (
           <Box
             key={pid}
+            className='template-player'
             sx={{
               display: 'flex',
               flexDirection: 'column',
