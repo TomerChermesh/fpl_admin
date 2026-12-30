@@ -9,7 +9,7 @@ interface Props {
   label: string
   value: number
   color: string
-  icon: IconType
+  icon: IconType | React.FC<{ size?: number; 'aria-hidden'?: boolean }>
 }
 
 /** Tile version of MetricRow for the phone's Interest tab: same numbers, more room. */

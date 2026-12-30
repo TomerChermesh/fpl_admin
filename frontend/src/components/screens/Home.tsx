@@ -523,11 +523,16 @@ const Home: React.FC = () => {
     const templateTallCard = (
       <LeagueTemplateCard template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} compact tall />
     )
+    const transfersCompactCard = (
+      <SectionCard title='Transfers'>
+        <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} compact />
+      </SectionCard>
+    )
     const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} layout='tiles' />
     const tabCard = {
       captains: captainsCompactCard,
       chips: chipsCompactCard,
-      transfers: transfersCard,
+      transfers: transfersCompactCard,
       template: templateTallCard,
       interest: scoreTilesCard,
     }[activeTab]

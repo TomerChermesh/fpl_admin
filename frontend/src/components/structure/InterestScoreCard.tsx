@@ -5,7 +5,8 @@ import { getScoreColor } from 'utils/scoreColor'
 import { radius } from 'constants/theme'
 import MetricRow from 'components/structure/MetricRow'
 import MetricTile from 'components/structure/MetricTile'
-import { TbArrowsExchange, TbCards, TbCrown, TbTargetArrow } from 'react-icons/tb'
+import { TbArrowsExchange, TbCards, TbTargetArrow } from 'react-icons/tb'
+import CaptainArmbandIcon from 'components/structure/CaptainArmbandIcon'
 import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import SectionCard from 'components/structure/SectionCard'
 import StatTile from 'components/structure/StatTile'
@@ -51,7 +52,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
 
   const scoreColor = getScoreColor(interest.total_interest_score)
   const metrics = [
-    { label: 'Captain diversity', value: interest.captain_diversity, icon: TbCrown },
+    { label: 'Captain diversity', value: interest.captain_diversity, icon: CaptainArmbandIcon },
     { label: 'Differentials', value: interest.differentials_captains, icon: TbTargetArrow },
     { label: 'Chip activity', value: interest.chips_usability, icon: TbCards },
     { label: 'Transfer activity', value: interest.transfer_activity ?? 0, icon: TbArrowsExchange },

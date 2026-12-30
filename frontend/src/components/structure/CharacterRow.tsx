@@ -30,8 +30,8 @@ const CharacterRow: React.FC<Props> = ({
 }) => {
   const isDark = useTheme().palette.mode === 'dark'
   return (
-  <AccentTile accent={accent} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25 }}>
-    <Box sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
+  <AccentTile className='character-row' accent={accent} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25 }}>
+    <Box className='character-row-icon' sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography
         sx={{ ...smallLabelSx, fontSize: '0.75rem', color: readableAccent(accent, isDark) }}

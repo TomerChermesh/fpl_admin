@@ -1,13 +1,14 @@
 import * as React from 'react'
 import { BottomNavigation, BottomNavigationAction, Paper, useTheme } from '@mui/material'
 import type { IconType } from 'react-icons'
-import { TbArrowsExchange, TbCards, TbCrown, TbFlame, TbShirtSport } from 'react-icons/tb'
+import { TbArrowsExchange, TbCards, TbFlame, TbShirtSport } from 'react-icons/tb'
+import CaptainArmbandIcon from 'components/structure/CaptainArmbandIcon'
 import { colors } from 'constants/colors'
 
 export type MobileTab = 'captains' | 'chips' | 'transfers' | 'template' | 'interest'
 
-export const MOBILE_TABS: { value: MobileTab; label: string; icon: IconType }[] = [
-  { value: 'captains', label: 'Captains', icon: TbCrown },
+export const MOBILE_TABS: { value: MobileTab; label: string; icon: IconType | React.FC<{ size?: number; 'aria-hidden'?: boolean }> }[] = [
+  { value: 'captains', label: 'Captains', icon: CaptainArmbandIcon },
   { value: 'chips', label: 'Chips', icon: TbCards },
   { value: 'transfers', label: 'Transfers', icon: TbArrowsExchange },
   { value: 'template', label: 'Template', icon: TbShirtSport },
