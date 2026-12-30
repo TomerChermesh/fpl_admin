@@ -1,6 +1,7 @@
 import React from 'react'
 import { Box, Typography, useTheme } from '@mui/material'
-import { AccentTile } from 'components/structure/StatTile'
+import { lighten } from '@mui/material/styles'
+import StatTile from 'components/structure/StatTile'
 import { readableAccent, smallLabelSx } from 'constants/theme'
 
 interface Props {
@@ -30,8 +31,36 @@ const CharacterRow: React.FC<Props> = ({
 }) => {
   const isDark = useTheme().palette.mode === 'dark'
   return (
-  <AccentTile className='character-row' accent={accent} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25 }}>
-    <Box className='character-row-icon' sx={{ flexShrink: 0, display: 'flex' }}>{icon}</Box>
+  <StatTile
+    className='character-row'
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.25,
+      px: 1.25,
+      py: 1.25,
+      minWidth: 0,
+      border: '1px solid',
+      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)',
+    }}
+  >
+    {/* The illustration sits on a light tint of its accent, in both modes, so its dark-teal lines always read */}
+    <Box
+      className='character-row-icon'
+      sx={{
+        flexShrink: 0,
+        width: 44,
+        height: 44,
+        borderRadius: '12px',
+        '& svg': { width: 34, height: 34 },
+        bgcolor: lighten(accent, 0.87),
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {icon}
+    </Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography
         sx={{ ...smallLabelSx, fontSize: '0.75rem', color: readableAccent(accent, isDark) }}
@@ -74,7 +103,7 @@ const CharacterRow: React.FC<Props> = ({
       </Typography>
       <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', opacity: 0.7 }}>{valueLabel}</Typography>
     </Box>
-  </AccentTile>
+  </StatTile>
   )
 }
 
