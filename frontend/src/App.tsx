@@ -17,7 +17,8 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline/>
-      <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      {/* dvh = the visible screen on phones (100vh there includes the area under the browser bars) */}
+      <Box sx={{ height: '100vh', '@supports (height: 100dvh)': { height: '100dvh' }, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <MainAppBar setTheme={setTheme}/>
         <Layout>
           <Routing/>
