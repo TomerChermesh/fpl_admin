@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography, useTheme } from '@mui/material'
-import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material'
+import CheckCircleOutlineIcon from 'components/icons/CheckCircleOutlineIcon'
 import { sendFeedback } from 'api/feedback'
 import { colors } from 'constants/colors'
 
@@ -73,9 +73,10 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, leagueId
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               placeholder='What should change?'
-              inputProps={{ maxLength: MAX_MESSAGE, 'aria-label': 'Your feedback' }}
-              InputProps={{ sx: fontSx }}
-            />
+              slotProps={{
+                input: { sx: fontSx },
+                htmlInput: { maxLength: MAX_MESSAGE, 'aria-label': 'Your feedback' }
+              }} />
             {/* Left empty by people; bots fill it in */}
             <input
               type='text'

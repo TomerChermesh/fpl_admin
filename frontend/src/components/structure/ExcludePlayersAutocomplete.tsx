@@ -52,12 +52,16 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
           {...params}
           placeholder={excludedPlayers.length === 0 ? 'Search players…' : ''}
           size='small'
-          InputProps={{
-            ...params.InputProps,
-            style: {
-              fontFamily: 'PremierLeagueRegular',
-              fontSize: isMobile ? '0.75rem' : '0.875rem',
-            },
+          slotProps={{
+            ...params.slotProps,
+
+            input: {
+              ...params.slotProps.input,
+              style: {
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: isMobile ? '0.75rem' : '0.875rem',
+              },
+            }
           }}
         />
       )}
@@ -77,22 +81,29 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
               alt={option.team_name}
               sx={{ width: 20, height: 24, objectFit: 'contain', flexShrink: 0 }}
             />
-            <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.875rem' }}>
+            <Typography
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: '0.875rem'
+              }}>
               {option.name}
             </Typography>
             <Typography
-              fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: '0.75rem', color: 'text.secondary', ml: 'auto' }}
-            >
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: '0.75rem',
+                color: 'text.secondary',
+                ml: 'auto'
+              }}>
               {option.team_name}
             </Typography>
           </Box>
         )
       }}
-      renderTags={(tagValue, getTagProps) =>
+      renderValue={(tagValue, getItemProps) =>
         tagValue.length <= 2 ? (
           tagValue.map((option, index) => {
-            const { key, ...tagProps } = getTagProps({ index })
+            const { key, ...tagProps } = getItemProps({ index })
             return (
               <Chip
                 key={key}
@@ -107,7 +118,11 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
                   />
                 }
                 label={
-                  <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem' }}>
+                  <Typography
+                    sx={{
+                      fontFamily: 'PremierLeagueRegular',
+                      fontSize: '0.75rem'
+                    }}>
                     {option.name}
                   </Typography>
                 }
@@ -116,7 +131,14 @@ const ExcludePlayersAutocomplete: React.FC<ExcludePlayersAutocompleteProps> = ({
           })
         ) : (
           <Box sx={{ display: 'flex', backgroundColor: '#f0f0f0', borderRadius: 3, alignItems: 'center', gap: 0.25, ml: 0.5 }}>
-            <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.8em', color: colors.ALMOST_BLACK, lineHeight: 1, p: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: '0.8em',
+                color: colors.ALMOST_BLACK,
+                lineHeight: 1,
+                p: 1
+              }}>
               {tagValue.length} players excluded
             </Typography>
           </Box>

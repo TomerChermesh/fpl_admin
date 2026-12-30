@@ -32,14 +32,13 @@ const Footer: React.FC = () => {
         zIndex: 1000
       }}
     >
-      <Typography 
-        variant='body2' 
-        fontFamily='PremierLeagueRegular'
-        sx={{ 
+      <Typography
+        variant='body2'
+        sx={{
+          fontFamily: 'PremierLeagueRegular',
           fontSize: { xs: '0.65rem', sm: '0.875rem' },
           lineHeight: { xs: 1.3, sm: 1.5 }
-        }}
-      >
+        }}>
         <b>
           © 2026 by{' '}
           <Link href='https://tomerchermesh.com' target='_blank' rel='noopener noreferrer' underline='hover' color='inherit' sx={{ fontSize: 'inherit' }}>

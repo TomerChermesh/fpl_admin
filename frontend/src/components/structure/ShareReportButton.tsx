@@ -130,9 +130,13 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = '
       {error && (
         <Typography
           role='alert'
-          fontFamily='PremierLeagueRegular'
-          sx={{ mt: 0.75, fontSize: '0.8rem', color: 'error.main', textAlign: 'center' }}
-        >
+          sx={{
+            fontFamily: 'PremierLeagueRegular',
+            mt: 0.75,
+            fontSize: '0.8rem',
+            color: 'error.main',
+            textAlign: 'center'
+          }}>
           {error}
         </Typography>
       )}
@@ -148,7 +152,13 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = '
               sx={{ display: 'block', width: '100%', height: 'auto', borderRadius: 1.5, border: 1, borderColor: 'divider' }}
             />
           )}
-          <Typography fontFamily='PremierLeagueRegular' sx={{ mt: 1.5, fontSize: '0.9rem', color: 'text.secondary' }}>
+          <Typography
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              mt: 1.5,
+              fontSize: '0.9rem',
+              color: 'text.secondary'
+            }}>
             Send it to your league chat or save it to your photos.
           </Typography>
         </DialogContent>

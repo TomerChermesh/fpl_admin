@@ -91,17 +91,26 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
   const PlayerCell = ({ players }: { players: TransferHighlightPlayer[] }) => {
     if (!players.length) {
       return (
-        <Typography fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '0.78rem', sm: '0.86rem' }, lineHeight: 1 }}>
-          —
-        </Typography>
-      )
+        <Typography
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            fontSize: { xs: '0.78rem', sm: '0.86rem' },
+            lineHeight: 1
+          }}>—
+                  </Typography>
+      );
     }
     if (players.length >= 2) {
       return (
-        <Typography fontFamily='PremierLeagueBold' sx={{ fontSize: { xs: '0.78rem', sm: '0.86rem' }, lineHeight: 1 }}>
-          {players.length} Players
-        </Typography>
-      )
+        <Typography
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            fontSize: { xs: '0.78rem', sm: '0.86rem' },
+            lineHeight: 1
+          }}>
+          {players.length}Players
+                  </Typography>
+      );
     }
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.15, minWidth: 0 }}>
@@ -115,10 +124,12 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
               />
             )}
             <Typography
-              fontFamily='PremierLeagueBold'
               noWrap
-              sx={{ fontSize: { xs: '0.78rem', sm: '0.88rem' }, lineHeight: 1.3 }}
-            >
+              sx={{
+                fontFamily: 'PremierLeagueBold',
+                fontSize: { xs: '0.78rem', sm: '0.88rem' },
+                lineHeight: 1.3
+              }}>
               {p.web_name || '—'}
             </Typography>
           </Box>
@@ -138,10 +149,12 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
       title: 'Saved a transfer',
       right: stats.save_transfer_count, 
       center: (<Typography
-            fontFamily='PremierLeagueBold'
-            noWrap
-            sx={{ fontSize: { xs: '0.78rem', sm: '0.88rem' }, lineHeight: 1 }}
-          >{formatDecimal(stats.save_transfer_pct)}%</Typography>)
+        noWrap
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          fontSize: { xs: '0.78rem', sm: '0.88rem' },
+          lineHeight: 1
+        }}>{formatDecimal(stats.save_transfer_pct)}%</Typography>)
     },
     {
       key: 'avgtr',
@@ -153,10 +166,12 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
       title: 'Took a points hit',
       right: stats.penalties_count,
       center: ( <Typography
-            fontFamily='PremierLeagueBold'
-            noWrap
-            sx={{ fontSize: { xs: '0.78rem', sm: '0.88rem' }, lineHeight: 1 }}
-          >{formatDecimal(stats.penalties_pct)}%</Typography>)
+        noWrap
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          fontSize: { xs: '0.78rem', sm: '0.88rem' },
+          lineHeight: 1
+        }}>{formatDecimal(stats.penalties_pct)}%</Typography>)
     },
     {
       key: 'avgpen',
@@ -169,18 +184,23 @@ const TransfersGrid: React.FC<Props> = ({ stats, loading }) => {
       center: (
         <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 0.1 }}>
           <Typography
-            fontFamily='PremierLeagueBold'
             noWrap
-            sx={{ fontSize: { xs: '0.78rem', sm: '0.88rem' }, lineHeight: 1 }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueBold',
+              fontSize: { xs: '0.78rem', sm: '0.88rem' },
+              lineHeight: 1
+            }}>
             {stats.most_gw_transfers.entry_name || '—'}
           </Typography>
           {stats.most_gw_transfers.manager_name ? (
             <Typography
-              fontFamily='PremierLeagueRegular'
               noWrap
-              sx={{ fontSize: { xs: '0.64rem', sm: '0.7rem' }, color: 'text.secondary', lineHeight: 1 }}
-            >
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: { xs: '0.64rem', sm: '0.7rem' },
+                color: 'text.secondary',
+                lineHeight: 1
+              }}>
               {stats.most_gw_transfers.manager_name}
             </Typography>
           ) : null}

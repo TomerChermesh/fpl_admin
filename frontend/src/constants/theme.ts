@@ -144,7 +144,7 @@ const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
       },
       MuiSelect: {
         defaultProps: {
-          MenuProps: { PaperProps: { sx: { borderRadius: `${radius.tile}px`, mt: 0.5 } } },
+          MenuProps: { slotProps: { paper: { sx: { borderRadius: `${radius.tile}px`, mt: 0.5 } } } },
         },
       },
       MuiMenu: {

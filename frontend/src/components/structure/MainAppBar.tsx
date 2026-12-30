@@ -87,17 +87,16 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                         }}
                     >
                         <Logo/>
-                        <Typography 
-                            fontFamily='PremierLeagueBold' 
+                        <Typography
                             sx={{
+                                fontFamily: 'PremierLeagueBold',
                                 color: colors.WHITE,
                                 fontSize: { xs: '0.875rem', sm: '1rem' },
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 ml: { xs: 1, sm: 1 }
-                            }}
-                        >
+                            }}>
                             {APP_NAME}
                         </Typography>
                     </Box>
@@ -111,9 +110,9 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                         }}
                     >
                         {!isMobile && helloUsername && (
-                            <Typography 
-                                fontFamily='PremierLeagueBold' 
+                            <Typography
                                 sx={{
+                                    fontFamily: 'PremierLeagueBold',
                                     color: colors.WHITE,
                                     fontSize: { xs: '0.75rem', sm: '0.875rem' },
                                     whiteSpace: 'nowrap',
@@ -121,8 +120,7 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                                     textOverflow: 'ellipsis',
                                     maxWidth: { xs: '120px', sm: '200px', md: 'none' },
                                     display: { xs: 'none', sm: 'block' }
-                                }}
-                            >
+                                }}>
                             {helloUsername}
                         </Typography>
                         )}
@@ -140,8 +138,7 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                 </Toolbar>
             </AppBar>
         </div>
-
-    )
+    );
 }
 
 export default MainAppBar

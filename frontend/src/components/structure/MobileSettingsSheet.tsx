@@ -17,8 +17,10 @@ const MobileSettingsSheet: React.FC<Props> = ({ open, onOpen, onClose, children 
     onClose={onClose}
     disableSwipeToOpen
     keepMounted
-    PaperProps={{
-      sx: { borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: '90dvh', bgcolor: 'background.paper' },
+    slotProps={{
+      paper: {
+        sx: { borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: '90dvh', bgcolor: 'background.paper' },
+      }
     }}
   >
     <Box sx={{ display: 'flex', justifyContent: 'center', pt: 1 }}>

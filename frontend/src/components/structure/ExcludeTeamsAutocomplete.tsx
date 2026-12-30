@@ -47,12 +47,16 @@ const ExcludeTeamsAutocomplete: React.FC<ExcludeTeamsAutocompleteProps> = ({
           {...params}
           placeholder={excludedTeams.length === 0 ? 'Search teams…' : ''}
           size='small'
-          InputProps={{
-            ...params.InputProps,
-            style: {
-              fontFamily: 'PremierLeagueRegular',
-              fontSize: isMobile ? '0.75rem' : '0.875rem',
-            },
+          slotProps={{
+            ...params.slotProps,
+
+            input: {
+              ...params.slotProps.input,
+              style: {
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: isMobile ? '0.75rem' : '0.875rem',
+              },
+            }
           }}
         />
       )}
@@ -72,13 +76,17 @@ const ExcludeTeamsAutocomplete: React.FC<ExcludeTeamsAutocompleteProps> = ({
               alt={option.short_name}
               sx={{ width: 20, height: 24, objectFit: 'contain', flexShrink: 0 }}
             />
-            <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.875rem' }}>
+            <Typography
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: '0.875rem'
+              }}>
               {option.short_name}
             </Typography>
           </Box>
         )
       }}
-      renderTags={(tagValue) =>
+      renderValue={(tagValue) =>
         tagValue.length <= 1 ? (
           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'nowrap' }}>
             {tagValue.map(option => (
@@ -95,7 +103,11 @@ const ExcludeTeamsAutocomplete: React.FC<ExcludeTeamsAutocompleteProps> = ({
                   />
                 }
                 label={
-                  <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem' }}>
+                  <Typography
+                    sx={{
+                      fontFamily: 'PremierLeagueRegular',
+                      fontSize: '0.75rem'
+                    }}>
                     {option.short_name}
                   </Typography>
                 }
@@ -104,7 +116,14 @@ const ExcludeTeamsAutocomplete: React.FC<ExcludeTeamsAutocompleteProps> = ({
           </Box>
         ) : (
           <Box sx={{ display: 'flex', backgroundColor: '#f0f0f0', borderRadius: 3, alignItems: 'center', gap: 0.25, ml: 0.5 }}>
-            <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.8em', color: colors.ALMOST_BLACK, lineHeight: 1, p: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: '0.8em',
+                color: colors.ALMOST_BLACK,
+                lineHeight: 1,
+                p: 1
+              }}>
               {tagValue.length} teams excluded
             </Typography>
           </Box>

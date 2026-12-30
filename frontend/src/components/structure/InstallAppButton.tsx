@@ -22,7 +22,11 @@ const Step: React.FC<{ icon: React.ReactNode; children: React.ReactNode }> = ({ 
     >
       {icon}
     </Box>
-    <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.95rem' }}>
+    <Typography
+      sx={{
+        fontFamily: 'PremierLeagueRegular',
+        fontSize: '0.95rem'
+      }}>
       {children}
     </Typography>
   </Box>
@@ -71,7 +75,13 @@ const InstallAppButton: React.FC = () => {
             <Step icon={<IosShareIcon />}>Tap the Share button in Safari&rsquo;s toolbar</Step>
             <Step icon={<AddBoxOutlinedIcon />}>Scroll down and choose Add to Home Screen</Step>
           </Box>
-          <Typography fontFamily='PremierLeagueRegular' sx={{ mt: 2, fontSize: '0.8rem', color: 'text.secondary' }}>
+          <Typography
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              mt: 2,
+              fontSize: '0.8rem',
+              color: 'text.secondary'
+            }}>
             Don&rsquo;t see it? Open {APP_URL} in Safari and try again.
           </Typography>
         </DialogContent>
