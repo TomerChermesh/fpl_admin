@@ -19,6 +19,8 @@ import { shirtImageSrc } from 'utils/shirtSrc'
 interface Props {
   stats: LeagueTransferStats | null
   totalTeams: number
+  /** Phone Transfers tab: tighter cards so all of them fit on one screen */
+  compact?: boolean
 }
 
 const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
@@ -45,7 +47,7 @@ const PlayersTitle: React.FC<{ players: TransferHighlightPlayer[] }> = ({ player
   )
 }
 
-const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
+const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
 
@@ -168,14 +170,33 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams }) => {
   })
 
   return (
-    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      <Box className='transfers-grid' sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5 }}>
+    <Box
+      sx={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: compact ? 1 : 1.5,
+        ...(compact && {
+          '& .character-row': { py: 0.75, px: 1.25, gap: 1.25 },
+          '& .character-row-icon svg, & .character-row-icon img': { width: 34, height: 34 },
+          '& .character-row .MuiTypography-root': { lineHeight: 1.25 },
+        }),
+      }}
+    >
+      <Box
+        className='transfers-grid'
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: compact ? 'minmax(0, 1fr)' : { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+          gap: compact ? 1 : 1.5,
+        }}
+      >
         {characters.map((c, i) => (
           <Box
             key={c.key}
             sx={{
               display: 'grid',
-              gridColumn: { sm: i === characters.length - 1 && characters.length % 2 === 1 ? 'span 2' : 'auto' },
+              gridColumn: compact ? 'auto' : { sm: i === characters.length - 1 && characters.length % 2 === 1 ? 'span 2' : 'auto' },
             }}
           >
             {c.node}

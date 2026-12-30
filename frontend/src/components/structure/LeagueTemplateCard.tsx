@@ -8,6 +8,7 @@ import TemplatePitchSurface from 'components/structure/TemplatePitchSurface'
 import SectionCard from 'components/structure/SectionCard'
 import { radius } from 'constants/theme'
 import { TEMPLATE_PITCH_POS_ORDER } from 'components/structure/templatePitchLayout'
+import { useCountUp } from 'utils/useCountUp'
 
 interface Props {
   template: LeagueTemplate | null
@@ -47,6 +48,9 @@ const LeagueTemplateCard: React.FC<Props> = ({
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
+  // Phone Template tab: the similarity number runs up when the tab opens
+  const similarityTarget = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : 0
+  const similarityShown = useCountUp(similarityTarget, tall)
 
   if (!template?.players?.length) {
     return null
@@ -301,7 +305,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
           color: isDark ? '#fff' : 'inherit',
         }}
       >
-        {formatDecimal(pct)}%
+        {formatDecimal(tall ? similarityShown : pct)}%
       </Typography>
     </Box>
   )
