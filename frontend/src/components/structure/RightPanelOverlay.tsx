@@ -4,6 +4,7 @@ import { keyframes } from '@emotion/react'
 import { colors } from 'constants/colors'
 import { radius } from 'constants/theme'
 import { columnSx, mainGridSx } from 'constants/layout'
+import type { MobileTab } from 'components/structure/MobileTabBar'
 
 /* ── animations ─────────────────────────────────────────────── */
 const fadePhrase = keyframes`
@@ -103,14 +104,70 @@ const ResultsSkeleton: React.FC<{ phraseColor: string }> = ({ phraseColor }) => 
   </Box>
 )
 
+/* ── phone: skeleton of the open tab only ───────────────────── */
+const MobileTabSkeleton: React.FC<{ tab: MobileTab; phraseColor: string }> = ({ tab, phraseColor }) => {
+  const rows = (count: number) =>
+    Array.from({ length: count }, (_, i) => (
+      <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.75 }}>
+        <Skeleton variant='circular' width={24} height={24} sx={{ flexShrink: 0 }} />
+        <Skeleton variant='text' sx={{ flex: 1, fontSize: '0.9rem' }} />
+        <Skeleton variant='text' width={36} sx={{ fontSize: '0.9rem' }} />
+        <Skeleton variant='text' width={48} sx={{ fontSize: '0.9rem' }} />
+      </Box>
+    ))
+
+  const body = {
+    captains: (
+      <>
+        <Skeleton variant='rounded' height={28} sx={{ mb: 1, borderRadius: tileRadius }} />
+        {rows(8)}
+      </>
+    ),
+    chips: (
+      <>
+        <Skeleton variant='rounded' height={28} sx={{ mb: 1, borderRadius: tileRadius }} />
+        {rows(4)}
+      </>
+    ),
+    transfers: (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} variant='rounded' height={60} sx={{ borderRadius: tileRadius }} />
+        ))}
+      </Box>
+    ),
+    template: (
+      <Skeleton
+        variant='rounded'
+        sx={{ width: '100%', height: 'auto', aspectRatio: '1 / 1', minHeight: 'calc(100dvh - 330px)', borderRadius: tileRadius }}
+      />
+    ),
+    interest: (
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} variant='rounded' height={128} sx={{ borderRadius: tileRadius }} />
+        ))}
+      </Box>
+    ),
+  }[tab]
+
+  return (
+    <Box sx={{ animation: `${fadeIn} 0.3s ease both` }} aria-busy='true' aria-live='polite'>
+      <CardSkeleton header={<CyclingText color={phraseColor} />}>{body}</CardSkeleton>
+    </Box>
+  )
+}
+
 /* ── main overlay ───────────────────────────────────────────── */
 interface Props {
   loading: boolean
   hasData: boolean
   error: string
+  /** Phone report: while loading, show the skeleton of this tab only */
+  mobileTab?: MobileTab
 }
 
-const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
+const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error, mobileTab }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const textPrimary = isDark ? '#cceef0' : DARK
@@ -118,7 +175,13 @@ const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
 
   if (!loading && hasData && !error) return null
 
-  if (loading) return <ResultsSkeleton phraseColor={textPrimary} />
+  if (loading) {
+    return mobileTab ? (
+      <MobileTabSkeleton tab={mobileTab} phraseColor={textPrimary} />
+    ) : (
+      <ResultsSkeleton phraseColor={textPrimary} />
+    )
+  }
 
   return (
     <Paper
