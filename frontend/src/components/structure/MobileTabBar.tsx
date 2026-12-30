@@ -39,7 +39,9 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const footerHeight = useFooterHeight()
-  const active = isDark ? colors.MOONSTONE : colors.RICH_BLACK
+  // Dark mode: white when open, dimmed white when not
+  const active = isDark ? '#fff' : colors.RICH_BLACK
+  const idle = isDark ? 'rgba(255,255,255,0.6)' : '#9aaaad'
 
   return (
     <Paper
@@ -61,7 +63,8 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
         showLabels
         value={value}
         onChange={(_, tab: MobileTab) => onChange(tab)}
-        sx={{ height: MOBILE_TAB_BAR_HEIGHT, bgcolor: 'background.paper' }}
+        // Keep the five tabs together instead of spread edge to edge
+        sx={{ height: MOBILE_TAB_BAR_HEIGHT, bgcolor: 'background.paper', maxWidth: 400, mx: 'auto' }}
       >
         {MOBILE_TABS.map(({ value: tab, label, icon: Icon }) => (
           <BottomNavigationAction
@@ -74,14 +77,16 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
                 aria-hidden
                 cut={theme.palette.background.paper}
                 // Captains keeps the pitch's purple C when it is the open tab
-                fill={tab === 'captains' && value === tab ? FPL_CAPTAIN_PURPLE : undefined}
+                fill={tab === 'captains' && value === tab && !isDark ? FPL_CAPTAIN_PURPLE : undefined}
               />
             }
             sx={{
               minWidth: 0,
               px: 0.5,
-              color: isDark ? 'rgba(255,255,255,0.42)' : '#9aaaad',
-              gap: 0.25,
+              color: idle,
+              gap: '3px',
+              // Same box for every icon so icons and labels line up
+              '& svg': { display: 'block', flexShrink: 0 },
               '& .MuiBottomNavigationAction-label': { fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' },
               '& .MuiBottomNavigationAction-label.Mui-selected': { fontSize: '0.7rem' },
               '&.Mui-selected': { color: active },
