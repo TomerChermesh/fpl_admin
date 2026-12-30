@@ -88,36 +88,36 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
-              fontFamily='PremierLeagueBold'
               sx={{
+                fontFamily: 'PremierLeagueBold',
                 fontSize: { xs: '0.75rem', sm: '0.85rem' },
                 color: 'text.secondary',
                 lineHeight: 1.2,
-                mb: 0.25,
-              }}
-            >
+                mb: 0.25
+              }}>
               {item.title}
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, minWidth: 0 }}>
               <Typography
-                fontFamily='PremierLeagueBold'
                 noWrap
-                sx={{ fontSize: { xs: '0.85rem', sm: '0.95rem' }, lineHeight: 1.3 }}
-              >
+                sx={{
+                  fontFamily: 'PremierLeagueBold',
+                  fontSize: { xs: '0.85rem', sm: '0.95rem' },
+                  lineHeight: 1.3
+                }}>
                 {item.team}
               </Typography>
               {item.manager && (
                 <Typography
-                  fontFamily='PremierLeagueRegular'
                   noWrap
                   sx={{
+                    fontFamily: 'PremierLeagueRegular',
                     fontSize: { xs: '0.7rem', sm: '0.78rem' },
                     color: 'text.disabled',
                     lineHeight: 1.3,
                     flexShrink: 1,
-                    minWidth: 0,
-                  }}
-                >
+                    minWidth: 0
+                  }}>
                   {item.manager}
                 </Typography>
               )}
@@ -125,14 +125,13 @@ const LeagueInsightsGrid: React.FC<Props> = ({ insights }) => {
           </Box>
 
           <Typography
-            fontFamily='PremierLeagueBold'
             sx={{
+              fontFamily: 'PremierLeagueBold',
               fontSize: { xs: '0.9rem', sm: '1.1rem' },
               ml: 1.5,
               flexShrink: 0,
-              color: theme.palette.mode === 'dark' ? 'primary.light' : 'black',
-            }}
-          >
+              color: theme.palette.mode === 'dark' ? 'primary.light' : 'black'
+            }}>
             {item.value}
           </Typography>
         </Paper>

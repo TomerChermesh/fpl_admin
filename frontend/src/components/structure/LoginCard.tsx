@@ -134,10 +134,13 @@ const LoginCard: React.FC = () => {
       }}
     >
       <Typography
-        fontFamily='PremierLeagueBold'
         component='h2'
-        sx={{ color: isDark ? colors.WHITE : colors.ALMOST_BLACK, mb: 2, fontSize: '1.15rem' }}
-      >
+        sx={{
+          fontFamily: 'PremierLeagueBold',
+          color: isDark ? colors.WHITE : colors.ALMOST_BLACK,
+          mb: 2,
+          fontSize: '1.15rem'
+        }}>
         {mode === 'id' ? 'Enter your team ID' : 'Find your team'}
       </Typography>
 
@@ -161,7 +164,13 @@ const LoginCard: React.FC = () => {
             >
               {m === 'id' ? 'Team ID' : 'Team Name'}
               {unavailable && (
-                <Typography component='span' fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.62rem', textTransform: 'none' }}>
+                <Typography
+                  component='span'
+                  sx={{
+                    fontFamily: 'PremierLeagueRegular',
+                    fontSize: '0.62rem',
+                    textTransform: 'none'
+                  }}>
                   Currently unavailable
                 </Typography>
               )}
@@ -179,9 +188,10 @@ const LoginCard: React.FC = () => {
           label={mode === 'id' ? 'Team ID' : 'Team or manager name'}
           value={query}
           onChange={e => setQuery(e.target.value)}
-          inputProps={mode === 'id' ? { inputMode: 'numeric', pattern: '[0-9]*' } : {}}
-          InputProps={{ endAdornment: searching ? <CircularProgress size={16} /> : null }}
-        />
+          slotProps={{
+            input: { endAdornment: searching ? <CircularProgress size={16} /> : null },
+            htmlInput: mode === 'id' ? { inputMode: 'numeric', pattern: '[0-9]*' } : {}
+          }} />
 
         {results.length > 0 && (
           <Paper variant='outlined' sx={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10, maxHeight: 220, overflowY: 'auto', mt: 0.5 }}>
@@ -191,8 +201,17 @@ const LoginCard: React.FC = () => {
                   {i > 0 && <Divider />}
                   <ListItemButton onClick={() => { void loginWith(r) }} disabled={loggingIn}>
                     <ListItemText
-                      primary={<Typography fontFamily='PremierLeagueBold' fontSize='0.875rem'>{r.entry_name}</Typography>}
-                      secondary={<Typography fontFamily='PremierLeagueRegular' fontSize='0.75rem' color='text.secondary'>{r.player_name} · ID {r.entry}</Typography>}
+                      primary={<Typography
+                        sx={{
+                          fontFamily: 'PremierLeagueBold',
+                          fontSize: '0.875rem'
+                        }}>{r.entry_name}</Typography>}
+                      secondary={<Typography
+                        sx={{
+                          fontFamily: 'PremierLeagueRegular',
+                          fontSize: '0.75rem',
+                          color: 'text.secondary'
+                        }}>{r.player_name} · ID {r.entry}</Typography>}
                     />
                     {loggingIn && <CircularProgress size={14} sx={{ ml: 1 }} />}
                   </ListItemButton>
@@ -206,15 +225,27 @@ const LoginCard: React.FC = () => {
       {/* Help sits right under the field; the error line below keeps a fixed height so the card never resizes */}
       <Box sx={{ mt: 1.25 }}>
         {mode === 'id' && (
-          <Typography fontFamily='PremierLeagueRegular' fontSize='0.85rem' color='text.secondary'>
+          <Typography
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: '0.85rem',
+              color: 'text.secondary'
+            }}>
             It's the number in your Points page address.{' '}
-            <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={isDark ? colors.MOONSTONE : colors.RICH_BLACK} fontFamily='PremierLeagueBold'>
+            <Link href='https://fpl.team/find-fpl-team-id/' target='_blank' rel='noopener noreferrer' color={isDark ? colors.MOONSTONE : colors.RICH_BLACK} sx={{
+              fontFamily: 'PremierLeagueBold'
+            }}>
               How to find it
             </Link>
           </Typography>
         )}
         {mode === 'name' && (
-          <Typography fontFamily='PremierLeagueRegular' fontSize='0.75rem' color='text.secondary'>
+          <Typography
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: '0.75rem',
+              color: 'text.secondary'
+            }}>
             Team Name search is available on the following regions: <b>Israel</b>.
             <br />
             If name search is unavailable, sign in with your Team ID instead.
@@ -223,7 +254,12 @@ const LoginCard: React.FC = () => {
       </Box>
 
       <Box sx={{ minHeight: 22, mt: 0.75 }} aria-live='polite'>
-        <Typography fontFamily='PremierLeagueBold' fontSize='0.85rem' color='error'>
+        <Typography
+          color='error'
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            fontSize: '0.85rem'
+          }}>
           {error}
         </Typography>
       </Box>

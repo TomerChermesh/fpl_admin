@@ -26,9 +26,10 @@ const GWSelect: React.FC<GWSelectProps> = ({ id, gws, selectedGW, setSelectedGW 
       {gws.map(gw => (
         <MenuItem key={gw} value={gw.toString()}>
           <Typography
-            fontFamily='PremierLeagueRegular'
-            sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: { xs: '0.75rem', sm: '0.875rem' }
+            }}>
             {gw}
           </Typography>
         </MenuItem>

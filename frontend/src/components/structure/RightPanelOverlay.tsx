@@ -46,13 +46,12 @@ const CyclingText: React.FC<{ color: string }> = ({ color }) => {
     <Box sx={{ height: 24, display: 'flex', alignItems: 'center' }}>
       <Typography
         key={key}
-        fontFamily='PremierLeagueBold'
         sx={{
+          fontFamily: 'PremierLeagueBold',
           color,
           fontSize: '0.9rem',
-          animation: `${fadePhrase} 2s ease forwards`,
-        }}
-      >
+          animation: `${fadePhrase} 2s ease forwards`
+        }}>
         {PHRASES[idx]}
       </Typography>
     </Box>
@@ -138,7 +137,12 @@ const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
       {error ? (
         <Box sx={{ textAlign: 'center' }}>
           <Typography sx={{ fontSize: '2rem', mb: 1 }}>⚠️</Typography>
-          <Typography fontFamily='PremierLeagueBold' color='error' fontSize='0.9rem'>
+          <Typography
+            color='error'
+            sx={{
+              fontFamily: 'PremierLeagueBold',
+              fontSize: '0.9rem'
+            }}>
             {error}
           </Typography>
         </Box>
@@ -146,15 +150,20 @@ const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error }) => {
         <Box sx={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
           <Box sx={{ opacity: 0.18, fontSize: '3.5rem', lineHeight: 1, userSelect: 'none' }}>⚽</Box>
           <Typography
-            fontFamily='PremierLeagueBold'
-            sx={{ color: textPrimary, fontSize: '1.1rem' }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueBold',
+              color: textPrimary,
+              fontSize: '1.1rem'
+            }}>
             No report yet
           </Typography>
           <Typography
-            fontFamily='PremierLeagueRegular'
-            sx={{ color: textMuted, fontSize: '0.9rem', maxWidth: 320 }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              color: textMuted,
+              fontSize: '0.9rem',
+              maxWidth: 320
+            }}>
             Pick a league and a gameweek, then select Get insights.
           </Typography>
         </Box>

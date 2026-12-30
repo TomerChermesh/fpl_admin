@@ -39,9 +39,10 @@ const LeagueSelect: React.FC<LeagueSelectProps> = ({
       {leagues.map(league => (
         <MenuItem key={league.id} value={league.id}>
           <Typography
-            fontFamily='PremierLeagueRegular'
-            sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: { xs: '0.75rem', sm: '0.875rem' }
+            }}>
             {league.name}
           </Typography>
         </MenuItem>

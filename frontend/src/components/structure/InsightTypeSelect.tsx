@@ -32,9 +32,10 @@ const InsightTypeSelect: React.FC<InsightTypeSelectProps> = ({ id, value, onChan
       {OPTIONS.map(option => (
         <MenuItem key={option.value} value={option.value}>
           <Typography
-            fontFamily='PremierLeagueRegular'
-            sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: { xs: '0.75rem', sm: '0.875rem' }
+            }}>
             {option.label}
           </Typography>
         </MenuItem>

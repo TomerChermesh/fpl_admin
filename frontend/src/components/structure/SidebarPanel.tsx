@@ -107,25 +107,22 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
     <Box sx={{ minWidth: 0 }}>
       <Typography
         variant='h4'
-        fontWeight='bold'
-        fontFamily='PremierLeagueHeavy'
-        sx={{ fontSize: { xs: '1.1rem', md: '1.25rem' }, lineHeight: 1.2 }}
+        sx={{ fontWeight: 'bold', fontFamily: 'PremierLeagueHeavy', fontSize: { xs: '1.1rem', md: '1.25rem' }, lineHeight: 1.2 }}
       >
         {userTeamData.name} {iso2ToFlag(userTeamData.player_region_iso_code_short)}
       </Typography>
       <Typography
         variant='h6'
-        fontFamily='PremierLeagueBold'
-        sx={{ fontSize: { xs: '0.8rem', md: '0.875rem' }, mt: 0.5 }}
+        sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '0.8rem', md: '0.875rem' }, mt: 0.5 }}
       >
         {userTeamData.player_first_name} {userTeamData.player_last_name}{' '}
         <span style={{ opacity: 0.65 }}>| {userTeamData.years_active}y pro</span>
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.25, mt: 0.75 }}>
-        <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
+        <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
           <b>Rank</b> {formatNumber(userTeamData.summary_overall_rank)}
         </Typography>
-        <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
+        <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: { xs: '0.75rem', md: '0.8rem' } }}>
           <b>Points</b> {formatNumber(userTeamData.summary_overall_points)}
         </Typography>
       </Box>
@@ -134,15 +131,13 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
     <Box sx={{ textAlign: 'center', py: 0.5 }}>
       <Typography
         variant='h6'
-        fontFamily='PremierLeagueBold'
-        sx={{ mb: 0.5, fontSize: { xs: '1rem', sm: '1.1rem' } }}
+        sx={{ fontFamily: 'PremierLeagueBold', mb: 0.5, fontSize: { xs: '1rem', sm: '1.1rem' } }}
       >
         No team loaded
       </Typography>
       <Typography
         variant='body1'
-        fontFamily='PremierLeagueRegular'
-        sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}
+        sx={{ fontFamily: 'PremierLeagueRegular', fontSize: { xs: '0.75rem', sm: '0.8rem' } }}
       >
         Go back to the sign-in page and enter your FPL team ID. The logo takes you there too.
       </Typography>
@@ -152,9 +147,8 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   const lastUpdatedText = fromCache && lastUpdated !== null ? (
     <Typography
       variant='caption'
-      fontFamily='PremierLeagueRegular'
       color={isDark ? colors.WHITE : colors.ALMOST_BLACK}
-      sx={{ display: 'block', textAlign: 'center', mt: 1, fontSize: '0.75rem', opacity: 0.75 }}
+      sx={{ fontFamily: 'PremierLeagueRegular', display: 'block', textAlign: 'center', mt: 1, fontSize: '0.75rem', opacity: 0.75 }}
     >
       Last updated: {new Date(lastUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at {new Date(lastUpdated).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
     </Typography>
@@ -260,8 +254,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       <BuyMeCoffeeButton />
       {isMobile && (
         <Typography
-          fontFamily='PremierLeagueRegular'
-          sx={{ mt: 2, fontSize: '0.72rem', lineHeight: 1.6, color: 'text.secondary', textAlign: 'center' }}
+          sx={{ fontFamily: 'PremierLeagueRegular', mt: 2, fontSize: '0.72rem', lineHeight: 1.6, color: 'text.secondary', textAlign: 'center' }}
         >
           © 2026 by{' '}
           <Link href='https://tomerchermesh.com' target='_blank' rel='noopener noreferrer' color='inherit' underline='always'>

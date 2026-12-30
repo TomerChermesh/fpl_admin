@@ -44,23 +44,25 @@ const SignInSide: React.FC = () => {
           <Box>
             <Typography
               component='h1'
-              fontFamily='PremierLeagueHeavy'
               sx={{
+                fontFamily: 'PremierLeagueHeavy',
                 fontSize: { xs: '2rem', sm: '2.6rem', md: '2.9rem' },
                 lineHeight: 1.08,
                 color: ink,
                 mb: 2,
-                textWrap: 'balance',
-              }}
-            >
+                textWrap: 'balance'
+              }}>
               See how your{' '}
               <Box component='span' sx={{ whiteSpace: 'nowrap' }}>mini-league</Box>{' '}
               played the gameweek
             </Typography>
             <Typography
-              fontFamily='PremierLeagueRegular'
-              sx={{ fontSize: { xs: '1rem', sm: '1.05rem' }, lineHeight: 1.55, color: softInk }}
-            >
+              sx={{
+                fontFamily: 'PremierLeagueRegular',
+                fontSize: { xs: '1rem', sm: '1.05rem' },
+                lineHeight: 1.55,
+                color: softInk
+              }}>
               Captains, chips, transfers and the league's most-owned XI, for any gameweek this season.
               All you need is your public FPL team ID. No account, no password.
             </Typography>
@@ -84,9 +86,12 @@ const SignInSide: React.FC = () => {
           />
           <Typography
             component='figcaption'
-            fontFamily='PremierLeagueRegular'
-            sx={{ mt: 1.25, fontSize: '0.85rem', color: softInk }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              mt: 1.25,
+              fontSize: '0.85rem',
+              color: softInk
+            }}>
             Sample report for a 41-manager league, gameweek 17.
           </Typography>
         </Box>
@@ -107,9 +112,12 @@ const SignInSide: React.FC = () => {
         <Typography
           id='report-sections-title'
           component='h2'
-          fontFamily='PremierLeagueBold'
-          sx={{ fontSize: { xs: '1.25rem', sm: '1.4rem' }, mb: 3, color: 'text.primary' }}
-        >
+          sx={{
+            fontFamily: 'PremierLeagueBold',
+            fontSize: { xs: '1.25rem', sm: '1.4rem' },
+            mb: 3,
+            color: 'text.primary'
+          }}>
           What's in the report
         </Typography>
         <Box
@@ -126,25 +134,38 @@ const SignInSide: React.FC = () => {
             <Box key={s.title}>
               <Typography
                 component='dt'
-                fontFamily='PremierLeagueBold'
-                sx={{ fontSize: '1rem', mb: 0.5, color: isDark ? colors.MOONSTONE : colors.RICH_BLACK }}
-              >
+                sx={{
+                  fontFamily: 'PremierLeagueBold',
+                  fontSize: '1rem',
+                  mb: 0.5,
+                  color: isDark ? colors.MOONSTONE : colors.RICH_BLACK
+                }}>
                 {s.title}
               </Typography>
               <Typography
                 component='dd'
-                fontFamily='PremierLeagueRegular'
-                sx={{ m: 0, fontSize: '0.95rem', lineHeight: 1.55, color: 'text.secondary' }}
-              >
+                sx={{
+                  fontFamily: 'PremierLeagueRegular',
+                  m: 0,
+                  fontSize: '0.95rem',
+                  lineHeight: 1.55,
+                  color: 'text.secondary'
+                }}>
                 {s.text}
               </Typography>
             </Box>
           ))}
         </Box>
         <Typography
-          fontFamily='PremierLeagueRegular'
-          sx={{ mt: 3.5, pt: 2.5, fontSize: '0.85rem', color: 'text.secondary', borderTop: 1, borderColor: 'divider' }}
-        >
+          sx={{
+            fontFamily: 'PremierLeagueRegular',
+            mt: 3.5,
+            pt: 2.5,
+            fontSize: '0.85rem',
+            color: 'text.secondary',
+            borderTop: 1,
+            borderColor: 'divider'
+          }}>
           Works with classic leagues of up to 50 managers. Bigger leagues use the current top 50.
         </Typography>
       </Box>

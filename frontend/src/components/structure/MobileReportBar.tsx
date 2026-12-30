@@ -28,12 +28,23 @@ const MobileReportBar: React.FC<Props> = ({ leagueName, gameweek, typeLabel, onE
       >
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography
-            fontFamily='PremierLeagueBold'
-            sx={{ fontSize: '0.9rem', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-          >
+            sx={{
+              fontFamily: 'PremierLeagueBold',
+              fontSize: '0.9rem',
+              lineHeight: 1.25,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}>
             {leagueName ?? 'No league'}
           </Typography>
-          <Typography fontFamily='PremierLeagueRegular' sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 0.25 }}>
+          <Typography
+            sx={{
+              fontFamily: 'PremierLeagueRegular',
+              fontSize: '0.75rem',
+              color: 'text.secondary',
+              mt: 0.25
+            }}>
             Gameweek {gameweek} · {typeLabel}
           </Typography>
         </Box>

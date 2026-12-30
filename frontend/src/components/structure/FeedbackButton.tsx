@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Button, useTheme } from '@mui/material'
-import { ChatBubbleOutline as ChatBubbleOutlineIcon } from '@mui/icons-material'
+import ChatBubbleOutlineIcon from 'components/icons/ChatBubbleOutlineIcon'
 import FeedbackDialog from './FeedbackDialog'
 import { colors } from 'constants/colors'
 
