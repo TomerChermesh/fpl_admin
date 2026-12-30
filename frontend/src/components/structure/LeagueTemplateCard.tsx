@@ -104,7 +104,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
         </Typography>
         {divider}
         <Typography component="span" sx={{ fontFamily: 'PremierLeagueRegular', fontSize, opacity: 0.78, lineHeight: 1.2 }}>
-          {formatDecimal(tall ? similarityShown : pct)}%
+          {formatDecimal(pct)}%
         </Typography>
       </Box>
     )
@@ -305,7 +305,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
           color: isDark ? '#fff' : 'inherit',
         }}
       >
-        {formatDecimal(pct)}%
+        {formatDecimal(tall ? similarityShown : pct)}%
       </Typography>
     </Box>
   )
