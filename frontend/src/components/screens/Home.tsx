@@ -2,6 +2,7 @@ import { useMediaQuery, useTheme, Box } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
+import { keyframes } from '@mui/material/styles'
 import type { RootState } from 'types/store'
 import type { TeamData } from 'types/fpl/teams'
 import { getLeagueAll, getLeagueSummary, getGwUserPicks, gwPicksToMultiplierMap, isLeagueRequestCanceled } from 'api/league'
@@ -38,6 +39,33 @@ import { resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 import { PAGE_MAX_WIDTH, columnSx, mainGridSx } from 'constants/layout'
 import { createLeagueInsightsImage, createSummaryImage, type ExportImage } from 'utils/exportImage'
 
+
+// ── Phone motion: tabs slide in from the side you swiped to, items arrive one by one ──
+const slideFromRight = keyframes`from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; }`
+const slideFromLeft = keyframes`from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; }`
+const riseIn = keyframes`from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; }`
+const popIn = keyframes`0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: scale(1); }`
+
+const staggerDelays = (selector: string, step: number, count = 16) =>
+  Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [`& ${selector}:nth-of-type(${i + 1})`, { animationDelay: `${120 + i * step}ms` }]),
+  )
+
+const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
+  '@media (prefers-reduced-motion: no-preference)': {
+    ...(direction !== 'none' && {
+      animation: `${direction === 'right' ? slideFromRight : slideFromLeft} 260ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+    }),
+    // Captains and chips rows (each row sets its own delay)
+    '& .motion-row': { animation: `${riseIn} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` },
+    // Transfer cards
+    '& .transfers-grid > *': { animation: `${riseIn} 380ms cubic-bezier(0.22, 1, 0.36, 1) both` },
+    ...staggerDelays('.transfers-grid > *', 70),
+    // Template players pop onto the pitch, row by row
+    '& .template-player': { animation: `${popIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both`, animationDelay: '150ms' },
+    ...staggerDelays('.template-player', 60, 5),
+  },
+})
 
 const Home: React.FC = () => {
   const theme = useTheme()
@@ -448,6 +476,13 @@ const Home: React.FC = () => {
   const onReportScreen = isMobile && Boolean(viewParam) && (loading || Boolean(error) || hasReport)
 
   const swipeStart = React.useRef<{ x: number; y: number } | null>(null)
+  const activeTabIndex = MOBILE_TABS.findIndex(tab => tab.value === activeTab)
+  const lastTabIndex = React.useRef(activeTabIndex)
+  const tabDirection: 'left' | 'right' | 'none' =
+    activeTabIndex > lastTabIndex.current ? 'right' : activeTabIndex < lastTabIndex.current ? 'left' : 'none'
+  React.useEffect(() => {
+    lastTabIndex.current = activeTabIndex
+  }, [activeTabIndex])
   const handleTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0]
     swipeStart.current = { x: t.clientX, y: t.clientY }
@@ -498,7 +533,7 @@ const Home: React.FC = () => {
     }[activeTab]
     const showTabs = !showOverlay && viewMode !== 'summary'
     return (
-      <Box sx={{ px: 2, mt: 2, pb: showTabs ? `${MOBILE_TAB_BAR_HEIGHT + 16}px` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box sx={{ px: 2, mt: 2, pb: showTabs ? `calc(${MOBILE_TAB_BAR_HEIGHT + 16}px + env(safe-area-inset-bottom))` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <MobileReportBar
           leagueName={selectedLeague?.name}
           gameweek={selectedGW}
@@ -512,7 +547,7 @@ const Home: React.FC = () => {
         ) : viewMode === 'summary' ? (
           summaryView
         ) : (
-          <Box key={activeTab} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} sx={{ minWidth: 0 }}>
+          <Box key={activeTab} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} sx={{ minWidth: 0, ...tabMotionSx(tabDirection) }}>
             {tabCard}
           </Box>
         )}

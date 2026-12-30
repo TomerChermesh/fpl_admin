@@ -69,7 +69,9 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
       {interest.summary}
     </Typography>
   )
-  const badge = <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} />
+  const badge = (
+    <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} animate={layout === 'tiles'} />
+  )
 
   // Phone Interest tab: metric tiles in one card, the written summary in its own card
   if (layout === 'tiles') {

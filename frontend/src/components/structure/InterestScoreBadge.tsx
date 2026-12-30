@@ -5,14 +5,18 @@ import { VERDICT_CONFIG } from 'constants/interest'
 import { getScoreColor } from 'utils/scoreColor'
 import RIcon from 'components/structure/RIcon'
 import { smallLabelSx } from 'constants/theme'
+import { useCountUp } from 'utils/useCountUp'
 
 interface Props {
   score: number
   verdict: InterestVerdict
+  /** Count the number up from 0 (phone Interest tab) */
+  animate?: boolean
 }
 
 /** Compact rectangular score chip for the card header row. */
-const InterestScoreBadge: React.FC<Props> = ({ score, verdict }) => {
+const InterestScoreBadge: React.FC<Props> = ({ score, verdict, animate = false }) => {
+  const shown = Math.round(useCountUp(score, animate))
   const cfg = VERDICT_CONFIG[verdict] ?? VERDICT_CONFIG.ok
   const color = getScoreColor(score)
 
@@ -46,7 +50,7 @@ const InterestScoreBadge: React.FC<Props> = ({ score, verdict }) => {
           color,
         }}
       >
-        {score}
+        {shown}
       </Typography>
     </Box>
   )

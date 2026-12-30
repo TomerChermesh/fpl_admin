@@ -98,6 +98,8 @@ const CaptainsGrid: React.FC<Props> = ({
       <TableContainer
         sx={{
           minWidth: compact ? 0 : isMobile ? 320 : 480,
+          // Rows animate in on phones; never show a scrollbar while they move
+          ...(compact && { overflow: 'hidden' }),
           ...(isMobile && {
             border: '1px solid',
             borderColor: 'divider',
@@ -139,7 +141,7 @@ const CaptainsGrid: React.FC<Props> = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {sorted.map((c) => {
+            {sorted.map((c, rowIndex) => {
               const id = c.player.id
               const expanded = expandedId === id
               const leaguePctNum = captainPct(c.count, totalTeams, captains)
@@ -210,6 +212,8 @@ const CaptainsGrid: React.FC<Props> = ({
                   <TableRow
                     hover
                     selected={expanded}
+                    className={compact ? 'motion-row' : undefined}
+                    style={compact ? { animationDelay: `${120 + rowIndex * 40}ms` } : undefined}
                     onClick={compact && id >= 0 ? () => setExpandedId(expanded ? null : id) : undefined}
                     sx={compact ? { cursor: 'pointer' } : undefined}
                   >
