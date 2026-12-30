@@ -20,7 +20,7 @@ const MetricTile: React.FC<Props> = ({ label, value, color, icon: Icon }) => {
   <StatTile
     sx={{
       p: 1.75,
-      minHeight: 'clamp(128px, calc((100dvh - 560px) / 2), 180px)',
+      minHeight: 'clamp(128px, calc((100dvh - 560px - env(safe-area-inset-top)) / 2), 180px)',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',

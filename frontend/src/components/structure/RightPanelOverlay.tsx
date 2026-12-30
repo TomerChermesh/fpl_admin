@@ -139,7 +139,7 @@ const MobileTabSkeleton: React.FC<{ tab: MobileTab; phraseColor: string }> = ({ 
     template: (
       <Skeleton
         variant='rounded'
-        sx={{ width: '100%', height: 'auto', aspectRatio: '1 / 1', minHeight: 'calc(100dvh - 330px)', borderRadius: tileRadius }}
+        sx={{ width: '100%', height: 'auto', aspectRatio: '1 / 1', minHeight: 'calc(100dvh - 330px - env(safe-area-inset-top))', borderRadius: tileRadius }}
       />
     ),
     interest: (

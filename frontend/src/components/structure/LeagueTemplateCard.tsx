@@ -362,7 +362,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
         <TemplatePitchSurface
           borderRadius={`${radius.tile}px`}
           // app bar + report bar + card title + tab bar + gaps ≈ 330px
-          minHeight={tall ? 'calc(100dvh - 330px - env(safe-area-inset-bottom))' : undefined}
+          minHeight={tall ? 'calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom))' : undefined}
           overlay={
             showSimilarity || (showGwPoints && templateGwPoints != null) ? (
               <Box
