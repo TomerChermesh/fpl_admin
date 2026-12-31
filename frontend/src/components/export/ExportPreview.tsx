@@ -63,10 +63,13 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
               <TemplateBroadcast template={leagueTemplate} templatiness={templatiness ?? null} totalTeams={leagueSize} />
             </SectionCard>
           ) : null}
-          <SectionCard title="Chips">
-            <ChipsBroadcast chips={chips} totalTeams={leagueSize} />
-          </SectionCard>
         </div>
+      </div>
+      {/* Chips across the full width keeps the two columns level */}
+      <div style={{ marginTop: 28 }}>
+        <SectionCard title="Chips">
+          <ChipsBroadcast chips={chips} totalTeams={leagueSize} wide />
+        </SectionCard>
       </div>
     </ExportShell>
   )
