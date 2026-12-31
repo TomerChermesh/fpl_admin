@@ -1,7 +1,7 @@
 import React from 'react'
-import { Box, Typography, useTheme } from '@mui/material'
+import { Box } from '@mui/material'
 import { lighten } from '@mui/material/styles'
-import StatTile from 'components/structure/StatTile'
+import Strip from 'components/broadcast/Strip'
 import CountUp from 'components/structure/CountUp'
 
 /** Numbers ("21", "+20", "-17") run up when the row appears; anything else shows as is */
@@ -16,7 +16,6 @@ const animatedValue = (value: React.ReactNode): React.ReactNode => {
     </>
   )
 }
-import { readableAccent, smallLabelSx } from 'constants/theme'
 
 interface Props {
   icon: React.ReactNode
@@ -31,8 +30,17 @@ interface Props {
   subtitleLines?: number
 }
 
-/** One "character" of the gameweek (The Sheep, The Gambler, …): icon, who, and the number that earned it. */
-const CharacterRow: React.FC<Props> = ({
+/** Accent colours tuned for the dark glass strip */
+const onGlass = (accent: string): string => {
+  const a = accent.toLowerCase()
+  if (a === '#2e8b57') return '#9ff0b4'
+  if (a === '#d9572b') return '#ffb59c'
+  if (a === '#b43631') return '#ff9b93'
+  return '#a6f0f2'
+}
+
+/** One "character" of the gameweek (The Sheep, The Gambler, …) as a broadcast strip: illustration, who, and the number that earned it. */
+const CharacterRow: React.FC<Props & { index?: number }> = ({
   icon,
   label,
   accent,
@@ -41,101 +49,43 @@ const CharacterRow: React.FC<Props> = ({
   value,
   valueLabel,
   valueColor,
-  subtitleLines = 1,
-}) => {
-  const isDark = useTheme().palette.mode === 'dark'
-  return (
-  <StatTile
-    className='character-row'
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 1.25,
-      px: 1.25,
-      py: 1.25,
-      minWidth: 0,
-      border: '1px solid',
-      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,34,41,0.08)',
-    }}
-  >
-    {/* The illustration sits on a light tint of its accent, in both modes, so its dark-teal lines always read */}
-    <Box
-      className='character-row-icon'
-      sx={{
-        flexShrink: 0,
-        width: 44,
-        height: 44,
-        borderRadius: '12px',
-        '& svg': { width: 34, height: 34 },
-        bgcolor: lighten(accent, 0.87),
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {icon}
-    </Box>
-    <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography
-        sx={{ ...smallLabelSx, fontSize: '0.75rem', color: readableAccent(accent, isDark) }}
-      >
-        {label}
-      </Typography>
-      <Typography
-        component="div"
-        sx={{
-          fontFamily: 'PremierLeagueBold',
-          fontSize: '0.95rem',
-          lineHeight: 1.2,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {title}
-      </Typography>
-      {subtitle ? (
-        <Typography
+  index = 0,
+}) => (
+  <Box className="character-row" sx={{ minWidth: 0 }}>
+    <Strip
+      index={index}
+      lead={
+        <Box
+          className="character-row-icon"
           sx={{
-            fontFamily: 'PremierLeagueRegular',
-            fontSize: '0.78rem',
-            opacity: 0.7,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            ...(subtitleLines > 1
-              ? { display: '-webkit-box', WebkitLineClamp: subtitleLines, WebkitBoxOrient: 'vertical', lineHeight: 1.3 }
-              : { whiteSpace: 'nowrap' }),
+            width: 46,
+            height: 46,
+            borderRadius: '12px',
+            bgcolor: lighten(accent, 0.87),
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            '& svg': { width: 36, height: 36 },
           }}
         >
-          {subtitle}
-        </Typography>
-      ) : null}
-    </Box>
-    <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-      <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.5rem', lineHeight: 1, color: valueColor }}>
-        {animatedValue(value)}
-      </Typography>
-      <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', opacity: 0.7 }}>{valueLabel}</Typography>
-    </Box>
-  </StatTile>
-  )
-}
+          {icon}
+        </Box>
+      }
+      label={label}
+      labelColor={onGlass(accent)}
+      title={title}
+      sub={subtitle}
+      value={animatedValue(value)}
+      valueColor={valueColor ? onGlass(valueColor) : '#fff'}
+      valueSub={valueLabel}
+    />
+  </Box>
+)
 
 /** Phone: character rows as one list split by hairlines, inside their card */
+/** Character strips stacked with a small gap (kept for callers that spread it) */
 export const characterListSx = {
-  '& .character-row': {
-    py: 1,
-    px: 0,
-    gap: 1.5,
-    bgcolor: 'transparent',
-    border: 0,
-    borderRadius: 0,
-    borderBottom: '1px solid',
-    borderColor: 'divider',
-  },
-  '& .character-row-icon': { width: 46, height: 46, borderRadius: '12px' },
-  '& .character-row-icon svg': { width: 36, height: 36 },
-  '& .character-row .MuiTypography-root': { lineHeight: 1.25 },
+  '& .character-row + .character-row': { mt: 0.75 },
 } as const
 
 export default CharacterRow

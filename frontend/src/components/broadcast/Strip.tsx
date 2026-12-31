@@ -1,0 +1,122 @@
+import * as React from 'react'
+import { Box, Typography } from '@mui/material'
+import { GLASS } from 'components/broadcast/tokens'
+import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
+import { slideInSx } from 'components/broadcast/motion'
+
+interface Props {
+  /** Shirt or illustration on the left */
+  lead?: React.ReactNode
+  label?: React.ReactNode
+  labelColor?: string
+  title: React.ReactNode
+  sub?: React.ReactNode
+  value: React.ReactNode
+  valueColor?: string
+  valueSub?: React.ReactNode
+  /** 0–1: a soft fill behind the strip showing the share */
+  fill?: number
+  background?: string
+  index?: number
+  onClick?: () => void
+  expanded?: boolean
+  children?: React.ReactNode
+}
+
+/** A dark see-through lower-third strip: picture, words, one number */
+const Strip: React.FC<Props> = ({
+  lead,
+  label,
+  labelColor = '#a6f0f2',
+  title,
+  sub,
+  value,
+  valueColor = '#fff',
+  valueSub,
+  fill,
+  background = GLASS,
+  index = 0,
+  onClick,
+  expanded,
+  children,
+}) => {
+  const still = useBroadcastStatic()
+  return (
+    <Box
+      className="broadcast-strip"
+      sx={{ borderRadius: '14px', background, color: '#fff', overflow: 'hidden', minWidth: 0, ...slideInSx(120 + index * 70, still) }}
+    >
+      <Box
+        component={onClick ? 'button' : 'div'}
+        type={onClick ? 'button' : undefined}
+        onClick={onClick}
+        aria-expanded={onClick ? Boolean(expanded) : undefined}
+        sx={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.25,
+          width: '100%',
+          minHeight: 44,
+          py: 0.6,
+          pl: 1,
+          pr: 1.5,
+          border: 0,
+          background: 'transparent',
+          color: 'inherit',
+          textAlign: 'left',
+          font: 'inherit',
+          cursor: onClick ? 'pointer' : 'default',
+        }}
+      >
+        {fill != null ? (
+          <Box
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              right: 'auto',
+              width: `${Math.max(4, Math.min(100, fill * 100))}%`,
+              background: 'linear-gradient(90deg, rgba(166,240,242,0.32), rgba(166,240,242,0.04))',
+            }}
+          />
+        ) : null}
+        {lead ? <Box sx={{ position: 'relative', flexShrink: 0, display: 'flex' }}>{lead}</Box> : null}
+        <Box sx={{ position: 'relative', flex: 1, minWidth: 0 }}>
+          {label ? (
+            <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.7rem', letterSpacing: '0.03em', color: labelColor, lineHeight: 1.3 }}>
+              {label}
+            </Typography>
+          ) : null}
+          <Typography
+            component="div"
+            sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.95rem', lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+          >
+            {title}
+          </Typography>
+          {sub ? (
+            <Typography
+              component="div"
+              sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.75rem', opacity: 0.78, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+            >
+              {sub}
+            </Typography>
+          ) : null}
+        </Box>
+        <Box sx={{ position: 'relative', textAlign: 'right', flexShrink: 0 }}>
+          <Typography component="div" sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: '1.3rem', lineHeight: 1, color: valueColor }}>
+            {value}
+          </Typography>
+          {valueSub ? (
+            <Typography component="div" sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.7rem', opacity: 0.78, mt: 0.25 }}>
+              {valueSub}
+            </Typography>
+          ) : null}
+        </Box>
+      </Box>
+      {expanded && children ? <Box sx={{ px: 1.5, pb: 1.25 }}>{children}</Box> : null}
+    </Box>
+  )
+}
+
+export default Strip

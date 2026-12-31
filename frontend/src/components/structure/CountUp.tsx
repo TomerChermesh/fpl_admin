@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { useCountUp } from 'utils/useCountUp'
 import { formatDecimal } from 'utils/numbers'
+import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
 
 interface Props {
   value: number
@@ -18,7 +19,10 @@ const CountUp: React.FC<Props> = ({ value, decimal = false, delayMs = 0, duratio
     const id = window.setTimeout(() => setStarted(true), delayMs)
     return () => window.clearTimeout(id)
   }, [delayMs])
-  const shown = useCountUp(started ? value : 0, true, durationMs)
+  const still = useBroadcastStatic()
+  const running = useCountUp(started ? value : 0, true, durationMs)
+  // The export image draws the final number
+  const shown = still ? value : running
   const sign = value < 0 ? '-' : ''
   const abs = Math.abs(shown)
   return <>{sign}{decimal ? formatDecimal(abs) : Math.round(abs)}</>

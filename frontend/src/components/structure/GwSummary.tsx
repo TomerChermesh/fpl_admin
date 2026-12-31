@@ -3,8 +3,8 @@ import { Box } from '@mui/material'
 import type { Captain } from 'types/fpl/elements'
 import type { GwSummary as GwSummaryData, LeagueTemplate, TemplatinessStats } from 'api/league'
 import BenchWarmers from 'components/structure/BenchWarmers'
-import SummaryCaptainsTable from 'components/structure/SummaryCaptainsTable'
-import LeagueTemplateCard from 'components/structure/LeagueTemplateCard'
+import SummaryCaptainsBroadcast from 'components/broadcast/SummaryCaptains'
+import TemplateBroadcast from 'components/broadcast/Template'
 import SectionCard from 'components/structure/SectionCard'
 import GwScoresCard from 'components/structure/GwScoresCard'
 import TransferVerdicts from 'components/structure/TransferVerdicts'
@@ -39,7 +39,7 @@ const GwSummaryView: React.FC<Props> = ({
           sx={mobileOrder(1)}
           title="Captains"
         >
-          <SummaryCaptainsTable captains={captains} totalTeams={totalTeams} />
+          <SummaryCaptainsBroadcast captains={captains} totalTeams={totalTeams} />
         </SectionCard>
 
         <Box
@@ -63,15 +63,16 @@ const GwSummaryView: React.FC<Props> = ({
         </Box>
 
         <Box sx={mobileOrder(4)}>
-          <LeagueTemplateCard
-            template={leagueTemplate ?? null}
-            templatiness={templatiness ?? null}
-            totalTeams={totalTeams}
-            compact
-            showGwPoints
-            templateGwPoints={summary.template_gw_points}
-            leagueAvgPoints={summary.avg}
-          />
+          <SectionCard title="League Template XI">
+            <TemplateBroadcast
+              template={leagueTemplate ?? null}
+              templatiness={templatiness ?? null}
+              totalTeams={totalTeams}
+              showGwPoints
+              templateGwPoints={summary.template_gw_points}
+              leagueAvgPoints={summary.avg}
+            />
+          </SectionCard>
         </Box>
       </Box>
 

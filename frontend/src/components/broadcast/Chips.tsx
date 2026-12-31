@@ -1,0 +1,71 @@
+import * as React from 'react'
+import { Box, Typography } from '@mui/material'
+import type { Chip, ChipType } from 'types/fpl/chips'
+import { CHIP_ICON, CHIP_LABEL } from 'types/fpl/chips'
+import CountUp from 'components/structure/CountUp'
+import { captionSx, textShadow } from 'components/broadcast/tokens'
+import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
+import { riseSx } from 'components/broadcast/motion'
+
+const ORDER: ChipType[] = ['freehit', 'bboost', '3xc', 'wildcard']
+const FILL: Record<ChipType, string> = { freehit: '#31afb4', bboost: '#0e4d56', '3xc': '#37003C', wildcard: '#1f7d82' }
+const HEX = 'M13 2.5l9 5.2v10.6l-9 5.2-9-5.2V7.7z'
+
+interface Props {
+  chips: Chip[]
+  totalTeams: number
+  wide?: boolean
+}
+
+/** How many managers played a chip, then one hexagon per chip that fills with how often it was played */
+const ChipsBroadcast: React.FC<Props> = ({ chips, totalTeams, wide = false }) => {
+  const still = useBroadcastStatic()
+  const count = (t: ChipType) => chips.find((c) => c.chip === t)?.count ?? 0
+  const played = ORDER.reduce((a, t) => a + count(t), 0)
+  const most = Math.max(1, ...ORDER.map(count))
+  const size = wide ? 92 : 96
+
+  return (
+    <Box sx={{ color: '#fff' }}>
+      <Box sx={{ textShadow, mb: 2 }}>
+        <Typography sx={captionSx}>Chips played</Typography>
+        <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '4rem' : '3.4rem', lineHeight: 1 }}>
+          <CountUp value={played} />
+          <Box component="span" sx={{ fontSize: '0.38em', opacity: 0.85 }}> of {totalTeams} managers</Box>
+        </Typography>
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${wide ? 4 : 2}, minmax(0, 1fr))`, gap: wide ? 1.5 : 2 }}>
+        {ORDER.map((t, i) => {
+          const n = count(t)
+          const level = n / most
+          const clip = `chip-hex-${t}`
+          return (
+            <Box key={t} sx={{ textAlign: 'center', opacity: n ? 1 : 0.55, ...riseSx(200 + i * 120, still) }}>
+              <Box component="svg" viewBox="0 0 26 26" sx={{ width: size, height: size, filter: 'drop-shadow(0 8px 14px rgba(0,40,46,.35))' }}>
+                <defs>
+                  <clipPath id={clip}>
+                    <path d={HEX} />
+                  </clipPath>
+                </defs>
+                <path d={HEX} fill="rgba(0,40,46,0.45)" />
+                {/* The liquid: how often this chip was played, against the most played one */}
+                <rect x="0" y={26 - 21 * level} width="26" height="26" fill={FILL[t]} clipPath={`url(#${clip})`} />
+                <path d={HEX} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="0.7" />
+                <image href={CHIP_ICON[t]} x="7" y="7" width="12" height="12" />
+              </Box>
+              <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: '1.75rem', lineHeight: 1, textShadow }}>
+                <CountUp value={n} />
+              </Typography>
+              <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.8rem', opacity: 0.9 }}>{CHIP_LABEL[t]}</Typography>
+              <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', opacity: 0.75 }}>
+                {totalTeams ? `${((n / totalTeams) * 100).toFixed(1)}%` : ''}
+              </Typography>
+            </Box>
+          )
+        })}
+      </Box>
+    </Box>
+  )
+}
+
+export default ChipsBroadcast

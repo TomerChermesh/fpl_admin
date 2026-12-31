@@ -1,0 +1,154 @@
+import * as React from 'react'
+import { Box, Typography } from '@mui/material'
+import type { LeagueTemplate, TemplatinessStats } from 'api/league'
+import Shirt from 'components/broadcast/Shirt'
+import CountUp from 'components/structure/CountUp'
+import { FPL_PURPLE, GLASS, UP, DOWN, captionSx, textShadow } from 'components/broadcast/tokens'
+import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
+import { riseSx } from 'components/broadcast/motion'
+import { formatDecimal } from 'utils/numbers'
+
+interface Props {
+  template: LeagueTemplate | null
+  templatiness: TemplatinessStats | null
+  totalTeams: number
+  showGwPoints?: boolean
+  templateGwPoints?: number | null
+  leagueAvgPoints?: number | null
+  wide?: boolean
+}
+
+/** The league's most-started XI, laid out by position straight on the pitch background — no drawn pitch */
+const TemplateBroadcast: React.FC<Props> = ({
+  template,
+  templatiness,
+  totalTeams,
+  showGwPoints = false,
+  templateGwPoints = null,
+  leagueAvgPoints = null,
+  wide = false,
+}) => {
+  const still = useBroadcastStatic()
+  if (!template?.players?.length) return null
+  const rows: Record<number, typeof template.players> = { 1: [], 2: [], 3: [], 4: [] }
+  for (const r of template.players) {
+    const et = Number(r.player?.element_type ?? 0)
+    if (et >= 1 && et <= 4) rows[et].push(r)
+  }
+  const similarity = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : null
+  const shirt = wide ? 54 : 48
+  let k = 0
+
+  return (
+    <Box sx={{ color: '#fff' }}>
+      <Box sx={{ display: 'flex', gap: wide ? 4 : 2.5, mb: wide ? 2 : 1.5, textShadow }}>
+        {similarity != null ? (
+          <Box>
+            <Typography sx={captionSx}>Similarity</Typography>
+            <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '3.2rem' : '2.6rem', lineHeight: 1 }}>
+              <CountUp value={similarity} decimal />
+              <Box component="span" sx={{ fontSize: '0.45em' }}>%</Box>
+            </Typography>
+          </Box>
+        ) : null}
+        {showGwPoints && templateGwPoints != null ? (
+          <Box>
+            <Typography sx={captionSx}>Template XI points</Typography>
+            <Typography
+              sx={{
+                fontFamily: 'PremierLeagueHeavy',
+                fontSize: wide ? '3.2rem' : '2.6rem',
+                lineHeight: 1,
+                color: leagueAvgPoints != null && templateGwPoints < leagueAvgPoints ? DOWN : UP,
+              }}
+            >
+              <CountUp value={templateGwPoints} />
+              {leagueAvgPoints != null ? (
+                <Box component="span" sx={{ fontSize: '0.36em', color: '#fff', opacity: 0.85 }}> vs avg {formatDecimal(leagueAvgPoints)}</Box>
+              ) : null}
+            </Typography>
+          </Box>
+        ) : null}
+      </Box>
+      {[1, 2, 3, 4].map((et) => (
+        <Box key={et} sx={{ display: 'flex', justifyContent: 'center', gap: wide ? 1.5 : 0.75, mb: wide ? 1.25 : 1 }}>
+          {rows[et].map((r) => {
+            const cnt = r.starts_league_count ?? 0
+            const pct = typeof r.starts_league_pct === 'number' ? r.starts_league_pct : totalTeams ? (cnt / totalTeams) * 100 : 0
+            const pts = typeof r.gw_points === 'number' ? r.gw_points : r.player?.event_points ?? 0
+            const delay = 200 + k++ * 60
+            return (
+              <Box
+                key={r.player?.id}
+                className="template-player"
+                sx={{ width: wide ? 112 : 84, minWidth: 0, textAlign: 'center', ...riseSx(delay, still) }}
+              >
+                <Box sx={{ position: 'relative', display: 'inline-block', filter: 'drop-shadow(0 6px 10px rgba(0,40,46,.35))' }}>
+                  <Shirt team={r.player?.team ?? 0} size={shirt} goalkeeper={et === 1} />
+                  {r.is_captain ? (
+                    <Box
+                      sx={{
+                        position: 'absolute',
+                        top: -2,
+                        left: -6,
+                        width: 18,
+                        height: 18,
+                        borderRadius: '50%',
+                        backgroundColor: FPL_PURPLE,
+                        border: '2px solid #fff',
+                        fontFamily: 'PremierLeagueBold',
+                        fontSize: '0.6rem',
+                        lineHeight: '14px',
+                      }}
+                    >
+                      C
+                    </Box>
+                  ) : null}
+                </Box>
+                <Typography
+                  sx={{
+                    fontFamily: 'PremierLeagueBold',
+                    fontSize: wide ? '0.85rem' : '0.78rem',
+                    lineHeight: 1.2,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    textShadow,
+                  }}
+                >
+                  {r.player?.web_name}
+                </Typography>
+                {showGwPoints ? (
+                  <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: '#00333A', fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
+                    <CountUp value={pts} /> {pts === 1 ? 'pt' : 'pts'}
+                  </Box>
+                ) : null}
+                <Box>
+                  <Box
+                    sx={{
+                      display: 'inline-block',
+                      mt: showGwPoints ? 0 : 0.4,
+                      px: 0.9,
+                      py: '1px',
+                      borderRadius: showGwPoints ? '0 0 8px 8px' : '8px',
+                      backgroundColor: GLASS,
+                      fontSize: '0.7rem',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <Box component="b" sx={{ fontFamily: 'PremierLeagueBold' }}>
+                      <CountUp value={cnt} />
+                    </Box>
+                    <Box component="span" sx={{ opacity: 0.78 }}> | {formatDecimal(pct)}%</Box>
+                  </Box>
+                </Box>
+              </Box>
+            )
+          })}
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
+export default TemplateBroadcast

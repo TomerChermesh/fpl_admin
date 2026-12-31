@@ -1,14 +1,14 @@
 import React from 'react'
-import { Box, Typography, useTheme } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { keyframes } from '@mui/material/styles'
 import type { GwSummaryTeam } from 'api/league'
 import CountUp from 'components/structure/CountUp'
 
 /** Blocks in the app's teals; the medal colour lives only on the place badge */
 const PLACE = {
-  1: { height: 62, color: '#31afb4', medal: '#E3B341', delay: 500 },
-  2: { height: 46, color: '#7fd0d3', medal: '#C5CDD6', delay: 250 },
-  3: { height: 34, color: '#b4e3e5', medal: '#C4844A', delay: 0 },
+  1: { height: 62, color: '#00333A', medal: '#E3B341', delay: 500 },
+  2: { height: 46, color: 'rgba(0,40,46,0.62)', medal: '#C5CDD6', delay: 250 },
+  3: { height: 34, color: 'rgba(0,40,46,0.42)', medal: '#C4844A', delay: 0 },
 } as const
 
 // Third place rises first, the winner last
@@ -21,8 +21,7 @@ interface Props {
 }
 
 export const Podium: React.FC<Props> = ({ leaders }) => {
-  const isDark = useTheme().palette.mode === 'dark'
-  const text = isDark ? '#fff' : '#002229'
+  const text = '#fff'
 
   const slots = [
     leaders[1] ? { place: 2 as const, team: leaders[1] } : null,
@@ -42,7 +41,7 @@ export const Podium: React.FC<Props> = ({ leaders }) => {
           },
         })
         return (
-          <Box key={team.entry} sx={{ flex: '1 1 0', maxWidth: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0 }}>
+          <Box key={team.entry} sx={{ color: '#fff', textShadow: '0 2px 10px rgba(0,40,46,0.35)', flex: '1 1 0', maxWidth: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0 }}>
             <Box sx={{ width: '100%', textAlign: 'center', ...motion(fadeUp, 250) }}>
               <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: place === 1 ? '1.5rem' : '1.25rem', lineHeight: 1, color: text }}>
                 <CountUp value={team.points} delayMs={style.delay + 250} />

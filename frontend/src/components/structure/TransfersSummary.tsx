@@ -1,12 +1,14 @@
 import * as React from 'react'
-import { Box, Typography, useTheme } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import type { LeagueTransferStats, TransferHighlightPlayer } from 'types/fpl/transfers'
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
-import { radius, smallLabelSx } from 'constants/theme'
-import CharacterRow, { characterListSx } from 'components/structure/CharacterRow'
+import CharacterRow from 'components/structure/CharacterRow'
+import Hero from 'components/broadcast/Hero'
+import Shirt from 'components/broadcast/Shirt'
+import CountUp from 'components/structure/CountUp'
+import { DOWN, GLASS, UP, captionSx } from 'components/broadcast/tokens'
 import {
-  BandwagonIcon,
   CHARACTER_ACCENT,
   GamblerIcon,
   PiggyBankIcon,
@@ -19,8 +21,8 @@ import { shirtImageSrc } from 'utils/shirtSrc'
 interface Props {
   stats: LeagueTransferStats | null
   totalTeams: number
-  /** Phone Transfers tab: tighter cards so all of them fit on one screen */
-  compact?: boolean
+  /** Desktop and export: bigger headline, strips in two columns */
+  wide?: boolean
 }
 
 const teamLabel = (count: number) => (count === 1 ? '1 team' : `${count} teams`)
@@ -47,9 +49,7 @@ const PlayersTitle: React.FC<{ players: TransferHighlightPlayer[] }> = ({ player
   )
 }
 
-const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false }) => {
-  const theme = useTheme()
-  const isDark = theme.palette.mode === 'dark'
+const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, wide = false }) => {
 
   if (!stats) return null
 
@@ -97,22 +97,6 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
       />
     ),
   })
-  if (stats.most_transferred_in?.count > 0) {
-    characters.push({
-      key: 'bandwagon',
-      node: (
-        <CharacterRow
-          icon={<BandwagonIcon size={40} />}
-          label="The Bandwagon"
-          accent={CHARACTER_ACCENT.bandwagon}
-          title={<PlayersTitle players={stats.most_transferred_in.players} />}
-          subtitle={moveSubtitle(stats.most_transferred_in.count, 'Brought in', stats.most_transferred_in.players.length > 1)}
-          value={stats.most_transferred_in.count}
-          valueLabel="in"
-        />
-      ),
-    })
-  }
   if (stats.most_transferred_out?.count > 0) {
     characters.push({
       key: 'door',
@@ -152,80 +136,51 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
     ),
   })
 
+  // The Bandwagon is the headline: the player most brought in, with his shirt
+  const bandwagon = stats.most_transferred_in?.count > 0 ? stats.most_transferred_in : null
+  const hero = bandwagon ? (
+    <Hero
+      size={wide ? 'lg' : 'sm'}
+      visual={<Shirt team={bandwagon.players[0].team_id} size={wide ? 130 : 100} />}
+      caption="The Bandwagon · most brought in"
+      title={bandwagon.players.map((p) => p.web_name).join(' / ')}
+      big={
+        <>
+          +<CountUp value={bandwagon.count} />
+        </>
+      }
+      bigColor={UP}
+      sub={`${moveSubtitle(bandwagon.count, 'Brought in', bandwagon.players.length > 1)}${leagueSize ? ' of the league' : ''}`}
+    />
+  ) : null
+
   return (
-    <Box
-      sx={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: compact ? 1 : 1.5,
-        ...(compact && {
-          ...characterListSx,
-          '& .transfers-grid > :last-of-type .character-row': { borderBottom: 0 },
-        }),
-      }}
-    >
+    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: wide ? 2.5 : 1.75, color: '#fff' }}>
+      {hero}
       <Box
         className='transfers-grid'
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: compact ? 'minmax(0, 1fr)' : { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
-          gap: compact ? 0 : 1.5,
-        }}
+        sx={{ display: 'grid', gridTemplateColumns: wide ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', gap: wide ? 1 : 0.75 }}
       >
-        {characters.map((c, i) => (
-          <Box
-            key={c.key}
-            sx={{
-              display: 'grid',
-              gridColumn: compact ? 'auto' : { sm: i === characters.length - 1 && characters.length % 2 === 1 ? 'span 2' : 'auto' },
-            }}
-          >
-            {c.node}
-          </Box>
+        {characters.map((c) => (
+          <React.Fragment key={c.key}>{c.node}</React.Fragment>
         ))}
       </Box>
 
       {distribution.length > 0 ? (
         <Box>
-          <Typography
-            sx={{
-              ...smallLabelSx,
-              fontSize: '0.8rem',
-              color: 'text.secondary',
-              mb: 0.75,
-            }}
-          >
-            Minus breakdown
-          </Typography>
+          <Typography sx={{ ...captionSx, mb: 0.75 }}>Minus breakdown</Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {distribution.map((bucket) => {
               const pct = leagueSize ? (bucket.count / leagueSize) * 100 : 0
               return (
                 <Box
                   key={bucket.points}
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'baseline',
-                    gap: 0.75,
-                    borderRadius: `${radius.pill}px`,
-                    px: 1.25,
-                    py: 0.5,
-                    background: isDark ? 'rgba(180,54,49,0.1)' : 'rgba(180,54,49,0.06)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(180,54,49,0.22)' : 'rgba(180,54,49,0.14)',
-                  }}
+                  sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.75, borderRadius: '999px', px: 1.25, py: 0.5, background: GLASS }}
                 >
-                  <Typography
-                    component="span"
-                    sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.85rem', color: colors.CARMINE_RED, lineHeight: 1 }}
-                  >
+                  <Typography component="span" sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.85rem', color: DOWN, lineHeight: 1 }}>
                     −{bucket.points}
                   </Typography>
-                  <Typography
-                    component="span"
-                    sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', lineHeight: 1, color: 'text.primary' }}
-                  >
+                  <Typography component="span" sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', lineHeight: 1 }}>
                     {teamLabel(bucket.count)}
                     {leagueSize ? ` · ${formatDecimal(pct)}%` : null}
                   </Typography>

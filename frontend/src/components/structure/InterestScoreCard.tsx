@@ -1,33 +1,33 @@
 import React from 'react'
 import { Box, Typography, Skeleton } from '@mui/material'
 import type { InterestScore } from 'api/league'
-import { getScoreColor } from 'utils/scoreColor'
-import { radius } from 'constants/theme'
-import MetricRow from 'components/structure/MetricRow'
-import MetricTile from 'components/structure/MetricTile'
+import { VERDICT_CONFIG } from 'constants/interest'
 import { CaptainIcon, ChipIcon, DifferentialIcon, TransferIcon } from 'components/structure/AppIcons'
-import InterestScoreBadge from 'components/structure/InterestScoreBadge'
 import SectionCard from 'components/structure/SectionCard'
-import StatTile from 'components/structure/StatTile'
+import Hero from 'components/broadcast/Hero'
+import Strip from 'components/broadcast/Strip'
+import CountUp from 'components/structure/CountUp'
+import { GLASS, captionSx } from 'components/broadcast/tokens'
 
 interface Props {
   interest: InterestScore | null
   loading?: boolean
-  /** 'tiles' shows each metric as a square tile (phone Score tab). Default: one row per metric. */
-  layout?: 'rows' | 'tiles'
+  /** Desktop and export: bigger headline, metrics in two columns */
+  wide?: boolean
+  /** Phone: the written summary as its own section */
+  splitSummary?: boolean
 }
 
-const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows' }) => {
+/** Verdict colours brightened for white-on-teal */
+const ON_PITCH: Record<string, string> = { boring: '#d9e4e5', ok: '#ffd27a', interesting: '#a6f0f2', spicy: '#ffb08f' }
+
+const InterestScoreCard: React.FC<Props> = ({ interest, loading, wide = false, splitSummary = false }) => {
   if (loading) {
     return (
-      <SectionCard
-        title="Interest Score"
-        action={<Skeleton variant="rounded" width={96} height={30} sx={{ borderRadius: '5px' }} />}
-      >
-        <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: '8px' }} />
-        <Skeleton variant="rounded" height={12} sx={{ mb: 1.2, borderRadius: '8px' }} />
-        <Skeleton variant="rounded" height={12} sx={{ mb: 1.5, borderRadius: '8px' }} />
-        <Skeleton variant="rounded" height={44} sx={{ borderRadius: `${radius.tile}px` }} />
+      <SectionCard title="Interest Score">
+        <Skeleton variant="rounded" height={90} sx={{ mb: 1.5, borderRadius: '14px' }} />
+        <Skeleton variant="rounded" height={44} sx={{ mb: 1, borderRadius: '14px' }} />
+        <Skeleton variant="rounded" height={44} sx={{ borderRadius: '14px' }} />
       </SectionCard>
     )
   }
@@ -35,21 +35,15 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
   if (!interest) {
     return (
       <SectionCard title="Interest Score">
-        <Typography
-          sx={{
-            fontFamily: 'PremierLeagueRegular',
-            fontSize: '0.8rem',
-            opacity: 0.65,
-            lineHeight: 1.5,
-          }}
-        >
+        <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.85rem', color: '#fff', opacity: 0.85 }}>
           No interest score yet. Hit Calculate again to refresh (cached results may be outdated).
         </Typography>
       </SectionCard>
     )
   }
 
-  const scoreColor = getScoreColor(interest.total_interest_score)
+  const cfg = VERDICT_CONFIG[interest.verdict] ?? VERDICT_CONFIG.ok
+  const tone = ON_PITCH[interest.verdict] ?? '#fff'
   const metrics = [
     { label: 'Captain diversity', value: interest.captain_diversity, icon: CaptainIcon },
     { label: 'Differentials', value: interest.differentials_captains, icon: DifferentialIcon },
@@ -57,58 +51,59 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, layout = 'rows'
     { label: 'Transfer activity', value: interest.transfer_activity ?? 0, icon: TransferIcon },
   ]
 
-  const summaryText = (
-    <Typography
-      sx={{
-        fontFamily: 'PremierLeagueRegular',
-        fontSize: '0.85rem',
-        lineHeight: 1.55,
-        opacity: 0.88,
-      }}
-    >
-      {interest.summary}
-    </Typography>
-  )
-  const badge = (
-    <InterestScoreBadge score={interest.total_interest_score} verdict={interest.verdict} animate />
+  const summary = (
+    <Box sx={{ borderRadius: '14px', background: GLASS, color: '#fff', px: 1.75, py: 1.25, borderLeft: `3px solid ${tone}` }}>
+      <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.88rem', lineHeight: 1.55 }}>{interest.summary}</Typography>
+    </Box>
   )
 
-  // Phone Interest tab: metric tiles in one card, the written summary in its own card
-  if (layout === 'tiles') {
+  const body = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: wide ? 2 : 1.5 }}>
+      <Hero
+        size={wide ? 'lg' : 'sm'}
+        visual={
+          <Box sx={{ width: wide ? 96 : 84, height: wide ? 96 : 84, borderRadius: '50%', background: GLASS, display: 'flex', alignItems: 'center', justifyContent: 'center', color: tone }}>
+            <cfg.Icon size={wide ? 52 : 46} />
+          </Box>
+        }
+        caption="Interest score"
+        title={cfg.label}
+        big={<CountUp value={interest.total_interest_score} />}
+        bigColor={tone}
+        sub="How eventful the gameweek is, out of 100"
+      />
+      <Box sx={{ display: 'grid', gridTemplateColumns: wide ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', gap: 0.75 }}>
+        {metrics.map((m, i) => (
+          <Strip
+            key={m.label}
+            index={i}
+            lead={
+              <Box sx={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a6f0f2' }}>
+                <m.icon size={26} cut="#0b3a40" />
+              </Box>
+            }
+            title={m.label}
+            value={<CountUp value={Math.round(m.value * 10)} />}
+            fill={m.value / 10}
+          />
+        ))}
+      </Box>
+      {!splitSummary ? summary : null}
+    </Box>
+  )
+
+  if (splitSummary) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <SectionCard title="Interest Score" action={badge}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
-            {metrics.map(m => (
-              <MetricTile key={m.label} label={m.label} value={m.value} icon={m.icon} color={getScoreColor(m.value * 10)} />
-            ))}
-          </Box>
-        </SectionCard>
-        <SectionCard title="Summary" sx={{ borderLeft: `3px solid ${scoreColor}` }}>
-          {summaryText}
-        </SectionCard>
+        <SectionCard title="Interest Score">{body}</SectionCard>
+        <Box>
+          <Typography sx={{ ...captionSx, mb: 0.75 }}>Summary</Typography>
+          {summary}
+        </Box>
       </Box>
     )
   }
-
-  return (
-    <SectionCard title="Interest Score" action={badge}>
-      {metrics.map(m => (
-        <MetricRow key={m.label} label={m.label} value={m.value} icon={m.icon} color={getScoreColor(m.value * 10)} />
-      ))}
-
-      <StatTile
-        sx={{
-          mt: 1.5,
-          px: 1.5,
-          py: 1,
-          borderLeft: `2.5px solid ${scoreColor}`,
-        }}
-      >
-        {summaryText}
-      </StatTile>
-    </SectionCard>
-  )
+  return <SectionCard title="Interest Score">{body}</SectionCard>
 }
 
 export default InterestScoreCard
