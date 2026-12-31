@@ -1,4 +1,4 @@
-import { useMediaQuery, useTheme, Box, Typography } from '@mui/material'
+import { useMediaQuery, useTheme, Box } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
@@ -20,7 +20,6 @@ import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import SectionCard from 'components/structure/SectionCard'
-import { smallLabelSx } from 'constants/theme'
 import GwSummaryView from 'components/structure/GwSummary'
 import MobileReportBar from 'components/structure/MobileReportBar'
 import MobileSettingsSheet from 'components/structure/MobileSettingsSheet'
@@ -87,12 +86,12 @@ const desktopMotionSx = {
   },
 }
 
-/** Group label inside the phone Awards card */
-const awardsLabelSx = {
-  ...smallLabelSx,
-  fontSize: '0.75rem',
-  color: 'text.secondary',
-  mb: 0.25,
+/** Phone Awards tab: character rows as one list per card */
+const awardsListSx = {
+  ...characterListSx,
+  '& .character-row': { ...characterListSx['& .character-row'], py: 0.75 },
+  '& .character-row:first-of-type': { pt: 0 },
+  '& .character-row:last-of-type': { borderBottom: 0, pb: 0 },
 } as const
 
 const Home: React.FC = () => {
@@ -577,18 +576,21 @@ const Home: React.FC = () => {
           ),
           scores: <GwScoresCard gameweek={selectedGW} summary={summary} split />,
           awards: (
-            <SectionCard title='Awards'>
-              <Box sx={{ ...characterListSx, '& .character-row:last-of-type': { borderBottom: 0 } }}>
-                <Typography sx={awardsLabelSx}>Bench Watch</Typography>
-                <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} bare />
-                {summary.transfer_hero !== undefined ? (
-                  <>
-                    <Typography sx={{ ...awardsLabelSx, mt: 2 }}>Transfer Verdict</Typography>
+            // Two parts, two cards: bench calls and transfer calls
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <SectionCard title='Bench Watch'>
+                <Box sx={awardsListSx}>
+                  <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} bare />
+                </Box>
+              </SectionCard>
+              {summary.transfer_hero !== undefined ? (
+                <SectionCard title='Transfer Verdict'>
+                  <Box sx={awardsListSx}>
                     <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} bare />
-                  </>
-                ) : null}
-              </Box>
-            </SectionCard>
+                  </Box>
+                </SectionCard>
+              ) : null}
+            </Box>
           ),
           template: (
             <LeagueTemplateCard

@@ -2,6 +2,20 @@ import React from 'react'
 import { Box, Typography, useTheme } from '@mui/material'
 import { lighten } from '@mui/material/styles'
 import StatTile from 'components/structure/StatTile'
+import CountUp from 'components/structure/CountUp'
+
+/** Numbers ("21", "+20", "-17") run up when the row appears; anything else shows as is */
+const animatedValue = (value: React.ReactNode): React.ReactNode => {
+  const text = typeof value === 'number' ? String(value) : typeof value === 'string' ? value : null
+  const match = text?.match(/^([+-]?)(\d+)$/)
+  if (!match) return value
+  return (
+    <>
+      {match[1]}
+      <CountUp value={Number(match[2])} />
+    </>
+  )
+}
 import { readableAccent, smallLabelSx } from 'constants/theme'
 
 interface Props {
@@ -99,7 +113,7 @@ const CharacterRow: React.FC<Props> = ({
     </Box>
     <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
       <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.5rem', lineHeight: 1, color: valueColor }}>
-        {value}
+        {animatedValue(value)}
       </Typography>
       <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.72rem', opacity: 0.7 }}>{valueLabel}</Typography>
     </Box>
