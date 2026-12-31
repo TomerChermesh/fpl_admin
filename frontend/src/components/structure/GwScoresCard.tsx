@@ -35,9 +35,9 @@ const motion = (name: unknown, delay: number, duration = 0.45) => ({
 
 /** Lowest / highest: its own tile, so the numbers and team names have room */
 const EndTile: React.FC<{ label: string; points: number; team?: string; color: string }> = ({ label, points, team, color }) => (
-  <StatTile sx={{ border: '1px solid', borderColor: 'divider', px: 1.5, py: 1.25, minWidth: 0 }}>
+  <StatTile sx={{ border: '1px solid', borderColor: 'divider', px: 1.5, py: 1, minWidth: 0 }}>
     <Typography sx={labelSx}>{label}</Typography>
-    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.6rem', lineHeight: 1.1, mt: 0.5, color }}>
+    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.5rem', lineHeight: 1.1, mt: 0.25, color }}>
       <CountUp value={points} />
     </Typography>
     {team ? (
@@ -65,14 +65,14 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
     <>
       <Box sx={{ textAlign: 'center' }}>
         <Typography sx={labelSx}>League average</Typography>
-        <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '2.8rem', lineHeight: 1, my: 0.75 }}>
+        <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '2.4rem', lineHeight: 1, my: 0.5 }}>
           <CountUp value={summary.avg} decimal durationMs={1100} />
         </Typography>
         <Typography sx={labelSx}>
           Median {formatDecimal(summary.median)} · {scores.length || '—'} teams
         </Typography>
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25, mt: 2.5 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25, mt: 2 }}>
         <EndTile label="Lowest" points={summary.worst} team={summary.worst_team?.entry_name} color={red} />
         <EndTile label="Highest" points={summary.best} team={leader?.entry_name} color={green} />
       </Box>
@@ -82,9 +82,9 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
   // Every team as a dot on the lowest→highest line; dots pop in from left to right
   const spread =
     scores.length > 1 ? (
-      <Box sx={{ px: `${DOT / 2}px`, mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}>
-        <Typography sx={{ ...labelSx, mb: 1 }}>Every team's score</Typography>
-        <Box sx={{ position: 'relative', height: maxStack * STEP, mt: 4 }}>
+      <Box sx={{ px: `${DOT / 2}px`, mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Typography sx={labelSx}>Every team's score</Typography>
+        <Box sx={{ position: 'relative', height: maxStack * STEP, mt: 3.5 }}>
           {dots.map((d, i) => (
             <Box
               key={`${d.score}-${d.level}`}
@@ -155,9 +155,9 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
             }}
           />
         </Box>
-        <Box sx={{ position: 'relative', height: 22 }}>
+        <Box sx={{ position: 'relative', height: 18 }}>
           <Typography
-            sx={{ ...markerLabelSx, position: 'absolute', left: `${medianT * 100}%`, top: 10, transform: `translateX(${labelShift(medianT)})` }}
+            sx={{ ...markerLabelSx, position: 'absolute', left: `${medianT * 100}%`, top: 8, transform: `translateX(${labelShift(medianT)})` }}
           >
             Median
           </Typography>

@@ -6,9 +6,9 @@ import CountUp from 'components/structure/CountUp'
 
 /** Blocks in the app's teals; the medal colour lives only on the place badge */
 const PLACE = {
-  1: { height: 76, color: '#31afb4', medal: '#E3B341', delay: 500 },
-  2: { height: 56, color: '#7fd0d3', medal: '#C5CDD6', delay: 250 },
-  3: { height: 42, color: '#b4e3e5', medal: '#C4844A', delay: 0 },
+  1: { height: 62, color: '#31afb4', medal: '#E3B341', delay: 500 },
+  2: { height: 46, color: '#7fd0d3', medal: '#C5CDD6', delay: 250 },
+  3: { height: 34, color: '#b4e3e5', medal: '#C4844A', delay: 0 },
 } as const
 
 // Third place rises first, the winner last
@@ -33,7 +33,7 @@ export const Podium: React.FC<Props> = ({ leaders }) => {
   if (!slots.length) return null
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 1, minHeight: 140 }}>
+    <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 1, minHeight: 116 }}>
       {slots.map(({ place, team }) => {
         const style = PLACE[place]
         const motion = (name: string, extra = 0) => ({
@@ -55,7 +55,7 @@ export const Podium: React.FC<Props> = ({ leaders }) => {
                   fontFamily: 'PremierLeagueRegular',
                   fontSize: '0.64rem',
                   opacity: 0.65,
-                  mb: 1,
+                  mb: 0.75,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
