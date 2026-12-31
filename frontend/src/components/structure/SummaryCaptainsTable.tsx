@@ -8,9 +8,11 @@ import { shirtImageSrc } from 'utils/shirtSrc'
 interface Props {
   captains: Captain[]
   totalTeams: number
+  /** Phone Captains tab: no TSB% / Triple columns, so the table fits without side-scrolling */
+  compact?: boolean
 }
 
-const SummaryCaptainsTable: React.FC<Props> = ({ captains, totalTeams }) => {
+const SummaryCaptainsTable: React.FC<Props> = ({ captains, totalTeams, compact = false }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
@@ -42,7 +44,14 @@ const SummaryCaptainsTable: React.FC<Props> = ({ captains, totalTeams }) => {
   }
 
   return (
-    <Box sx={{ width: '100%', overflowX: 'auto' }}>
+    <Box
+      sx={{
+        width: '100%',
+        overflowX: compact ? 'hidden' : 'auto',
+        // Phone: framed like the Preview captains table
+        ...(compact && { border: '1px solid', borderColor: 'divider', borderRadius: 1, '& tbody tr:last-of-type td': { borderBottom: 0 } }),
+      }}
+    >
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -52,8 +61,8 @@ const SummaryCaptainsTable: React.FC<Props> = ({ captains, totalTeams }) => {
             <TableCell sx={{ ...headSx, textAlign: 'center' }}>Cap.</TableCell>
             <TableCell sx={{ ...headSx, textAlign: 'center' }}>Cap.%</TableCell>
             <TableCell sx={{ ...headSx, textAlign: 'center' }}>EO%</TableCell>
-            <TableCell sx={{ ...headSx, textAlign: 'center' }}>TSB%</TableCell>
-            <TableCell sx={{ ...headSx, textAlign: 'center' }}>Triple</TableCell>
+            {!compact && <TableCell sx={{ ...headSx, textAlign: 'center' }}>TSB%</TableCell>}
+            {!compact && <TableCell sx={{ ...headSx, textAlign: 'center' }}>Triple</TableCell>}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -76,8 +85,8 @@ const SummaryCaptainsTable: React.FC<Props> = ({ captains, totalTeams }) => {
                 <TableCell sx={{ ...cellSx, textAlign: 'center', fontFamily: 'PremierLeagueBold' }}>{captain.count}</TableCell>
                 <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{capPct}%</TableCell>
                 <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{eo}%</TableCell>
-                <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{tsb}%</TableCell>
-                <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{captain.triple}</TableCell>
+                {!compact && <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{tsb}%</TableCell>}
+                {!compact && <TableCell sx={{ ...cellSx, textAlign: 'center' }}>{captain.triple}</TableCell>}
               </TableRow>
             )
           })}

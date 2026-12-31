@@ -10,12 +10,13 @@ import { signedPoints, verdictSubtitle } from 'utils/transferVerdict'
 interface Props {
   hero: GwTransferVerdict | null
   flop: GwTransferVerdict | null
+  /** Rows only, no card: the phone Awards tab puts them in its own card */
+  bare?: boolean
 }
 
-const TransferVerdicts: React.FC<Props> = ({ hero, flop }) => (
-  <SectionCard title="Transfer Verdict">
-    {hero || flop ? (
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+const TransferVerdicts: React.FC<Props> = ({ hero, flop, bare = false }) => {
+  const rows = hero || flop ? (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: bare ? 0 : 1.5 }}>
         {hero ? (
           <CharacterRow
             icon={<OracleIcon size={40} />}
@@ -47,8 +48,8 @@ const TransferVerdicts: React.FC<Props> = ({ hero, flop }) => (
       <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.85rem', opacity: 0.75 }}>
         No transfers to judge this GW
       </Typography>
-    )}
-  </SectionCard>
-)
+    )
+  return bare ? rows : <SectionCard title="Transfer Verdict">{rows}</SectionCard>
+}
 
 export default TransferVerdicts

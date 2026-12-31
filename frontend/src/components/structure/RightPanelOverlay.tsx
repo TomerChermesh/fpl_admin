@@ -4,7 +4,7 @@ import { keyframes } from '@emotion/react'
 import { colors } from 'constants/colors'
 import { radius } from 'constants/theme'
 import { columnSx, mainGridSx } from 'constants/layout'
-import type { MobileTab } from 'components/structure/MobileTabBar'
+import type { AnyTab } from 'components/structure/MobileTabBar'
 
 /* ── animations ─────────────────────────────────────────────── */
 const fadePhrase = keyframes`
@@ -105,7 +105,7 @@ const ResultsSkeleton: React.FC<{ phraseColor: string }> = ({ phraseColor }) => 
 )
 
 /* ── phone: skeleton of the open tab only ───────────────────── */
-const MobileTabSkeleton: React.FC<{ tab: MobileTab; phraseColor: string }> = ({ tab, phraseColor }) => {
+const MobileTabSkeleton: React.FC<{ tab: AnyTab; phraseColor: string }> = ({ tab, phraseColor }) => {
   const rows = (count: number) =>
     Array.from({ length: count }, (_, i) => (
       <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.75 }}>
@@ -142,6 +142,23 @@ const MobileTabSkeleton: React.FC<{ tab: MobileTab; phraseColor: string }> = ({ 
         sx={{ width: '100%', height: 'auto', aspectRatio: '1 / 1', minHeight: 'calc(100dvh - 330px - env(safe-area-inset-top))', borderRadius: tileRadius }}
       />
     ),
+    scores: (
+      <>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5, mb: 2 }}>
+          <Skeleton variant='rounded' height={40} sx={{ borderRadius: tileRadius }} />
+          <Skeleton variant='rounded' height={40} sx={{ borderRadius: tileRadius }} />
+        </Box>
+        <Skeleton variant='rounded' height={70} sx={{ mb: 2, borderRadius: tileRadius }} />
+        <Skeleton variant='rounded' height={160} sx={{ borderRadius: tileRadius }} />
+      </>
+    ),
+    awards: (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} variant='rounded' height={60} sx={{ borderRadius: tileRadius }} />
+        ))}
+      </Box>
+    ),
     interest: (
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
         {Array.from({ length: 4 }, (_, i) => (
@@ -164,7 +181,7 @@ interface Props {
   hasData: boolean
   error: string
   /** Phone report: while loading, show the skeleton of this tab only */
-  mobileTab?: MobileTab
+  mobileTab?: AnyTab
 }
 
 const RightPanelOverlay: React.FC<Props> = ({ loading, hasData, error, mobileTab }) => {

@@ -4,7 +4,7 @@ import type { LeagueTransferStats, TransferHighlightPlayer } from 'types/fpl/tra
 import { formatDecimal } from 'utils/numbers'
 import { colors } from 'constants/colors'
 import { radius, smallLabelSx } from 'constants/theme'
-import CharacterRow from 'components/structure/CharacterRow'
+import CharacterRow, { characterListSx } from 'components/structure/CharacterRow'
 import {
   BandwagonIcon,
   CHARACTER_ACCENT,
@@ -160,21 +160,8 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, compact = false 
         flexDirection: 'column',
         gap: compact ? 1 : 1.5,
         ...(compact && {
-          // Phone: one list of rows split by hairlines, not a stack of tiles
-          '& .character-row': {
-            py: 1,
-            px: 0,
-            gap: 1.5,
-            bgcolor: 'transparent',
-            border: 0,
-            borderRadius: 0,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          },
+          ...characterListSx,
           '& .transfers-grid > :last-of-type .character-row': { borderBottom: 0 },
-          '& .character-row-icon': { width: 46, height: 46, borderRadius: '12px' },
-          '& .character-row-icon svg': { width: 36, height: 36 },
-          '& .character-row .MuiTypography-root': { lineHeight: 1.25 },
         }),
       }}
     >

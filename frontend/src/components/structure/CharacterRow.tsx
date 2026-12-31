@@ -107,4 +107,21 @@ const CharacterRow: React.FC<Props> = ({
   )
 }
 
+/** Phone: character rows as one list split by hairlines, inside their card */
+export const characterListSx = {
+  '& .character-row': {
+    py: 1,
+    px: 0,
+    gap: 1.5,
+    bgcolor: 'transparent',
+    border: 0,
+    borderRadius: 0,
+    borderBottom: '1px solid',
+    borderColor: 'divider',
+  },
+  '& .character-row-icon': { width: 46, height: 46, borderRadius: '12px' },
+  '& .character-row-icon svg': { width: 36, height: 36 },
+  '& .character-row .MuiTypography-root': { lineHeight: 1.25 },
+} as const
+
 export default CharacterRow
