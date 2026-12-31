@@ -4,6 +4,7 @@ import { keyframes } from '@mui/material/styles'
 import type { GwSummary } from 'api/league'
 import SectionCard from 'components/structure/SectionCard'
 import CountUp from 'components/structure/CountUp'
+import StatTile from 'components/structure/StatTile'
 import { Podium } from 'components/structure/GwPodium'
 import { colors } from 'constants/colors'
 import { smallLabelSx } from 'constants/theme'
@@ -21,7 +22,7 @@ const DOT = 9
 const STEP = DOT + 2
 
 const markerLabelSx = { ...smallLabelSx, whiteSpace: 'nowrap', lineHeight: 1 } as const
-const labelSx = { ...smallLabelSx, fontSize: '0.72rem', color: 'text.secondary' } as const
+const labelSx = { ...smallLabelSx, fontSize: '0.8rem', color: 'text.secondary' } as const
 
 const pop = keyframes`from { opacity: 0; transform: translateX(-50%) scale(0); } to { opacity: 1; transform: translateX(-50%) scale(1); }`
 const fade = keyframes`from { opacity: 0; } to { opacity: 1; }`
@@ -32,27 +33,21 @@ const motion = (name: unknown, delay: number, duration = 0.45) => ({
   },
 })
 
-/** A team at one end of the range: points, team and manager */
-const EndLabel: React.FC<{
-  label: string
-  points: number
-  team?: string
-  color: string
-  align: 'left' | 'right'
-}> = ({ label, points, team, color, align }) => (
-  <Box sx={{ minWidth: 0, textAlign: align, flex: '1 1 0' }}>
+/** Lowest / highest: its own tile, so the numbers and team names have room */
+const EndTile: React.FC<{ label: string; points: number; team?: string; color: string }> = ({ label, points, team, color }) => (
+  <StatTile sx={{ border: '1px solid', borderColor: 'divider', px: 1.5, py: 1.25, minWidth: 0 }}>
     <Typography sx={labelSx}>{label}</Typography>
-    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.35rem', lineHeight: 1.1, color }}>
+    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.6rem', lineHeight: 1.1, mt: 0.5, color }}>
       <CountUp value={points} />
     </Typography>
     {team ? (
       <Typography
-        sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.7rem', opacity: 0.7, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.78rem', mt: 0.25, color: 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
       >
         {team}
       </Typography>
     ) : null}
-  </Box>
+  </StatTile>
 )
 
 const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => {
@@ -65,28 +60,31 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
   const medianT = pos(summary.median)
   const leader = summary.leaders[0]
 
-  // Hero: the league average runs up, flanked by the lowest and highest scores
+  // Hero: the league average on its own line, then the lowest and highest as two tiles
   const hero = (
-    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5 }}>
-      <EndLabel label="Lowest" points={summary.worst} team={summary.worst_team?.entry_name} color={red} align="left" />
-      <Box sx={{ textAlign: 'center', flexShrink: 0 }}>
+    <>
+      <Box sx={{ textAlign: 'center' }}>
         <Typography sx={labelSx}>League average</Typography>
-        <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '2.6rem', lineHeight: 1 }}>
+        <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '2.8rem', lineHeight: 1, my: 0.75 }}>
           <CountUp value={summary.avg} decimal durationMs={1100} />
         </Typography>
-        <Typography sx={{ ...labelSx, mt: 0.25 }}>
+        <Typography sx={labelSx}>
           Median {formatDecimal(summary.median)} · {scores.length || '—'} teams
         </Typography>
       </Box>
-      <EndLabel label="Highest" points={summary.best} team={leader?.entry_name} color={green} align="right" />
-    </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25, mt: 2.5 }}>
+        <EndTile label="Lowest" points={summary.worst} team={summary.worst_team?.entry_name} color={red} />
+        <EndTile label="Highest" points={summary.best} team={leader?.entry_name} color={green} />
+      </Box>
+    </>
   )
 
   // Every team as a dot on the lowest→highest line; dots pop in from left to right
   const spread =
     scores.length > 1 ? (
-      <Box sx={{ px: `${DOT / 2}px`, mt: 2.5 }}>
-        <Box sx={{ position: 'relative', height: maxStack * STEP, mt: 2.5 }}>
+      <Box sx={{ px: `${DOT / 2}px`, mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Typography sx={{ ...labelSx, mb: 1 }}>Every team's score</Typography>
+        <Box sx={{ position: 'relative', height: maxStack * STEP, mt: 4 }}>
           {dots.map((d, i) => (
             <Box
               key={`${d.score}-${d.level}`}
