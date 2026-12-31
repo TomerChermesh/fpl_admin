@@ -12,6 +12,8 @@ import { labelShift, scoreHue, scoreStrip } from 'utils/scoreStrip'
 interface Props {
   gameweek: string
   summary: GwSummary
+  /** Phone Scores tab: numbers, spread and top three as three separate cards */
+  split?: boolean
 }
 
 /** Same green as the high end of the score strip */
@@ -26,48 +28,33 @@ const markerLabelSx = {
   lineHeight: 1,
 } as const
 
-const ExtremeTile: React.FC<{ label: string; value: number; accent: string; align: 'left' | 'right' }> = ({
-  label,
-  value,
-  accent,
-  align,
-}) => (
-  <StatTile
-    sx={{
-      border: '1px solid',
-      borderColor: 'divider',
-      px: 1.5,
-      py: 0.75,
-      display: 'flex',
-      flexDirection: align === 'left' ? 'row-reverse' : 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 1,
-    }}
-  >
-    <Typography sx={{ ...smallLabelSx, fontSize: '0.78rem', color: accent }}>
-      {label}
-    </Typography>
-    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1.2rem', sm: '1.35rem' }, lineHeight: 1, color: accent }}>{value}</Typography>
+/** One number with its label: the same flat tile as the character rows */
+const StatBox: React.FC<{ label: string; value: string | number; color?: string }> = ({ label, value, color }) => (
+  <StatTile sx={{ border: '1px solid', borderColor: 'divider', px: 1.5, py: 1.25, minWidth: 0 }}>
+    <Typography sx={{ ...smallLabelSx, fontSize: '0.75rem', color: 'text.secondary' }}>{label}</Typography>
+    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '1.6rem', lineHeight: 1.1, mt: 0.5, color }}>{value}</Typography>
   </StatTile>
 )
 
-const GwScoresCard: React.FC<Props> = ({ gameweek, summary }) => {
+const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => {
   const isDark = useTheme().palette.mode === 'dark'
   const scores = summary.scores ?? []
   const { dots, maxStack, pos } = scoreStrip(scores, summary.worst, summary.best)
   const avgT = pos(summary.avg)
   const medianT = pos(summary.median)
 
-  return (
-    <SectionCard title={`GW ${gameweek} Scores`}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.5 }}>
-        <ExtremeTile label="Lowest" value={summary.worst} accent={colors.CARMINE_RED} align="left" />
-        <ExtremeTile label="Highest" value={summary.best} accent={SCORE_GREEN} align="right" />
-      </Box>
+  const numbers = (
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25 }}>
+      <StatBox label="Highest" value={summary.best} color={SCORE_GREEN} />
+      <StatBox label="Lowest" value={summary.worst} color={colors.CARMINE_RED} />
+      <StatBox label="Average" value={formatDecimal(summary.avg)} />
+      <StatBox label="Median" value={formatDecimal(summary.median)} />
+    </Box>
+  )
 
-      {scores.length > 1 ? (
-        <Box sx={{ mt: 2, px: `${DOT / 2}px` }}>
+  const spread = (
+    scores.length > 1 ? (
+        <Box sx={{ px: `${DOT / 2}px` }}>
           <Box sx={{ position: 'relative', height: maxStack * STEP, mt: 3 }}>
             {dots.map((d) => (
               <Box
@@ -137,18 +124,36 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary }) => {
           </Box>
         </Box>
       ) : (
-        <Box sx={{ display: 'flex', gap: 2, mt: 1.5 }}>
+        <Box sx={{ display: 'flex', gap: 2 }}>
           <Typography sx={markerLabelSx}>Median {formatDecimal(summary.median)}</Typography>
           <Typography sx={markerLabelSx}>Avg {formatDecimal(summary.avg)}</Typography>
         </Box>
-      )}
+      )
+  )
 
-      {summary.leaders.length ? (
-        <Box sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Typography sx={{ ...markerLabelSx, fontSize: '0.8rem', color: 'text.secondary', mb: 1 }}>
-            Top three this gameweek
-          </Typography>
-          <Podium leaders={summary.leaders} />
+  const podium = summary.leaders.length ? <Podium leaders={summary.leaders} /> : null
+
+  if (split) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <SectionCard title={`GW ${gameweek} Scores`}>{numbers}</SectionCard>
+        {scores.length > 1 ? <SectionCard title="Spread">{spread}</SectionCard> : null}
+        {podium ? <SectionCard title="Top three">{podium}</SectionCard> : null}
+      </Box>
+    )
+  }
+
+  return (
+    <SectionCard title={`GW ${gameweek} Scores`}>
+      {numbers}
+      <Box sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Typography sx={{ ...markerLabelSx, fontSize: '0.8rem', color: 'text.secondary', mb: 1 }}>Spread</Typography>
+        {spread}
+      </Box>
+      {podium ? (
+        <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+          <Typography sx={{ ...markerLabelSx, fontSize: '0.8rem', color: 'text.secondary', mb: 1 }}>Top three this gameweek</Typography>
+          {podium}
         </Box>
       ) : null}
     </SectionCard>

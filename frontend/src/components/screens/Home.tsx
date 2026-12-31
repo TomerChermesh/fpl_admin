@@ -575,7 +575,7 @@ const Home: React.FC = () => {
               <SummaryCaptainsTable captains={summaryResult.captains} totalTeams={summaryTeams} compact />
             </SectionCard>
           ),
-          scores: <GwScoresCard gameweek={selectedGW} summary={summary} />,
+          scores: <GwScoresCard gameweek={selectedGW} summary={summary} split />,
           awards: (
             <SectionCard title='Awards'>
               <Box sx={{ ...characterListSx, '& .character-row:last-of-type': { borderBottom: 0 } }}>

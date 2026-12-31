@@ -1,10 +1,11 @@
 import React from 'react'
 import { Box, Typography, useTheme } from '@mui/material'
 import type { GwSummaryTeam } from 'api/league'
+/** Blocks in the app's teals; the medal colour lives only on the place badge */
 const PLACE = {
-  1: { height: 88, color: '#E3B341', label: '1' },
-  2: { height: 64, color: '#C5CDD6', label: '2' },
-  3: { height: 46, color: '#C4844A', label: '3' },
+  1: { height: 72, color: '#31afb4', medal: '#E3B341', label: '1' },
+  2: { height: 54, color: '#7fd0d3', medal: '#C5CDD6', label: '2' },
+  3: { height: 40, color: '#b4e3e5', medal: '#C4844A', label: '3' },
 } as const
 
 interface Props {
@@ -32,7 +33,7 @@ export const Podium: React.FC<Props> = ({ leaders }) => {
           alignItems: 'flex-end',
           justifyContent: 'center',
           gap: 1,
-          minHeight: 160,
+          minHeight: 140,
         }}
       >
         {slots.map(({ place, team }) => {
@@ -99,16 +100,24 @@ export const Podium: React.FC<Props> = ({ leaders }) => {
                   pt: 0.75,
                 }}
               >
-                <Typography
+                <Box
                   sx={{
-                    fontFamily: 'PremierLeagueHeavy, PremierLeagueBold, sans-serif',
-                    fontSize: place === 1 ? '1.5rem' : '1.15rem',
+                    width: place === 1 ? 28 : 24,
+                    height: place === 1 ? 28 : 24,
+                    borderRadius: '50%',
+                    bgcolor: style.medal,
+                    border: '2px solid #fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'PremierLeagueBold',
+                    fontSize: place === 1 ? '0.95rem' : '0.8rem',
                     lineHeight: 1,
                     color: '#1a1408',
                   }}
                 >
                   {style.label}
-                </Typography>
+                </Box>
               </Box>
             </Box>
           )
