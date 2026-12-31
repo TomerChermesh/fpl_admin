@@ -45,8 +45,9 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
 
   const numbers = (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.25 }}>
-      <StatBox label="Highest" value={summary.best} color={SCORE_GREEN} />
-      <StatBox label="Lowest" value={summary.worst} color={colors.CARMINE_RED} />
+      {/* Lighter green/red in dark mode so they stay readable on the dark card */}
+      <StatBox label="Highest" value={summary.best} color={isDark ? '#5cc27a' : SCORE_GREEN} />
+      <StatBox label="Lowest" value={summary.worst} color={isDark ? '#ef6b66' : colors.CARMINE_RED} />
       <StatBox label="Average" value={formatDecimal(summary.avg)} />
       <StatBox label="Median" value={formatDecimal(summary.median)} />
     </Box>
