@@ -3,6 +3,8 @@ import json
 import requests
 from typing import List, Dict, Any, Optional
 
+from src.services.ai_usage import record_usage
+
 OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions'
 
 
@@ -438,7 +440,9 @@ def _call_openai(messages: list, temperature: float = 0.35, json_mode: bool = Tr
         body['response_format'] = {'type': 'json_object'}
     resp = requests.post(OPENAI_API_URL, headers=headers, json=body, timeout=25)
     resp.raise_for_status()
-    return resp.json()['choices'][0]['message']['content']
+    data = resp.json()
+    record_usage(body['model'], data.get('usage'))
+    return data['choices'][0]['message']['content']
 
 
 def generate_gw_interest_score(
