@@ -71,3 +71,23 @@ export const DifferentialIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#ff
     <circle cx="13" cy="13" r="2.4" fill={cut} />
   </svg>
 )
+
+/** Podium: the gameweek scores and the top three */
+export const PodiumIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#fff', ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 26 26" {...rest}>
+    <path d="M9.5 6.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V23h-7z" fill="currentColor" />
+    <path d="M2 12.5a1 1 0 0 1 1-1h5.5V23H3a1 1 0 0 1-1-1z" fill="currentColor" />
+    <path d="M17.5 15.5H23a1 1 0 0 1 1 1V22a1 1 0 0 1-1 1h-5.5z" fill="currentColor" />
+    <path d="M13 9v6" stroke={cut} strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M11.8 10l1.2-1" stroke={cut} strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+)
+
+/** Medal: the gameweek's awards (bench and transfer characters) */
+export const AwardIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#fff', ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 26 26" {...rest}>
+    <path d="M6.5 2h4.5l3.2 7h-4.5zM19.5 2H15l-3.2 7h4.5z" fill="currentColor" />
+    <circle cx="13" cy="16" r="8" fill="currentColor" />
+    <path d="M13 11.6l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill={cut} />
+  </svg>
+)

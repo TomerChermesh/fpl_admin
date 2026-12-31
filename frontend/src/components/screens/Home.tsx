@@ -1,4 +1,4 @@
-import { useMediaQuery, useTheme, Box } from '@mui/material'
+import { useMediaQuery, useTheme, Box, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
@@ -20,10 +20,16 @@ import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import SectionCard from 'components/structure/SectionCard'
+import { smallLabelSx } from 'constants/theme'
 import GwSummaryView from 'components/structure/GwSummary'
 import MobileReportBar from 'components/structure/MobileReportBar'
 import MobileSettingsSheet from 'components/structure/MobileSettingsSheet'
-import MobileTabBar, { MOBILE_TABS, MOBILE_TAB_BAR_HEIGHT, type MobileTab } from 'components/structure/MobileTabBar'
+import MobileTabBar, { MOBILE_TABS, MOBILE_TAB_BAR_HEIGHT, SUMMARY_TABS, type AnyTab, type TabDef } from 'components/structure/MobileTabBar'
+import { characterListSx } from 'components/structure/CharacterRow'
+import SummaryCaptainsTable from 'components/structure/SummaryCaptainsTable'
+import GwScoresCard from 'components/structure/GwScoresCard'
+import BenchWarmers from 'components/structure/BenchWarmers'
+import TransferVerdicts from 'components/structure/TransferVerdicts'
 import type { ClassicLeague } from '../../types/fpl/leagues'
 import {
   buildCacheKey,
@@ -81,6 +87,14 @@ const desktopMotionSx = {
   },
 }
 
+/** Group label inside the phone Awards card */
+const awardsLabelSx = {
+  ...smallLabelSx,
+  fontSize: '0.75rem',
+  color: 'text.secondary',
+  mb: 0.25,
+} as const
+
 const Home: React.FC = () => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
@@ -122,9 +136,12 @@ const Home: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
   const viewParam = searchParams.get('view')
-  const activeTab: MobileTab = MOBILE_TABS.some(t => t.value === viewParam) ? (viewParam as MobileTab) : 'captains'
+  // Preview and Summary each have their own tabs; a tab the other mode lacks falls back to the first
+  const tabsFor = (mode: InsightType): TabDef[] => (mode === 'summary' ? SUMMARY_TABS : MOBILE_TABS)
+  const tabs = tabsFor(viewMode)
+  const activeTab: AnyTab = tabs.some(t => t.value === viewParam) ? (viewParam as AnyTab) : tabs[0].value
   const goToTab = React.useCallback(
-    (tab: MobileTab, replace = false) => setSearchParams({ view: tab }, { replace }),
+    (tab: AnyTab, replace = false) => setSearchParams({ view: tab }, { replace }),
     [setSearchParams],
   )
 
@@ -239,8 +256,9 @@ const Home: React.FC = () => {
     if (isMobile) {
       // From the settings screen: push the report screen. From the sheet: stay on the report.
       // Re-running from the sheet keeps the open tab
-      const keepTab = MOBILE_TABS.some(t => t.value === viewParam) ? (viewParam as MobileTab) : 'captains'
-      setSearchParams({ view: mode === 'summary' ? 'report' : keepTab }, { replace: Boolean(viewParam) })
+      const nextTabs = tabsFor(mode)
+      const keepTab = nextTabs.some(t => t.value === viewParam) ? (viewParam as AnyTab) : nextTabs[0].value
+      setSearchParams({ view: keepTab }, { replace: Boolean(viewParam) })
       setSheetOpen(false)
     }
     if (mode === 'summary') handleSummary()
@@ -492,7 +510,7 @@ const Home: React.FC = () => {
   const onReportScreen = isMobile && Boolean(viewParam) && (loading || Boolean(error) || hasReport)
 
   const swipeStart = React.useRef<{ x: number; y: number } | null>(null)
-  const activeTabIndex = MOBILE_TABS.findIndex(tab => tab.value === activeTab)
+  const activeTabIndex = tabs.findIndex(tab => tab.value === activeTab)
   const lastTabIndex = React.useRef(activeTabIndex)
   const tabDirection: 'left' | 'right' | 'none' =
     activeTabIndex > lastTabIndex.current ? 'right' : activeTabIndex < lastTabIndex.current ? 'left' : 'none'
@@ -511,8 +529,8 @@ const Home: React.FC = () => {
     const dx = t.clientX - start.x
     const dy = t.clientY - start.y
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-    const index = MOBILE_TABS.findIndex(tab => tab.value === activeTab)
-    const next = MOBILE_TABS[index + (dx < 0 ? 1 : -1)]
+    const index = tabs.findIndex(tab => tab.value === activeTab)
+    const next = tabs[index + (dx < 0 ? 1 : -1)]
     if (next) goToTab(next.value)
   }
 
@@ -545,15 +563,57 @@ const Home: React.FC = () => {
       </SectionCard>
     )
     const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} layout='tiles' />
-    const tabCard = {
+    // Summary (finished gameweek): the same tab pattern, with its own sections
+    const summary = summaryResult?.gw_summary
+    const summaryTeams = summaryResult
+      ? resolveLeagueTeamCount((summaryResult.total_teams || selectedLeague?.rank_count) ?? 0, summaryResult.captains)
+      : 0
+    const summaryCards: Record<string, React.ReactNode> = summary && summaryResult
+      ? {
+          captains: (
+            <SectionCard title='Captains'>
+              <SummaryCaptainsTable captains={summaryResult.captains} totalTeams={summaryTeams} compact />
+            </SectionCard>
+          ),
+          scores: <GwScoresCard gameweek={selectedGW} summary={summary} />,
+          awards: (
+            <SectionCard title='Awards'>
+              <Box sx={{ ...characterListSx, '& .character-row:last-of-type': { borderBottom: 0 } }}>
+                <Typography sx={awardsLabelSx}>Bench Watch</Typography>
+                <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} bare />
+                {summary.transfer_hero !== undefined ? (
+                  <>
+                    <Typography sx={{ ...awardsLabelSx, mt: 2 }}>Transfer Verdict</Typography>
+                    <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} bare />
+                  </>
+                ) : null}
+              </Box>
+            </SectionCard>
+          ),
+          template: (
+            <LeagueTemplateCard
+              template={summaryResult.league_template ?? null}
+              templatiness={summaryResult.templatiness ?? null}
+              totalTeams={summaryTeams}
+              compact
+              tall
+              showGwPoints
+              templateGwPoints={summary.template_gw_points}
+              leagueAvgPoints={summary.avg}
+            />
+          ),
+        }
+      : {}
+    const previewCards: Record<string, React.ReactNode> = {
       captains: captainsCompactCard,
       chips: chipsCompactCard,
       transfers: transfersCompactCard,
       template: templateTallCard,
       interest: scoreTilesCard,
-    }[activeTab]
+    }
+    const tabCard = (viewMode === 'summary' ? summaryCards : previewCards)[activeTab]
     // Tabs stay available while the report loads, so the skeleton follows the open tab
-    const showTabs = (loading || !showOverlay) && !error && viewMode !== 'summary'
+    const showTabs = (loading || !showOverlay) && !error
     return (
       <Box sx={{ px: 2, mt: 2, pb: showTabs ? `calc(${MOBILE_TAB_BAR_HEIGHT + 16}px + env(safe-area-inset-bottom))` : 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <MobileReportBar
@@ -566,14 +626,12 @@ const Home: React.FC = () => {
         />
         {showOverlay ? (
           <RightPanelOverlay loading={loading} hasData={hasReport} error={error} mobileTab={activeTab} />
-        ) : viewMode === 'summary' ? (
-          summaryView
         ) : (
           <Box key={activeTab} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} sx={{ minWidth: 0, ...tabMotionSx(tabDirection) }}>
             {tabCard}
           </Box>
         )}
-        {showTabs && <MobileTabBar value={activeTab} onChange={tab => goToTab(tab)} />}
+        {showTabs && <MobileTabBar value={activeTab} onChange={tab => goToTab(tab)} tabs={tabs} />}
         <MobileSettingsSheet open={sheetOpen} onOpen={() => setSheetOpen(true)} onClose={() => setSheetOpen(false)}>
           <SidebarPanel {...sidebarProps} />
         </MobileSettingsSheet>

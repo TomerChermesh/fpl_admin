@@ -8,11 +8,13 @@ import SectionCard from 'components/structure/SectionCard'
 interface Props {
   gaffer: GwSummaryTeam | null | undefined
   sheep: GwSummaryTeam | null | undefined
+  /** Rows only, no card: the phone Awards tab puts them in its own card */
+  bare?: boolean
 }
 
-const BenchWarmers: React.FC<Props> = ({ gaffer, sheep }) => (
-  <SectionCard title="Bench Watch">
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+const BenchWarmers: React.FC<Props> = ({ gaffer, sheep, bare = false }) => {
+  const rows = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: bare ? 0 : 1.5 }}>
       {gaffer ? (
         <CharacterRow
           icon={<GafferIcon size={40} />}
@@ -40,7 +42,8 @@ const BenchWarmers: React.FC<Props> = ({ gaffer, sheep }) => (
         </Typography>
       )}
     </Box>
-  </SectionCard>
-)
+  )
+  return bare ? rows : <SectionCard title="Bench Watch">{rows}</SectionCard>
+}
 
 export default BenchWarmers

@@ -2,7 +2,7 @@ import React from 'react'
 import { Box, Typography, useTheme } from '@mui/material'
 import type { GwSummary } from 'api/league'
 import SectionCard from 'components/structure/SectionCard'
-import { AccentTile } from 'components/structure/StatTile'
+import StatTile from 'components/structure/StatTile'
 import { Podium } from 'components/structure/GwPodium'
 import { colors } from 'constants/colors'
 import { smallLabelSx } from 'constants/theme'
@@ -32,9 +32,10 @@ const ExtremeTile: React.FC<{ label: string; value: number; accent: string; alig
   accent,
   align,
 }) => (
-  <AccentTile
-    accent={accent}
+  <StatTile
     sx={{
+      border: '1px solid',
+      borderColor: 'divider',
       px: 1.5,
       py: 0.75,
       display: 'flex',
@@ -47,8 +48,8 @@ const ExtremeTile: React.FC<{ label: string; value: number; accent: string; alig
     <Typography sx={{ ...smallLabelSx, fontSize: '0.78rem', color: accent }}>
       {label}
     </Typography>
-    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1.2rem', sm: '1.35rem' }, lineHeight: 1 }}>{value}</Typography>
-  </AccentTile>
+    <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: { xs: '1.2rem', sm: '1.35rem' }, lineHeight: 1, color: accent }}>{value}</Typography>
+  </StatTile>
 )
 
 const GwScoresCard: React.FC<Props> = ({ gameweek, summary }) => {

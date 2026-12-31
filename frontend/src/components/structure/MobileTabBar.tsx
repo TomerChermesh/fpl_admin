@@ -1,16 +1,32 @@
 import * as React from 'react'
 import { BottomNavigation, BottomNavigationAction, Paper, useTheme } from '@mui/material'
-import { CaptainIcon, ChipIcon, FPL_CAPTAIN_PURPLE, InterestIcon, TemplateIcon, TransferIcon, type AppIconProps } from 'components/structure/AppIcons'
+import { AwardIcon, CaptainIcon, ChipIcon, FPL_CAPTAIN_PURPLE, InterestIcon, PodiumIcon, TemplateIcon, TransferIcon, type AppIconProps } from 'components/structure/AppIcons'
 import { colors } from 'constants/colors'
 
 export type MobileTab = 'captains' | 'chips' | 'transfers' | 'template' | 'interest'
+/** Summary (finished gameweek) tabs */
+export type SummaryTab = 'captains' | 'scores' | 'awards' | 'template'
+export type AnyTab = MobileTab | SummaryTab
 
-export const MOBILE_TABS: { value: MobileTab; label: string; icon: React.FC<AppIconProps & { fill?: string }> }[] = [
+export interface TabDef<T extends string = AnyTab> {
+  value: T
+  label: string
+  icon: React.FC<AppIconProps & { fill?: string }>
+}
+
+export const MOBILE_TABS: TabDef<MobileTab>[] = [
   { value: 'captains', label: 'Captains', icon: CaptainIcon },
   { value: 'chips', label: 'Chips', icon: ChipIcon },
   { value: 'transfers', label: 'Transfers', icon: TransferIcon },
   { value: 'template', label: 'Template', icon: TemplateIcon },
   { value: 'interest', label: 'Interest', icon: InterestIcon },
+]
+
+export const SUMMARY_TABS: TabDef<SummaryTab>[] = [
+  { value: 'captains', label: 'Captains', icon: CaptainIcon },
+  { value: 'scores', label: 'Scores', icon: PodiumIcon },
+  { value: 'awards', label: 'Awards', icon: AwardIcon },
+  { value: 'template', label: 'Template', icon: TemplateIcon },
 ]
 
 export const MOBILE_TAB_BAR_HEIGHT = 52
@@ -31,11 +47,12 @@ const useFooterHeight = (): number => {
 }
 
 interface Props {
-  value: MobileTab
-  onChange: (tab: MobileTab) => void
+  value: AnyTab
+  onChange: (tab: AnyTab) => void
+  tabs?: TabDef[]
 }
 
-const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
+const MobileTabBar: React.FC<Props> = ({ value, onChange, tabs = MOBILE_TABS }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const footerHeight = useFooterHeight()
@@ -62,11 +79,11 @@ const MobileTabBar: React.FC<Props> = ({ value, onChange }) => {
       <BottomNavigation
         showLabels
         value={value}
-        onChange={(_, tab: MobileTab) => onChange(tab)}
+        onChange={(_, tab: AnyTab) => onChange(tab)}
         // Keep the five tabs together instead of spread edge to edge
-        sx={{ height: MOBILE_TAB_BAR_HEIGHT, bgcolor: 'background.paper', maxWidth: 330, mx: 'auto' }}
+        sx={{ height: MOBILE_TAB_BAR_HEIGHT, bgcolor: 'background.paper', maxWidth: tabs.length * 66, mx: 'auto' }}
       >
-        {MOBILE_TABS.map(({ value: tab, label, icon: Icon }) => (
+        {tabs.map(({ value: tab, label, icon: Icon }) => (
           <BottomNavigationAction
             key={tab}
             value={tab}
