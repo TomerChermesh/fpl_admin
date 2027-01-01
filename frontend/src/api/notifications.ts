@@ -11,8 +11,10 @@ export const getPushPublicKey = async (): Promise<string | null> => {
   }
 }
 
-export const savePushSubscription = async (subscription: PushSubscription): Promise<void> => {
-  await axios.post(`${BASE_API_URL}/notifications/subscribe`, subscription.toJSON())
+export type NotificationTopics = { deadline: boolean; results: boolean }
+
+export const savePushSubscription = async (subscription: PushSubscription, topics: NotificationTopics): Promise<void> => {
+  await axios.post(`${BASE_API_URL}/notifications/subscribe`, { ...subscription.toJSON(), topics })
 }
 
 export const removePushSubscription = async (endpoint: string): Promise<void> => {

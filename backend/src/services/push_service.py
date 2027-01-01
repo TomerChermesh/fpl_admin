@@ -1,4 +1,4 @@
-"""Web push for the deadline reminder: one notification per gameweek, one hour after its deadline."""
+"""Web push: a reminder an hour after each gameweek deadline, and one when the gameweek's games are all done."""
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -59,6 +59,29 @@ def due_gameweek(events: List[Dict[str, Any]], now: datetime) -> Optional[Dict[s
     return None
 
 
+def finished_gameweek(events: List[Dict[str, Any]], now: datetime) -> Optional[Dict[str, Any]]:
+    """
+    The gameweek whose "all games done" notification is due: the current gameweek, once FPL marks it
+    finished, and only until the next deadline (after that the news is stale).
+    """
+    current = next((e for e in events if e.get('is_current')), None)
+    if not current or not current.get('finished'):
+        return None
+    following = next((e for e in events if e.get('id') == int(current.get('id', 0)) + 1), None)
+    next_deadline = parse_deadline(following.get('deadline_time')) if following else None
+    if next_deadline is not None and now >= next_deadline:
+        return None
+    return current
+
+
+TOPICS = ('deadline', 'results')
+
+
+def _clean_topics(topics: Optional[Dict[str, Any]]) -> Dict[str, bool]:
+    topics = topics or {}
+    return {t: bool(topics.get(t, True)) for t in TOPICS}
+
+
 def save_subscription(subscription: Dict[str, Any], user_agent: str) -> None:
     collection = get_collection_if_available(SUBSCRIPTIONS)
     if collection is None:
@@ -67,7 +90,12 @@ def save_subscription(subscription: Dict[str, Any], user_agent: str) -> None:
     collection.update_one(
         {'endpoint': subscription['endpoint']},
         {
-            '$set': {'keys': subscription['keys'], 'user_agent': user_agent[:200], 'updated_at': now},
+            '$set': {
+                'keys': subscription['keys'],
+                'topics': _clean_topics(subscription.get('topics')),
+                'user_agent': user_agent[:200],
+                'updated_at': now,
+            },
             '$setOnInsert': {'created_at': now},
         },
         upsert=True,
@@ -81,7 +109,14 @@ def delete_subscription(endpoint: str) -> None:
     collection.delete_one({'endpoint': endpoint})
 
 
-def _message(gw: int) -> Dict[str, str]:
+def _message(topic: str, gw: int) -> Dict[str, str]:
+    if topic == 'results':
+        return {
+            'title': f'GW{gw} is done',
+            'body': "Every game is played. See how your league's captains, chips and transfers worked out.",
+            'url': '/home',
+            'tag': f'results-gw{gw}',
+        }
     return {
         'title': f'GW{gw} teams are locked',
         'body': "Your league's captains, chips and transfers are ready to see.",
@@ -91,7 +126,11 @@ def _message(gw: int) -> Dict[str, str]:
 
 
 def send_deadline_reminder(gw: int) -> Dict[str, int]:
-    """Sends the GW reminder to every subscriber once. Safe to call again: a GW already sent is skipped."""
+    return send_notification('deadline', gw)
+
+
+def send_notification(topic: str, gw: int) -> Dict[str, int]:
+    """Sends one topic's GW notification to its subscribers once. Safe to call again: one already sent is skipped."""
     from pywebpush import WebPushException, webpush
 
     subs = get_collection_if_available(SUBSCRIPTIONS)
@@ -101,16 +140,18 @@ def send_deadline_reminder(gw: int) -> Dict[str, int]:
 
     # Claim the GW first so two overlapping runs can't both send it
     claimed = dispatches.update_one(
-        {'gw': gw},
-        {'$setOnInsert': {'gw': gw, 'started_at': datetime.now(timezone.utc)}},
+        {'gw': gw, 'topic': topic},
+        {'$setOnInsert': {'gw': gw, 'topic': topic, 'started_at': datetime.now(timezone.utc)}},
         upsert=True,
     )
     if claimed.upserted_id is None:
         return {'sent': 0, 'removed': 0, 'failed': 0, 'skipped': 1}
 
-    payload = json.dumps(_message(gw))
+    payload = json.dumps(_message(topic, gw))
     sent = removed = failed = 0
-    for doc in subs.find({}, {'endpoint': 1, 'keys': 1}):
+    # Older subscriptions have no topics saved: they get everything
+    audience = {'$or': [{f'topics.{topic}': True}, {'topics': {'$exists': False}}]}
+    for doc in subs.find(audience, {'endpoint': 1, 'keys': 1}):
         try:
             webpush(
                 subscription_info={'endpoint': doc['endpoint'], 'keys': doc['keys']},
@@ -131,8 +172,8 @@ def send_deadline_reminder(gw: int) -> Dict[str, int]:
                 logger.warning(f'push failed ({status}): {e}')
 
     dispatches.update_one(
-        {'gw': gw},
+        {'gw': gw, 'topic': topic},
         {'$set': {'finished_at': datetime.now(timezone.utc), 'sent': sent, 'removed': removed, 'failed': failed}},
     )
-    logger.info(f'GW{gw} reminder: sent {sent}, removed {removed}, failed {failed}')
+    logger.info(f'GW{gw} {topic}: sent {sent}, removed {removed}, failed {failed}')
     return {'sent': sent, 'removed': removed, 'failed': failed, 'skipped': 0}

@@ -1,7 +1,10 @@
-name: Deadline notifications
+name: Gameweek notifications
 
-# Every 10 minutes, checks whether a gameweek deadline passed an hour ago.
-# Only then it wakes the backend, which sends the push reminder once per gameweek.
+# Every 10 minutes, checks the FPL API for something to send:
+#   deadline: a gameweek deadline passed an hour ago (window: 1 to 4 hours after it)
+#   results:  the current gameweek is finished (all games played), until the next deadline
+# Only then it wakes the backend, which sends each notification once per gameweek.
+# A cache entry per sent notification keeps later runs from waking Heroku again for it.
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -9,9 +12,10 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
-  group: deadline-notifications
+  group: gameweek-notifications
   cancel-in-progress: false
 
 jobs:
@@ -22,48 +26,64 @@ jobs:
       BACKEND_URL: ${{ vars.BACKEND_URL || 'https://fpl-captain-web-app-989cc33eb2df.herokuapp.com' }}
       NOTIFY_CRON_SECRET: ${{ secrets.NOTIFY_CRON_SECRET }}
     steps:
-      - name: Check whether a reminder is due
+      - name: Check what is due
         id: due
         run: |
           if [ -z "$NOTIFY_CRON_SECRET" ]; then
             echo "NOTIFY_CRON_SECRET is not set; skipping."
-            echo "due=no" >> "$GITHUB_OUTPUT"
+            echo "key=none" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Same window as the backend: from 1 to 4 hours after a deadline.
-          # If the FPL API can't be reached from here, let the backend decide.
-          if curl -fsS --max-time 20 -A 'fpl-admin-cron' https://fantasy.premierleague.com/api/bootstrap-static/ -o bootstrap.json; then
-            due=$(python3 - <<'PY'
+          if ! curl -fsS --max-time 20 -A 'fpl-admin-cron' https://fantasy.premierleague.com/api/bootstrap-static/ -o bootstrap.json; then
+            echo "FPL API unreachable; asking the backend"
+            echo "key=unknown-$(date -u +%Y%m%d%H)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          key=$(python3 - <<'PY'
           import json
           from datetime import datetime, timedelta, timezone
           now = datetime.now(timezone.utc)
-          for e in json.load(open('bootstrap.json')).get('events', []):
+          events = json.load(open('bootstrap.json')).get('events', [])
+          parse = lambda d: datetime.fromisoformat(d.replace('Z', '+00:00'))
+          due = []
+          for e in events:
               d = e.get('deadline_time')
-              if not d:
-                  continue
-              send_at = datetime.fromisoformat(d.replace('Z', '+00:00')) + timedelta(hours=1)
-              if send_at <= now < send_at + timedelta(hours=3):
-                  print(f"GW{e['id']}")
+              if d and parse(d) + timedelta(hours=1) <= now < parse(d) + timedelta(hours=4):
+                  due.append(f"deadline-gw{e['id']}")
                   break
+          cur = next((e for e in events if e.get('is_current')), None)
+          if cur and cur.get('finished'):
+              nxt = next((e for e in events if e.get('id') == cur['id'] + 1), None)
+              if not nxt or not nxt.get('deadline_time') or now < parse(nxt['deadline_time']):
+                  due.append(f"results-gw{cur['id']}")
+          print('+'.join(due) or 'none')
           PY
-            )
-            if [ -n "$due" ]; then
-              echo "Reminder due for $due"
-              echo "due=yes" >> "$GITHUB_OUTPUT"
-            else
-              echo "No reminder due"
-              echo "due=no" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            echo "FPL API unreachable; asking the backend"
-            echo "due=yes" >> "$GITHUB_OUTPUT"
-          fi
+          )
+          echo "Due: $key"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
 
-      - name: Send the reminder
-        if: steps.due.outputs.due == 'yes'
+      - name: Skip what was already sent
+        id: sent
+        if: steps.due.outputs.key != 'none'
+        uses: actions/cache/restore@v4
+        with:
+          path: sent.txt
+          key: notified-${{ steps.due.outputs.key }}
+          lookup-only: true
+
+      - name: Send
+        id: send
+        if: steps.due.outputs.key != 'none' && steps.sent.outputs.cache-hit != 'true'
         run: |
           # Heroku may be asleep; give it time to wake up
           curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 \
             -X POST "$BACKEND_URL/notifications/dispatch" \
-            -H "X-Cron-Secret: $NOTIFY_CRON_SECRET"
+            -H "X-Cron-Secret: $NOTIFY_CRON_SECRET" | tee sent.txt
           echo
+
+      - name: Remember it was sent
+        if: steps.send.outcome == 'success' && !startsWith(steps.due.outputs.key, 'unknown')
+        uses: actions/cache/save@v4
+        with:
+          path: sent.txt
+          key: notified-${{ steps.due.outputs.key }}

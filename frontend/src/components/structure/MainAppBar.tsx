@@ -2,7 +2,6 @@ import { styled, Toolbar, Typography, useTheme, useMediaQuery, Box } from '@mui/
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar'
 import { Logo } from 'components/structure/Logo'
 import ThemeSwitch from 'components/structure/ThemeSwitch'
-import NotificationBell from 'components/structure/NotificationBell'
 import { colors } from 'constants/colors'
 import { DARK_THEME, LIGHT_THEME, cardBorder } from 'constants/theme'
 import { PAGE_MAX_WIDTH } from 'constants/layout'
@@ -126,7 +125,6 @@ const MainAppBar: React.FC<mainAppBarProps> = ({setTheme}) => {
                             {helloUsername}
                         </Typography>
                         )}
-                        <NotificationBell />
                         <ThemeSwitch 
                             sx={{
                                 m: { xs: 0.5, sm: 1 },

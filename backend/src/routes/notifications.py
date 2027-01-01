@@ -1,7 +1,7 @@
 import hmac
 import os
 from datetime import datetime, timezone
-from typing import Dict
+from typing import Dict, Optional
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel
@@ -19,9 +19,15 @@ class SubscriptionKeys(BaseModel):
     auth: str
 
 
+class Topics(BaseModel):
+    deadline: bool = True
+    results: bool = True
+
+
 class SubscriptionIn(BaseModel):
     endpoint: str
     keys: SubscriptionKeys
+    topics: Optional[Topics] = None
 
 
 class UnsubscribeIn(BaseModel):
@@ -65,8 +71,9 @@ def unsubscribe(body: UnsubscribeIn) -> Dict[str, bool]:
 @router.post('/dispatch')
 def dispatch(x_cron_secret: str = Header(default='')) -> Dict[str, object]:
     """
-    Called on a schedule (GitHub Actions). Sends the reminder for the gameweek whose deadline
-    passed an hour ago, once per gameweek. Does nothing at any other time.
+    Called on a schedule (GitHub Actions). Sends, once per gameweek each: the reminder an hour after
+    the deadline, and the "all games done" notification once FPL marks the gameweek finished.
+    Does nothing at any other time.
     """
     secret = (os.getenv('NOTIFY_CRON_SECRET') or '').strip()
     if not secret or not hmac.compare_digest(x_cron_secret, secret):
@@ -74,11 +81,15 @@ def dispatch(x_cron_secret: str = Header(default='')) -> Dict[str, object]:
     _require_configured()
 
     events = FPLService.get_instance().get_bootstrap_static().get('events', [])
-    event = push_service.due_gameweek(events, datetime.now(timezone.utc))
-    if event is None:
-        return {'due': None}
+    now = datetime.now(timezone.utc)
+    out: Dict[str, object] = {}
     try:
-        result = push_service.send_deadline_reminder(int(event['id']))
+        deadline_event = push_service.due_gameweek(events, now)
+        if deadline_event is not None:
+            out['deadline'] = {'gw': deadline_event['id'], **push_service.send_notification('deadline', int(deadline_event['id']))}
+        finished_event = push_service.finished_gameweek(events, now)
+        if finished_event is not None:
+            out['results'] = {'gw': finished_event['id'], **push_service.send_notification('results', int(finished_event['id']))}
     except RuntimeError:
         raise HTTPException(status_code=503, detail='mongo_unavailable')
-    return {'due': event['id'], **result}
+    return out or {'due': None}

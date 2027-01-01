@@ -12,6 +12,8 @@ import BuyMeCoffeeButton from './BuyMeCoffeeButton'
 import InstallAppButton from './InstallAppButton'
 import FeedbackButton from './FeedbackButton'
 import CountUp from 'components/structure/CountUp'
+import NotificationsDialog from './NotificationsDialog'
+import { useGameweekNotifications } from 'utils/useGameweekNotifications'
 import {
   ClearDataIcon,
   FeedbackIcon,
@@ -19,6 +21,7 @@ import {
   InstallIcon,
   LeagueIcon,
   LeaveOutPlayersIcon,
+  NotificationsIcon,
   LeaveOutTeamsIcon,
   PreviewIcon,
   ShareImageIcon,
@@ -272,6 +275,14 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   const [leagueAnchor, setLeagueAnchor] = React.useState<HTMLElement | null>(null)
   const [gwAnchor, setGwAnchor] = React.useState<HTMLElement | null>(null)
   const [leaveOut, setLeaveOut] = React.useState<'teams' | 'players' | null>(null)
+  const notifications = useGameweekNotifications()
+  const [notifyOpen, setNotifyOpen] = React.useState(false)
+  const notifyValue =
+    notifications.support === 'needs-install'
+      ? 'Add to Home Screen first'
+      : notifications.support === 'unsupported'
+        ? 'Not available in this browser'
+        : [notifications.topics.deadline && 'Teams locked', notifications.topics.results && 'Gameweek done'].filter(Boolean).join(' · ') || 'Off'
   // Keeps the dialog's content while it fades out
   const [leaveOutKind, setLeaveOutKind] = React.useState<'teams' | 'players'>('teams')
   React.useEffect(() => {
@@ -371,9 +382,17 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           index={4}
           onClick={() => setLeaveOut('players')}
         />
+        <SettingRow
+          icon={NotificationsIcon}
+          label='Notifications'
+          value={notifyValue}
+          index={5}
+          onClick={() => setNotifyOpen(true)}
+          ariaLabel={`Notifications: ${notifyValue}. Change`}
+        />
       </Box>
 
-      <Box sx={{ mt: 2, ...riseSx(800, still) }}>
+      <Box sx={{ mt: 2, ...riseSx(900, still) }}>
         <ButtonBase
           onClick={() => onCalculate(insightType)}
           disabled={loading}
@@ -492,6 +511,8 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+
+      <NotificationsDialog open={notifyOpen} onClose={() => setNotifyOpen(false)} {...notifications} />
     </Box>
   )
 }
