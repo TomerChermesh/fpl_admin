@@ -221,7 +221,8 @@ const ActionTile: React.FC<{ icon: React.FC<AppIconProps>; label: string; onClic
       onClick={onClick}
       disabled={disabled}
       sx={{
-        flex: '1 1 0',
+        // Always a third of the row, so one or two tiles keep the same size as three
+        flex: '0 1 calc((100% - 16px) / 3)',
         minWidth: 0,
         flexDirection: 'column',
         gap: 0.75,
@@ -271,6 +272,11 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
   const [leagueAnchor, setLeagueAnchor] = React.useState<HTMLElement | null>(null)
   const [gwAnchor, setGwAnchor] = React.useState<HTMLElement | null>(null)
   const [leaveOut, setLeaveOut] = React.useState<'teams' | 'players' | null>(null)
+  // Keeps the dialog's content while it fades out
+  const [leaveOutKind, setLeaveOutKind] = React.useState<'teams' | 'players'>('teams')
+  React.useEffect(() => {
+    if (leaveOut) setLeaveOutKind(leaveOut)
+  }, [leaveOut])
 
   const hero = userTeamData ? (
     <Box sx={{ color: '#fff', textShadow, mb: 2, ...riseSx(0, still) }}>
@@ -401,7 +407,7 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
         </ButtonBase>
       </Box>
 
-      <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mt: 2 }}>
         {createReportImage !== undefined ? (
           <ShareReportButton
             createImage={createReportImage}
@@ -467,14 +473,14 @@ const SidebarPanel: React.FC<SidebarPanelProps> = ({
       </Menu>
 
       <Dialog open={leaveOut !== null} onClose={() => setLeaveOut(null)} fullWidth maxWidth='xs'>
-        <DialogTitle sx={{ fontFamily: 'PremierLeagueBold', pb: 0.5 }}>{leaveOut === 'teams' ? 'Leave out teams' : 'Leave out players'}</DialogTitle>
+        <DialogTitle sx={{ fontFamily: 'PremierLeagueBold', pb: 0.5 }}>{leaveOutKind === 'teams' ? 'Leave out teams' : 'Leave out players'}</DialogTitle>
         <DialogContent>
           <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.85rem', color: 'text.secondary', mb: 1.5 }}>
-            {leaveOut === 'teams'
+            {leaveOutKind === 'teams'
               ? 'Players from these Premier League clubs count as not playing: their captaincy passes to the vice-captain and the bench fills in.'
               : 'These players count as not playing: their captaincy passes to the vice-captain and the bench fills in.'}
           </Typography>
-          {leaveOut === 'teams' ? (
+          {leaveOutKind === 'teams' ? (
             <ExcludeTeamsAutocomplete id='leave-out-teams' excludedTeams={excludedTeams} setExcludedTeams={setExcludedTeams} isMobile={isMobile} />
           ) : (
             <ExcludePlayersAutocomplete id='leave-out-players' excludedPlayers={excludedPlayers} setExcludedPlayers={setExcludedPlayers} isMobile={isMobile} />
