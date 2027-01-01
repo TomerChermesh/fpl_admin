@@ -49,15 +49,16 @@ const TemplateBroadcast: React.FC<Props> = ({
         borderRadius: '18px',
         background: GLASS,
         border: '1px solid rgba(255,255,255,0.14)',
-        px: wide ? 1.5 : 0.75,
-        pt: wide ? 2 : 1.5,
-        pb: wide ? 1 : 0.5,
+        // Keep everything clear of the pitch's outer line
+        px: wide ? 2 : 1.25,
+        pt: wide ? 2.25 : 1.75,
+        pb: wide ? 1.25 : 0.75,
       }}
     >
       <PitchLines />
       {showGwPoints && templateGwPoints != null ? (
       // On the right under the similarity, beside the goalkeeper, so the XI keeps the whole screen
-      <Box sx={{ position: 'absolute', top: 12, right: 14, zIndex: 1, maxWidth: '36%', textAlign: 'right', textShadow }}>
+      <Box sx={{ position: 'absolute', top: wide ? 26 : 20, right: wide ? 32 : 26, zIndex: 1, maxWidth: '34%', textAlign: 'right', textShadow }}>
           <Box>
             <Typography sx={{ ...captionSx, fontSize: '0.64rem' }}>Template XI pts</Typography>
             <Typography
