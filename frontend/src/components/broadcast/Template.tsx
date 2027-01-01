@@ -36,21 +36,12 @@ const TemplateBroadcast: React.FC<Props> = ({
     if (et >= 1 && et <= 4) rows[et].push(r)
   }
   const similarity = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : null
-  const shirt = wide ? 54 : 48
+  const shirt = wide ? 56 : showGwPoints ? 48 : 52
   let k = 0
 
   return (
     <Box sx={{ color: '#fff' }}>
-      <Box sx={{ display: 'flex', gap: wide ? 4 : 2.5, mb: wide ? 2 : 1.5, textShadow }}>
-        {similarity != null ? (
-          <Box>
-            <Typography sx={captionSx}>Similarity</Typography>
-            <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '3.2rem' : '2.6rem', lineHeight: 1 }}>
-              <CountUp value={similarity} decimal />
-              <Box component="span" sx={{ fontSize: '0.45em' }}>%</Box>
-            </Typography>
-          </Box>
-        ) : null}
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: wide ? 4 : 2.5, mb: wide ? 2 : 1.5, textShadow }}>
         {showGwPoints && templateGwPoints != null ? (
           <Box>
             <Typography sx={captionSx}>Template XI points</Typography>
@@ -69,9 +60,18 @@ const TemplateBroadcast: React.FC<Props> = ({
             </Typography>
           </Box>
         ) : null}
+        {similarity != null ? (
+          <Box sx={{ ml: 'auto', textAlign: 'right' }}>
+            <Typography sx={captionSx}>Similarity</Typography>
+            <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '3.2rem' : '2.6rem', lineHeight: 1 }}>
+              <CountUp value={similarity} decimal />
+              <Box component="span" sx={{ fontSize: '0.45em' }}>%</Box>
+            </Typography>
+          </Box>
+        ) : null}
       </Box>
       {[1, 2, 3, 4].map((et) => (
-        <Box key={et} sx={{ display: 'flex', justifyContent: 'center', gap: wide ? 1.5 : 0.75, mb: wide ? 1.25 : 1 }}>
+        <Box key={et} sx={{ display: 'flex', justifyContent: 'space-evenly', mb: wide ? 1.25 : 1 }}>
           {rows[et].map((r) => {
             const cnt = r.starts_league_count ?? 0
             const pct = typeof r.starts_league_pct === 'number' ? r.starts_league_pct : totalTeams ? (cnt / totalTeams) * 100 : 0
@@ -81,7 +81,7 @@ const TemplateBroadcast: React.FC<Props> = ({
               <Box
                 key={r.player?.id}
                 className="template-player"
-                sx={{ width: wide ? 112 : 84, minWidth: 0, textAlign: 'center', ...riseSx(delay, still) }}
+                sx={{ flex: '0 1 25%', maxWidth: wide ? 124 : 'none', minWidth: 0, px: 0.25, textAlign: 'center', ...riseSx(delay, still) }}
               >
                 <Box sx={{ position: 'relative', display: 'inline-block', filter: 'drop-shadow(0 6px 10px rgba(0,40,46,.35))' }}>
                   <Shirt team={r.player?.team ?? 0} size={shirt} goalkeeper={et === 1} />

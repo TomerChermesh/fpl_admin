@@ -8,7 +8,8 @@ import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
 import { riseSx } from 'components/broadcast/motion'
 
 const ORDER: ChipType[] = ['freehit', 'bboost', '3xc', 'wildcard']
-const FILL: Record<ChipType, string> = { freehit: '#31afb4', bboost: '#0e4d56', '3xc': '#37003C', wildcard: '#1f7d82' }
+// Dark liquids so the light chip icons always stand out against them
+const FILL: Record<ChipType, string> = { freehit: '#123f7a', bboost: '#0e4d56', '3xc': '#37003C', wildcard: '#5b1f58' }
 const HEX = 'M13 2.5l9 5.2v10.6l-9 5.2-9-5.2V7.7z'
 
 interface Props {
@@ -51,7 +52,9 @@ const ChipsBroadcast: React.FC<Props> = ({ chips, totalTeams, wide = false }) =>
                 {/* The liquid: how often this chip was played, against the most played one */}
                 <rect x="0" y={26 - 21 * level} width="26" height="26" fill={FILL[t]} clipPath={`url(#${clip})`} />
                 <path d={HEX} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="0.7" />
-                <image href={CHIP_ICON[t]} x="7" y="7" width="12" height="12" />
+                {/* A dark disc under the icon keeps it readable whatever the liquid level */}
+                <circle cx="13" cy="13" r="7.2" fill="rgba(0,30,36,0.55)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.4" />
+                <image href={CHIP_ICON[t]} x="7.5" y="7.5" width="11" height="11" />
               </Box>
               <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: '1.75rem', lineHeight: 1, textShadow }}>
                 <CountUp value={n} />

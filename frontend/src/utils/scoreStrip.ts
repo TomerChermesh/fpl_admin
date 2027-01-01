@@ -1,25 +1,21 @@
-export interface StripDot {
-  score: number
-  /** 0 = worst score, 1 = best score */
-  t: number
-  /** Stack level among teams on the same score */
-  level: number
-}
-
-/** Dot-plot layout for the GW scores strip: one dot per team, equal scores stacked. */
-export const scoreStrip = (scores: number[], worst: number, best: number) => {
-  const span = best - worst || 1
-  const pos = (value: number) => Math.min(1, Math.max(0, (value - worst) / span))
-  const counts = new Map<number, number>()
-  scores.forEach((s) => counts.set(s, (counts.get(s) ?? 0) + 1))
-  const dots: StripDot[] = Array.from(counts).flatMap(([score, count]) =>
-    Array.from({ length: count }, (_, level) => ({ score, t: pos(score), level })),
-  )
-  const maxStack = Math.max(1, ...Array.from(counts.values()))
-  return { dots, maxStack, pos }
-}
-
-export const scoreHue = (t: number) => `hsl(${Math.round(t * 120)}, 60%, 45%)`
-
 /** Keeps a centred label inside the strip near either edge. */
 export const labelShift = (t: number) => (t < 0.12 ? '0%' : t > 0.88 ? '-100%' : '-50%')
+
+export interface ScoreBucket {
+  /** Lowest score in the bucket, e.g. 60 for 60–69 */
+  from: number
+  count: number
+}
+
+/** Teams per 10-point band, from the lowest band to the highest, empty bands included. */
+export const scoreBuckets = (scores: number[], size = 10): ScoreBucket[] => {
+  if (!scores.length) return []
+  const lo = Math.floor(Math.min(...scores) / size) * size
+  const hi = Math.floor(Math.max(...scores) / size) * size
+  const buckets: ScoreBucket[] = []
+  for (let from = lo; from <= hi; from += size) buckets.push({ from, count: 0 })
+  scores.forEach((s) => {
+    buckets[Math.floor((Math.floor(s / size) * size - lo) / size)].count += 1
+  })
+  return buckets
+}

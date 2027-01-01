@@ -14,6 +14,8 @@ interface Props {
   value: React.ReactNode
   valueColor?: string
   valueSub?: React.ReactNode
+  /** Put valueSub beside the number instead of under it */
+  valueSubInline?: boolean
   /** 0–1: a soft fill behind the strip showing the share */
   fill?: number
   background?: string
@@ -33,6 +35,7 @@ const Strip: React.FC<Props> = ({
   value,
   valueColor = '#fff',
   valueSub,
+  valueSubInline = false,
   fill,
   background = GLASS,
   index = 0,
@@ -55,12 +58,12 @@ const Strip: React.FC<Props> = ({
           position: 'relative',
           display: 'flex',
           alignItems: 'center',
-          gap: 1.25,
+          gap: 1.5,
           width: '100%',
-          minHeight: 44,
-          py: 0.6,
-          pl: 1,
-          pr: 1.5,
+          minHeight: 46,
+          py: 0.75,
+          pl: 1.25,
+          pr: 2,
           border: 0,
           background: 'transparent',
           color: 'inherit',
@@ -103,12 +106,28 @@ const Strip: React.FC<Props> = ({
             </Typography>
           ) : null}
         </Box>
-        <Box sx={{ position: 'relative', textAlign: 'right', flexShrink: 0 }}>
+        <Box
+          sx={{
+            position: 'relative',
+            flexShrink: 0,
+            textAlign: 'right',
+            ...(valueSubInline ? { display: 'flex', alignItems: 'baseline', gap: 0.75 } : {}),
+          }}
+        >
           <Typography component="div" sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: '1.3rem', lineHeight: 1, color: valueColor }}>
             {value}
           </Typography>
           {valueSub ? (
-            <Typography component="div" sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.7rem', opacity: 0.78, mt: 0.25 }}>
+            <Typography
+              component="div"
+              sx={{
+                fontFamily: valueSubInline ? 'PremierLeagueBold' : 'PremierLeagueRegular',
+                fontSize: valueSubInline ? '0.8rem' : '0.7rem',
+                opacity: 0.78,
+                mt: valueSubInline ? 0 : 0.25,
+                minWidth: valueSubInline ? '3.2em' : undefined,
+              }}
+            >
               {valueSub}
             </Typography>
           ) : null}

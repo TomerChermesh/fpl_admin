@@ -4,10 +4,9 @@ import type { InterestScore } from 'api/league'
 import { VERDICT_CONFIG } from 'constants/interest'
 import { CaptainIcon, ChipIcon, DifferentialIcon, TransferIcon } from 'components/structure/AppIcons'
 import SectionCard from 'components/structure/SectionCard'
-import Hero from 'components/broadcast/Hero'
 import Strip from 'components/broadcast/Strip'
 import CountUp from 'components/structure/CountUp'
-import { GLASS, captionSx } from 'components/broadcast/tokens'
+import { GLASS, captionSx, textShadow } from 'components/broadcast/tokens'
 
 interface Props {
   interest: InterestScore | null
@@ -54,24 +53,45 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, wide = false, s
   const summary = (
     <Box sx={{ borderRadius: '14px', background: GLASS, color: '#fff', px: 1.75, py: 1.25, borderLeft: `3px solid ${tone}` }}>
       <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.88rem', lineHeight: 1.55 }}>{interest.summary}</Typography>
+      {interest.summary_source === 'ai' ? (
+        <Typography sx={{ fontFamily: 'PremierLeagueRegular', fontSize: '0.68rem', opacity: 0.65, mt: 0.75, textAlign: 'right' }}>
+          Written by ChatGPT
+        </Typography>
+      ) : null}
     </Box>
   )
 
   const body = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: wide ? 2 : 1.5 }}>
-      <Hero
-        size={wide ? 'lg' : 'sm'}
-        visual={
-          <Box sx={{ width: wide ? 96 : 84, height: wide ? 96 : 84, borderRadius: '50%', background: GLASS, display: 'flex', alignItems: 'center', justifyContent: 'center', color: tone }}>
-            <cfg.Icon size={wide ? 52 : 46} />
-          </Box>
-        }
-        caption="Interest score"
-        title={cfg.label}
-        big={<CountUp value={interest.total_interest_score} />}
-        bigColor={tone}
-        sub="How eventful the gameweek is, out of 100"
-      />
+      {/* Verdict on the left, the score itself on the right */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: wide ? 2.25 : 1.5, color: '#fff' }}>
+        <Box
+          sx={{
+            flexShrink: 0,
+            width: wide ? 96 : 76,
+            height: wide ? 96 : 76,
+            borderRadius: '50%',
+            background: GLASS,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: tone,
+            filter: 'drop-shadow(0 10px 18px rgba(0,40,46,.35))',
+          }}
+        >
+          <cfg.Icon size={wide ? 52 : 42} />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0, textShadow }}>
+          <Typography sx={captionSx}>Interest score</Typography>
+          <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '2.1rem' : '1.6rem', lineHeight: 1.05 }}>{cfg.label}</Typography>
+          <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.78rem', opacity: 0.85, mt: 0.25, lineHeight: 1.3 }}>
+            How eventful the gameweek is, out of 100
+          </Typography>
+        </Box>
+        <Typography sx={{ flexShrink: 0, fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '4.6rem' : '4rem', lineHeight: 0.95, color: tone, textShadow }}>
+          <CountUp value={interest.total_interest_score} />
+        </Typography>
+      </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: wide ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', gap: 0.75 }}>
         {metrics.map((m, i) => (
           <Strip
@@ -96,10 +116,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, wide = false, s
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <SectionCard title="Interest Score">{body}</SectionCard>
-        <Box>
-          <Typography sx={{ ...captionSx, mb: 0.75 }}>Summary</Typography>
-          {summary}
-        </Box>
+        <SectionCard title="Summary">{summary}</SectionCard>
       </Box>
     )
   }

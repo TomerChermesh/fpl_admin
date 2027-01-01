@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Box, Typography } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
+import { GLASS_STRONG, MINT } from 'components/broadcast/tokens'
 
 interface Props {
   title: React.ReactNode
@@ -19,17 +20,27 @@ const SectionCard: React.FC<Props> = ({ title, action, subtitle, children, sx })
     component="section"
     sx={[{ width: '100%', minWidth: 0, boxSizing: 'border-box', color: '#fff' }, ...(Array.isArray(sx) ? sx : [sx])]}
   >
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.5 }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.75 }}>
       <Box sx={{ minWidth: 0 }}>
+        {/* The section name as a TV caption tag: same glass as the strips, a mint edge */}
         <Typography
           variant="h6"
           component="h2"
           sx={{
-            fontFamily: 'PremierLeagueBold',
-            fontSize: { xs: '1.05rem', sm: '1.2rem' },
+            display: 'inline-flex',
+            alignItems: 'center',
+            fontFamily: 'PremierLeagueHeavy',
+            fontSize: { xs: '0.82rem', sm: '0.9rem' },
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
             lineHeight: 1.2,
             color: '#fff',
-            textShadow: '0 2px 10px rgba(0,40,46,0.35)',
+            backgroundColor: GLASS_STRONG,
+            borderLeft: `4px solid ${MINT}`,
+            borderRadius: '4px 10px 10px 4px',
+            px: 1.25,
+            py: 0.6,
+            boxShadow: '0 6px 16px rgba(0,40,46,0.25)',
           }}
         >
           {title}

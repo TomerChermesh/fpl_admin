@@ -1,17 +1,15 @@
 import React from 'react'
-import { Box, Typography, useTheme } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { keyframes } from '@mui/material/styles'
 import type { GwSummary } from 'api/league'
 import SectionCard from 'components/structure/SectionCard'
 import CountUp from 'components/structure/CountUp'
 import Strip from 'components/broadcast/Strip'
-import { DOWN, GLASS, UP, captionSx, textShadow } from 'components/broadcast/tokens'
-import StatTile from 'components/structure/StatTile'
+import { AMBER, DOWN, GLASS, UP, captionSx, textShadow } from 'components/broadcast/tokens'
 import { Podium } from 'components/structure/GwPodium'
-import { colors } from 'constants/colors'
 import { smallLabelSx } from 'constants/theme'
 import { formatDecimal } from 'utils/numbers'
-import { labelShift, scoreHue, scoreStrip } from 'utils/scoreStrip'
+import { labelShift, scoreBuckets } from 'utils/scoreStrip'
 
 interface Props {
   gameweek: string
@@ -20,15 +18,12 @@ interface Props {
   split?: boolean
 }
 
-const DOT = 9
-const STEP = DOT + 2
+const BAR_H = 92
 
 const markerLabelSx = { ...smallLabelSx, whiteSpace: 'nowrap', lineHeight: 1, color: '#fff' } as const
-const labelSx = { ...smallLabelSx, fontSize: '0.8rem', color: 'text.secondary' } as const
 
-const pop = keyframes`from { opacity: 0; transform: translateX(-50%) scale(0); } to { opacity: 1; transform: translateX(-50%) scale(1); }`
+const grow = keyframes`from { transform: scaleY(0); } to { transform: scaleY(1); }`
 const fade = keyframes`from { opacity: 0; } to { opacity: 1; }`
-const draw = keyframes`from { transform: scaleX(0); } to { transform: scaleX(1); }`
 const motion = (name: unknown, delay: number, duration = 0.45) => ({
   '@media (prefers-reduced-motion: no-preference)': {
     animation: `${name} ${duration}s cubic-bezier(.2,.8,.2,1) ${delay}ms both`,
@@ -36,11 +31,7 @@ const motion = (name: unknown, delay: number, duration = 0.45) => ({
 })
 
 const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => {
-  const isDark = useTheme().palette.mode === 'dark'
   const scores = summary.scores ?? []
-  const { dots, maxStack, pos } = scoreStrip(scores, summary.worst, summary.best)
-  const avgT = pos(summary.avg)
-  const medianT = pos(summary.median)
   const leader = summary.leaders[0]
 
   // Hero: the league average runs up; lowest and highest as two strips with their teams
@@ -62,88 +53,61 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
     </>
   )
 
-  // Every team as a dot on the lowest→highest line; dots pop in from left to right
+  // Teams per 10-point band as TV-style bars, with the league average marked across them
+  const buckets = scoreBuckets(scores)
+  const most = Math.max(1, ...buckets.map((x) => x.count))
+  const lo = buckets[0]?.from ?? 0
+  const span = buckets.length * 10 || 1
+  const avgX = Math.min(1, Math.max(0, (summary.avg - lo) / span))
+  const bandTone = (i: number) => {
+    const t = buckets.length > 1 ? i / (buckets.length - 1) : 0.5
+    return t < 0.34 ? DOWN : t < 0.67 ? AMBER : UP
+  }
   const spread =
-    scores.length > 1 ? (
-      <Box sx={{ mt: 1.5, px: `${DOT / 2 + 12}px`, pt: 1.25, pb: 0.5, borderRadius: '14px', background: GLASS, color: '#fff' }}>
-        <Typography sx={captionSx}>Every team's score</Typography>
-        <Box sx={{ position: 'relative', height: maxStack * STEP, mt: 3.5 }}>
-          {dots.map((d, i) => (
-            <Box
-              key={`${d.score}-${d.level}`}
-              title={`${d.score} pts`}
-              sx={{
-                position: 'absolute',
-                left: `${d.t * 100}%`,
-                bottom: d.level * STEP,
-                width: DOT,
-                height: DOT,
-                borderRadius: '50%',
-                transform: 'translateX(-50%)',
-                backgroundColor: scoreHue(d.t),
-                boxShadow: '0 0 0 1.5px rgba(0,40,46,0.6)',
-                ...motion(pop, 200 + Math.round(d.t * 600) + d.level * 40, 0.35),
-              }}
-            />
-          ))}
+    buckets.length > 1 ? (
+      <Box sx={{ mt: 1.5, px: 1.75, pt: 1.25, pb: 1, borderRadius: '14px', background: GLASS, color: '#fff' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <Typography sx={captionSx}>Every team's score</Typography>
+          <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.72rem', opacity: 0.75 }}>teams per 10 pts</Typography>
+        </Box>
+        <Box sx={{ position: 'relative', mt: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '6px', height: BAR_H }}>
+            {buckets.map((x, i) => (
+              <Box key={x.from} sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+                {x.count ? (
+                  <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.75rem', lineHeight: 1, mb: 0.5, ...motion(fade, 350 + i * 70) }}>
+                    {x.count}
+                  </Typography>
+                ) : null}
+                <Box
+                  sx={{
+                    width: '100%',
+                    height: x.count ? `${(x.count / most) * (BAR_H - 18)}px` : 3,
+                    borderRadius: '6px 6px 2px 2px',
+                    backgroundColor: x.count ? bandTone(i) : 'rgba(255,255,255,0.18)',
+                    transformOrigin: 'bottom',
+                    ...motion(grow, 150 + i * 70, 0.5),
+                  }}
+                />
+              </Box>
+            ))}
+          </Box>
           <Box
-            sx={{
-              position: 'absolute',
-              left: `${avgT * 100}%`,
-              top: -6,
-              bottom: -8,
-              borderLeft: '2px dashed',
-              borderColor: '#fff',
-              opacity: 0.7,
-              ...motion(fade, 900),
-            }}
+            aria-hidden
+            sx={{ position: 'absolute', left: `${avgX * 100}%`, top: -8, bottom: 0, borderLeft: '2px dashed #fff', opacity: 0.85, ...motion(fade, 900) }}
           />
           <Typography
-            sx={{
-              ...markerLabelSx,
-              position: 'absolute',
-              left: `${avgT * 100}%`,
-              top: -20,
-              transform: `translateX(${labelShift(avgT)})`,
-              ...motion(fade, 900),
-            }}
+            sx={{ ...markerLabelSx, position: 'absolute', left: `${avgX * 100}%`, top: -22, transform: `translateX(${labelShift(avgX)})`, ...motion(fade, 900) }}
           >
             Avg {formatDecimal(summary.avg)}
           </Typography>
         </Box>
-        <Box
-          sx={{
-            position: 'relative',
-            height: 6,
-            mt: 1,
-            borderRadius: 999,
-            background: `linear-gradient(90deg, ${scoreHue(0)} 0%, ${scoreHue(0.5)} 50%, ${scoreHue(1)} 100%)`,
-            opacity: 0.85,
-            transformOrigin: 'left',
-            ...motion(draw, 0, 0.7),
-          }}
-        >
-          <Box
-            sx={{
-              position: 'absolute',
-              left: `${medianT * 100}%`,
-              top: '50%',
-              width: 12,
-              height: 12,
-              borderRadius: '50%',
-              transform: 'translate(-50%, -50%)',
-              backgroundColor: '#00333A',
-              border: '2.5px solid',
-              borderColor: '#fff',
-            }}
-          />
-        </Box>
-        <Box sx={{ position: 'relative', height: 18 }}>
-          <Typography
-            sx={{ ...markerLabelSx, position: 'absolute', left: `${medianT * 100}%`, top: 8, transform: `translateX(${labelShift(medianT)})` }}
-          >
-            Median
-          </Typography>
+        <Box sx={{ display: 'flex', gap: '6px', mt: 0.5, borderTop: '1px solid rgba(255,255,255,0.35)', pt: 0.5 }}>
+          {buckets.map((x) => (
+            <Typography key={x.from} sx={{ flex: 1, minWidth: 0, textAlign: 'center', fontFamily: 'PremierLeagueBold', fontSize: '0.66rem', opacity: 0.8 }}>
+              {x.from}
+            </Typography>
+          ))}
         </Box>
       </Box>
     ) : null
