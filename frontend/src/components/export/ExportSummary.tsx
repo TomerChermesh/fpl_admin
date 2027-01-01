@@ -42,6 +42,19 @@ const ExportSummary: React.FC<Props> = ({
         <SectionCard title="Captains">
           <SummaryCaptainsBroadcast captains={captains} totalTeams={totalTeams} />
         </SectionCard>
+        {leagueTemplate?.players?.length ? (
+          <TemplateSection
+            template={leagueTemplate}
+            templatiness={templatiness ?? null}
+            totalTeams={totalTeams}
+            showGwPoints
+            templateGwPoints={summary.template_gw_points}
+            leagueAvgPoints={summary.avg}
+          />
+        ) : null}
+      </div>
+      <div style={column}>
+        <GwScoresCard gameweek={gameweek} summary={summary} />
         <SectionCard title="Bench Watch">
           <Box sx={awardsListSx}>
             <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} bare />
@@ -53,19 +66,6 @@ const ExportSummary: React.FC<Props> = ({
               <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} bare />
             </Box>
           </SectionCard>
-        ) : null}
-      </div>
-      <div style={column}>
-        <GwScoresCard gameweek={gameweek} summary={summary} />
-        {leagueTemplate?.players?.length ? (
-          <TemplateSection
-              template={leagueTemplate}
-              templatiness={templatiness ?? null}
-              totalTeams={totalTeams}
-              showGwPoints
-              templateGwPoints={summary.template_gw_points}
-              leagueAvgPoints={summary.avg}
-            />
         ) : null}
       </div>
     </div>

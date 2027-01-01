@@ -44,7 +44,8 @@ const SectionCard: React.FC<Props> = ({ title, action, subtitle, children, sx })
             borderRadius: '4px 10px 10px 4px',
             px: 1.25,
             py: 0.6,
-            boxShadow: '0 6px 16px rgba(0,40,46,0.25)',
+            // The image renderer draws a blurred shadow as a hard block, so the export goes without
+            boxShadow: still ? 'none' : '0 6px 16px rgba(0,40,46,0.25)',
             ...slideInSx(0, still),
           }}
         >
