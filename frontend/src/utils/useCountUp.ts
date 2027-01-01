@@ -1,19 +1,14 @@
 import * as React from 'react'
 
-const prefersReducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /**
  * Counts from 0 up to `target` once, with an ease-out curve.
- * Jumps straight to the value when the person asks for reduced motion.
+ * Runs even with the system's reduced-motion setting: it is a short, one-off count, part of the report's look.
  */
 export const useCountUp = (target: number, enabled = true, durationMs = 900): number => {
-  const [value, setValue] = React.useState(enabled && !prefersReducedMotion() ? 0 : target)
+  const [value, setValue] = React.useState(enabled ? 0 : target)
 
   React.useEffect(() => {
-    if (!enabled || prefersReducedMotion()) {
+    if (!enabled) {
       setValue(target)
       return
     }
@@ -36,9 +31,9 @@ export const useCountUp = (target: number, enabled = true, durationMs = 900): nu
 
 /** Starts at 0 and switches to `target` right after mount, so CSS transitions (bars) animate. */
 export const useGrowFromZero = (target: number, enabled = true): number => {
-  const [value, setValue] = React.useState(enabled && !prefersReducedMotion() ? 0 : target)
+  const [value, setValue] = React.useState(enabled ? 0 : target)
   React.useEffect(() => {
-    if (!enabled || prefersReducedMotion()) {
+    if (!enabled) {
       setValue(target)
       return
     }

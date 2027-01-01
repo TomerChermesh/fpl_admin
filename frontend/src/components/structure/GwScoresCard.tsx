@@ -25,7 +25,7 @@ const markerLabelSx = { ...smallLabelSx, whiteSpace: 'nowrap', lineHeight: 1, co
 const grow = keyframes`from { transform: scaleY(0); } to { transform: scaleY(1); }`
 const fade = keyframes`from { opacity: 0; } to { opacity: 1; }`
 const motion = (name: unknown, delay: number, duration = 0.45) => ({
-  '@media (prefers-reduced-motion: no-preference)': {
+  '@media screen': {
     animation: `${name} ${duration}s cubic-bezier(.2,.8,.2,1) ${delay}ms both`,
   },
 })

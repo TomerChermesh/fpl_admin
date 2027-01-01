@@ -48,7 +48,6 @@ import { createLeagueInsightsImage, createSummaryImage, type ExportImage } from 
 const slideFromRight = keyframes`from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; }`
 const slideFromLeft = keyframes`from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; }`
 const riseIn = keyframes`from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; }`
-const popIn = keyframes`0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: scale(1); }`
 
 const staggerDelays = (selector: string, step: number, count = 16) =>
   Object.fromEntries(
@@ -56,7 +55,7 @@ const staggerDelays = (selector: string, step: number, count = 16) =>
   )
 
 const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
-  '@media (prefers-reduced-motion: no-preference)': {
+  '@media screen': {
     ...(direction !== 'none' && {
       animation: `${direction === 'right' ? slideFromRight : slideFromLeft} 260ms cubic-bezier(0.22, 1, 0.36, 1) both`,
     }),
@@ -65,9 +64,6 @@ const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
     // Transfer cards
     '& .transfers-grid > *': { animation: `${riseIn} 380ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     ...staggerDelays('.transfers-grid > *', 70),
-    // Template players pop onto the pitch, row by row
-    '& .template-player': { animation: `${popIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both`, animationDelay: '150ms' },
-    ...staggerDelays('.template-player', 60, 5),
     // Chips grid rows on desktop (Data Grid)
     '& .MuiDataGrid-row': { animation: `${riseIn} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     ...staggerDelays('.MuiDataGrid-row', 50, 8),
@@ -77,8 +73,8 @@ const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
 // Desktop: the two columns' cards rise in one after another, then their contents animate
 const desktopMotionSx = {
   ...tabMotionSx('none'),
-  '@media (prefers-reduced-motion: no-preference)': {
-    ...tabMotionSx('none')['@media (prefers-reduced-motion: no-preference)'],
+  '@media screen': {
+    ...tabMotionSx('none')['@media screen'],
     '& .report-column > *': { animation: `${riseIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     '& .report-column > *:nth-of-type(2)': { animationDelay: '90ms' },
     '& .report-column > *:nth-of-type(3)': { animationDelay: '180ms' },

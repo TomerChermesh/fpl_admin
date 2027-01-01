@@ -5,7 +5,7 @@ import { CHIP_ICON, CHIP_LABEL } from 'types/fpl/chips'
 import CountUp from 'components/structure/CountUp'
 import { captionSx, textShadow } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
-import { riseSx } from 'components/broadcast/motion'
+import { fillSx, riseSx } from 'components/broadcast/motion'
 
 const ORDER: ChipType[] = ['freehit', 'bboost', '3xc', 'wildcard']
 // Dark liquids so the light chip icons always stand out against them
@@ -41,7 +41,7 @@ const ChipsBroadcast: React.FC<Props> = ({ chips, totalTeams, wide = false }) =>
           const level = n / most
           const clip = `chip-hex-${t}`
           return (
-            <Box key={t} sx={{ textAlign: 'center', opacity: n ? 1 : 0.55, ...riseSx(200 + i * 120, still) }}>
+            <Box key={t} sx={{ textAlign: 'center', opacity: n ? 1 : 0.55, ...riseSx(250 + i * 150, still) }}>
               <Box component="svg" viewBox="0 0 26 26" sx={{ width: size, height: size, filter: 'drop-shadow(0 8px 14px rgba(0,40,46,.35))' }}>
                 <defs>
                   <clipPath id={clip}>
@@ -50,7 +50,17 @@ const ChipsBroadcast: React.FC<Props> = ({ chips, totalTeams, wide = false }) =>
                 </defs>
                 <path d={HEX} fill="rgba(0,40,46,0.45)" />
                 {/* The liquid: how often this chip was played, against the most played one */}
-                <rect x="0" y={26 - 21 * level} width="26" height="26" fill={FILL[t]} clipPath={`url(#${clip})`} />
+                <g clipPath={`url(#${clip})`}>
+                  <Box
+                    component="rect"
+                    x="0"
+                    y={26 - 21 * level}
+                    width="26"
+                    height="26"
+                    fill={FILL[t]}
+                    sx={{ transformBox: 'fill-box', ...fillSx(450 + i * 150, still) }}
+                  />
+                </g>
                 <path d={HEX} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="0.7" />
                 {/* A dark disc under the icon keeps it readable whatever the liquid level */}
                 <circle cx="13" cy="13" r="7.2" fill="rgba(0,30,36,0.55)" stroke="rgba(255,255,255,0.35)" strokeWidth="0.4" />

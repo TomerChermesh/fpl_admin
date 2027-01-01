@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Box, Typography } from '@mui/material'
 import { captionSx, textShadow } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
-import { swingSx } from 'components/broadcast/motion'
+import { riseSx, swingSx } from 'components/broadcast/motion'
 
 interface Props {
   /** Big picture on the left: a shirt, two shirts, a gauge */
@@ -26,7 +26,7 @@ const Hero: React.FC<Props> = ({ visual, caption, title, big, bigColor = '#fff',
       {visual ? (
         <Box sx={{ flexShrink: 0, filter: 'drop-shadow(0 10px 18px rgba(0,40,46,.4))', ...swingSx(80, still) }}>{visual}</Box>
       ) : null}
-      <Box sx={{ minWidth: 0, textShadow }}>
+      <Box sx={{ minWidth: 0, textShadow, ...riseSx(180, still) }}>
         <Typography sx={captionSx}>{caption}</Typography>
         {title ? (
           <Typography

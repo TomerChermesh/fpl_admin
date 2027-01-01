@@ -7,6 +7,8 @@ import SectionCard from 'components/structure/SectionCard'
 import Strip from 'components/broadcast/Strip'
 import CountUp from 'components/structure/CountUp'
 import { GLASS, captionSx, textShadow } from 'components/broadcast/tokens'
+import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
+import { riseSx, swingSx } from 'components/broadcast/motion'
 
 interface Props {
   interest: InterestScore | null
@@ -21,6 +23,7 @@ interface Props {
 const ON_PITCH: Record<string, string> = { boring: '#d9e4e5', ok: '#ffd27a', interesting: '#a6f0f2', spicy: '#ffb08f' }
 
 const InterestScoreCard: React.FC<Props> = ({ interest, loading, wide = false, splitSummary = false }) => {
+  const still = useBroadcastStatic()
   if (loading) {
     return (
       <SectionCard title="Interest Score">
@@ -77,11 +80,12 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, wide = false, s
             justifyContent: 'center',
             color: tone,
             filter: 'drop-shadow(0 10px 18px rgba(0,40,46,.35))',
+            ...swingSx(80, still),
           }}
         >
           <cfg.Icon size={wide ? 52 : 42} />
         </Box>
-        <Box sx={{ flex: 1, minWidth: 0, textShadow }}>
+        <Box sx={{ flex: 1, minWidth: 0, textShadow, ...riseSx(180, still) }}>
           <Typography sx={captionSx}>Verdict</Typography>
           <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '2.1rem' : '1.6rem', lineHeight: 1.05 }}>{cfg.label}</Typography>
           <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.78rem', opacity: 0.85, mt: 0.25, lineHeight: 1.3 }}>

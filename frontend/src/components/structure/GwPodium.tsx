@@ -36,7 +36,7 @@ export const Podium: React.FC<Props> = ({ leaders }) => {
       {slots.map(({ place, team }) => {
         const style = PLACE[place]
         const motion = (name: string, extra = 0) => ({
-          '@media (prefers-reduced-motion: no-preference)': {
+          '@media screen': {
             animation: `${name} 0.55s cubic-bezier(.2,.8,.2,1) ${style.delay + extra}ms both`,
           },
         })

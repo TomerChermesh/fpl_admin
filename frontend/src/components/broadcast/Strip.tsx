@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Box, Typography } from '@mui/material'
 import { GLASS } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
-import { slideInSx } from 'components/broadcast/motion'
+import { growSx, slideInSx } from 'components/broadcast/motion'
 
 interface Props {
   /** Shirt or illustration on the left */
@@ -47,7 +47,7 @@ const Strip: React.FC<Props> = ({
   return (
     <Box
       className="broadcast-strip"
-      sx={{ borderRadius: '14px', background, color: '#fff', overflow: 'hidden', minWidth: 0, ...slideInSx(120 + index * 70, still) }}
+      sx={{ borderRadius: '14px', background, color: '#fff', overflow: 'hidden', minWidth: 0, ...slideInSx(350 + index * 90, still) }}
     >
       <Box
         component={onClick ? 'button' : 'div'}
@@ -81,6 +81,8 @@ const Strip: React.FC<Props> = ({
               right: 'auto',
               width: `${Math.max(4, Math.min(100, fill * 100))}%`,
               background: 'linear-gradient(90deg, rgba(166,240,242,0.32), rgba(166,240,242,0.04))',
+              transformOrigin: 'left',
+              ...growSx(750 + index * 90, still),
             }}
           />
         ) : null}

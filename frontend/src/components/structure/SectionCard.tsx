@@ -2,6 +2,8 @@ import * as React from 'react'
 import { Box, Typography } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
 import { GLASS_STRONG, MINT } from 'components/broadcast/tokens'
+import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
+import { slideInSx } from 'components/broadcast/motion'
 
 interface Props {
   title: React.ReactNode
@@ -15,7 +17,9 @@ interface Props {
  * A report section in the broadcast style: no card behind it, the content sits straight on the
  * teal pitch background under a white heading.
  */
-const SectionCard: React.FC<Props> = ({ title, action, subtitle, children, sx }) => (
+const SectionCard: React.FC<Props> = ({ title, action, subtitle, children, sx }) => {
+  const still = useBroadcastStatic()
+  return (
   <Box
     component="section"
     sx={[{ width: '100%', minWidth: 0, boxSizing: 'border-box', color: '#fff' }, ...(Array.isArray(sx) ? sx : [sx])]}
@@ -41,6 +45,7 @@ const SectionCard: React.FC<Props> = ({ title, action, subtitle, children, sx })
             px: 1.25,
             py: 0.6,
             boxShadow: '0 6px 16px rgba(0,40,46,0.25)',
+            ...slideInSx(0, still),
           }}
         >
           {title}
@@ -55,6 +60,7 @@ const SectionCard: React.FC<Props> = ({ title, action, subtitle, children, sx })
     </Box>
     {children}
   </Box>
-)
+  )
+}
 
 export default SectionCard
