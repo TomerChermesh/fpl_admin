@@ -42,8 +42,8 @@ const TemplateBroadcast: React.FC<Props> = ({
   return (
     <Box sx={{ color: '#fff', position: 'relative' }}>
       {showGwPoints && templateGwPoints != null ? (
-      // Sits beside the goalkeeper, so the XI keeps the whole screen
-      <Box sx={{ position: 'absolute', top: 0, left: 0, zIndex: 1, maxWidth: '36%', textShadow }}>
+      // On the right under the similarity, beside the goalkeeper, so the XI keeps the whole screen
+      <Box sx={{ position: 'absolute', top: 0, right: 0, zIndex: 1, maxWidth: '36%', textAlign: 'right', textShadow }}>
           <Box>
             <Typography sx={{ ...captionSx, fontSize: '0.64rem' }}>Template XI pts</Typography>
             <Typography
