@@ -179,3 +179,11 @@ export const ClearDataIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#fff',
     <path d="M8 15v4.5M11 15v4.5M14 15v4.5" stroke={cut} strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 )
+
+export const NotificationsIcon: React.FC<AppIconProps> = ({ size = 24, cut = '#fff', ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...rest}>
+    <path d="M12 2.8a1.6 1.6 0 0 1 1.6 1.6v.5a6 6 0 0 1 4.4 5.8v3.6l1.9 2.6a1 1 0 0 1-.8 1.6H4.9a1 1 0 0 1-.8-1.6L6 14.3v-3.6a6 6 0 0 1 4.4-5.8v-.5A1.6 1.6 0 0 1 12 2.8z" fill="currentColor" />
+    <path d="M9.6 19.6a2.4 2.4 0 0 0 4.8 0z" fill="currentColor" />
+    <path d="M9 10.6a3.2 3.2 0 0 1 2.2-2.9" stroke={cut} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+  </svg>
+)
