@@ -46,6 +46,8 @@ export interface InterestScore {
   transfer_activity?: number
   total_interest_score: number
   summary: string
+  /** 'ai' when ChatGPT wrote the summary, 'local' for the built-in fallback */
+  summary_source?: 'ai' | 'local'
   verdict: InterestVerdict
 }
 

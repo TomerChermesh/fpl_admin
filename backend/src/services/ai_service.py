@@ -419,6 +419,7 @@ def compute_interest_score_fallback(
         'transfer_activity': transfer_act,
         'total_interest_score': total,
         'summary': summary,
+        'summary_source': 'local',
         'verdict': verdict,
     }
 
@@ -612,6 +613,7 @@ The summary must reference {_gw_label(gw_number)} and read like a punchy column 
             out['verdict'] = _verdict_from_total(int(out['total_interest_score']))
             if isinstance(out.get('summary'), str):
                 out['summary'] = _sanitize_summary(out['summary'])
+            out['summary_source'] = 'ai'
         return out
     except Exception:
         return compute_interest_score_fallback(

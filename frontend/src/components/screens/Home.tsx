@@ -1,4 +1,4 @@
-import { useMediaQuery, useTheme, Box, Typography } from '@mui/material'
+import { useMediaQuery, useTheme, Box } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
@@ -12,21 +12,19 @@ import type { Captain, PlayerSummary } from 'types/fpl/elements'
 import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
-import CaptainsGrid from 'components/structure/CaptainsGrid'
-import LeagueTemplateCard from 'components/structure/LeagueTemplateCard'
-import ChipsGrid from 'components/structure/ChipsGrid'
+import CaptainsBroadcast from 'components/broadcast/Captains'
+import TemplateSection from 'components/broadcast/Template'
+import ChipsBroadcast from 'components/broadcast/Chips'
 import TransfersSummary from 'components/structure/TransfersSummary'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SidebarPanel from 'components/structure/SidebarPanel'
 import RightPanelOverlay from 'components/structure/RightPanelOverlay'
 import SectionCard from 'components/structure/SectionCard'
-import { smallLabelSx } from 'constants/theme'
 import GwSummaryView from 'components/structure/GwSummary'
 import MobileReportBar from 'components/structure/MobileReportBar'
 import MobileSettingsSheet from 'components/structure/MobileSettingsSheet'
 import MobileTabBar, { MOBILE_TABS, MOBILE_TAB_BAR_HEIGHT, SUMMARY_TABS, type AnyTab, type TabDef } from 'components/structure/MobileTabBar'
-import { characterListSx } from 'components/structure/CharacterRow'
-import SummaryCaptainsTable from 'components/structure/SummaryCaptainsTable'
+import SummaryCaptainsBroadcast from 'components/broadcast/SummaryCaptains'
 import GwScoresCard from 'components/structure/GwScoresCard'
 import BenchWarmers from 'components/structure/BenchWarmers'
 import TransferVerdicts from 'components/structure/TransferVerdicts'
@@ -50,7 +48,6 @@ import { createLeagueInsightsImage, createSummaryImage, type ExportImage } from 
 const slideFromRight = keyframes`from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; }`
 const slideFromLeft = keyframes`from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; }`
 const riseIn = keyframes`from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; }`
-const popIn = keyframes`0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: scale(1); }`
 
 const staggerDelays = (selector: string, step: number, count = 16) =>
   Object.fromEntries(
@@ -58,7 +55,7 @@ const staggerDelays = (selector: string, step: number, count = 16) =>
   )
 
 const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
-  '@media (prefers-reduced-motion: no-preference)': {
+  '@media screen': {
     ...(direction !== 'none' && {
       animation: `${direction === 'right' ? slideFromRight : slideFromLeft} 260ms cubic-bezier(0.22, 1, 0.36, 1) both`,
     }),
@@ -67,9 +64,6 @@ const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
     // Transfer cards
     '& .transfers-grid > *': { animation: `${riseIn} 380ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     ...staggerDelays('.transfers-grid > *', 70),
-    // Template players pop onto the pitch, row by row
-    '& .template-player': { animation: `${popIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both`, animationDelay: '150ms' },
-    ...staggerDelays('.template-player', 60, 5),
     // Chips grid rows on desktop (Data Grid)
     '& .MuiDataGrid-row': { animation: `${riseIn} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     ...staggerDelays('.MuiDataGrid-row', 50, 8),
@@ -79,21 +73,16 @@ const tabMotionSx = (direction: 'left' | 'right' | 'none') => ({
 // Desktop: the two columns' cards rise in one after another, then their contents animate
 const desktopMotionSx = {
   ...tabMotionSx('none'),
-  '@media (prefers-reduced-motion: no-preference)': {
-    ...tabMotionSx('none')['@media (prefers-reduced-motion: no-preference)'],
+  '@media screen': {
+    ...tabMotionSx('none')['@media screen'],
     '& .report-column > *': { animation: `${riseIn} 420ms cubic-bezier(0.22, 1, 0.36, 1) both` },
     '& .report-column > *:nth-of-type(2)': { animationDelay: '90ms' },
     '& .report-column > *:nth-of-type(3)': { animationDelay: '180ms' },
   },
 }
 
-/** Group label inside the phone Awards card */
-const awardsLabelSx = {
-  ...smallLabelSx,
-  fontSize: '0.75rem',
-  color: 'text.secondary',
-  mb: 0.25,
-} as const
+/** Phone Awards tab: character strips with a small gap */
+const awardsListSx = { display: 'flex', flexDirection: 'column', gap: 0.75, '& > div': { display: 'flex', flexDirection: 'column', gap: 0.75 } } as const
 
 const Home: React.FC = () => {
   const theme = useTheme()
@@ -480,9 +469,8 @@ const Home: React.FC = () => {
 
   const captainsCard = (
     <SectionCard title='Captains'>
-      <CaptainsGrid
+      <CaptainsBroadcast
         captains={captains}
-        loading={false}
         totalTeams={effectiveTotalTeams}
         gameweek={selectedGW}
         captainMultiplierTotal={captainMultiplierTotal}
@@ -498,11 +486,11 @@ const Home: React.FC = () => {
   )
   const interestCard = <InterestScoreCard interest={interest} loading={loading} />
   const templateCard = (
-    <LeagueTemplateCard template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} compact />
+    <TemplateSection template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} />
   )
   const chipsCard = (
     <SectionCard title='Chips'>
-      <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} />
+      <ChipsBroadcast chips={chips} totalTeams={effectiveTotalTeams} />
     </SectionCard>
   )
 
@@ -535,34 +523,11 @@ const Home: React.FC = () => {
   }
 
   if (isMobile && onReportScreen) {
-    const captainsCompactCard = (
-      <SectionCard title='Captains'>
-        <CaptainsGrid
-          captains={captains}
-          loading={false}
-          totalTeams={effectiveTotalTeams}
-          gameweek={selectedGW}
-          captainMultiplierTotal={captainMultiplierTotal}
-          userPickMultipliers={userPickMultipliers}
-          viewerInLeague={viewerInLeague}
-          compact
-        />
-      </SectionCard>
-    )
-    const chipsCompactCard = (
-      <SectionCard title='Chips'>
-        <ChipsGrid chips={chips} loading={false} totalTeams={effectiveTotalTeams} compact />
-      </SectionCard>
-    )
-    const templateTallCard = (
-      <LeagueTemplateCard template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} compact tall />
-    )
-    const transfersCompactCard = (
-      <SectionCard title='Transfers'>
-        <TransfersSummary stats={transferStats} totalTeams={effectiveTotalTeams} compact />
-      </SectionCard>
-    )
-    const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} layout='tiles' />
+    const captainsCompactCard = captainsCard
+    const chipsCompactCard = chipsCard
+    const templateTallCard = templateCard
+    const transfersCompactCard = transfersCard
+    const scoreTilesCard = <InterestScoreCard interest={interest} loading={loading} splitSummary />
     // Summary (finished gameweek): the same tab pattern, with its own sections
     const summary = summaryResult?.gw_summary
     const summaryTeams = summaryResult
@@ -572,35 +537,36 @@ const Home: React.FC = () => {
       ? {
           captains: (
             <SectionCard title='Captains'>
-              <SummaryCaptainsTable captains={summaryResult.captains} totalTeams={summaryTeams} compact />
+              <SummaryCaptainsBroadcast captains={summaryResult.captains} totalTeams={summaryTeams} />
             </SectionCard>
           ),
-          scores: <GwScoresCard gameweek={selectedGW} summary={summary} />,
+          scores: <GwScoresCard gameweek={selectedGW} summary={summary} split />,
           awards: (
-            <SectionCard title='Awards'>
-              <Box sx={{ ...characterListSx, '& .character-row:last-of-type': { borderBottom: 0 } }}>
-                <Typography sx={awardsLabelSx}>Bench Watch</Typography>
-                <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} bare />
-                {summary.transfer_hero !== undefined ? (
-                  <>
-                    <Typography sx={{ ...awardsLabelSx, mt: 2 }}>Transfer Verdict</Typography>
+            // Two parts, two cards: bench calls and transfer calls
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <SectionCard title='Bench Watch'>
+                <Box sx={awardsListSx}>
+                  <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} bare />
+                </Box>
+              </SectionCard>
+              {summary.transfer_hero !== undefined ? (
+                <SectionCard title='Transfer Verdict'>
+                  <Box sx={awardsListSx}>
                     <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} bare />
-                  </>
-                ) : null}
-              </Box>
-            </SectionCard>
+                  </Box>
+                </SectionCard>
+              ) : null}
+            </Box>
           ),
           template: (
-            <LeagueTemplateCard
-              template={summaryResult.league_template ?? null}
-              templatiness={summaryResult.templatiness ?? null}
-              totalTeams={summaryTeams}
-              compact
-              tall
-              showGwPoints
-              templateGwPoints={summary.template_gw_points}
-              leagueAvgPoints={summary.avg}
-            />
+            <TemplateSection
+                template={summaryResult.league_template ?? null}
+                templatiness={summaryResult.templatiness ?? null}
+                totalTeams={summaryTeams}
+                showGwPoints
+                templateGwPoints={summary.template_gw_points}
+                leagueAvgPoints={summary.avg}
+              />
           ),
         }
       : {}

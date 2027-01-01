@@ -8,6 +8,7 @@ import TemplatePitchSurface from 'components/structure/TemplatePitchSurface'
 import SectionCard from 'components/structure/SectionCard'
 import { radius } from 'constants/theme'
 import { TEMPLATE_PITCH_POS_ORDER } from 'components/structure/templatePitchLayout'
+import CountUp from 'components/structure/CountUp'
 import { useCountUp } from 'utils/useCountUp'
 
 interface Props {
@@ -128,7 +129,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
               whiteSpace: 'nowrap',
             }}
           >
-            {pts} {pts === 1 ? 'pt' : 'pts'}
+            <CountUp value={pts} /> {pts === 1 ? 'pt' : 'pts'}
           </Box>
           {stats}
         </Box>
@@ -349,7 +350,7 @@ const LeagueTemplateCard: React.FC<Props> = ({
             color: isDark ? '#fff' : 'inherit',
           }}
         >
-          {points}
+          <CountUp value={points} />
           {average != null ? pointsArrow(points, average) : null}
         </Typography>
       </Box>
