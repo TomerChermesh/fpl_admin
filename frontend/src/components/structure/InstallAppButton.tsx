@@ -37,19 +37,21 @@ const Step: React.FC<{ icon: React.ReactNode; children: React.ReactNode }> = ({ 
  * iPhone gets the two Safari steps, since iOS has no install button a page can press.
  * Hidden once installed and on browsers that can't install.
  */
-const InstallAppButton: React.FC = () => {
+const InstallAppButton: React.FC<{ renderTrigger?: (install: () => void) => React.ReactNode }> = ({ renderTrigger }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const { mode, canInstall, promptInstall } = useInstall()
   const [steps, setSteps] = React.useState(false)
   if (!canInstall) return null
 
+  const install = () => (mode === 'prompt' ? void promptInstall() : setSteps(true))
   return (
     <>
+      {renderTrigger ? renderTrigger(install) : (
       <Button
         variant='outlined'
         fullWidth
-        onClick={() => (mode === 'prompt' ? void promptInstall() : setSteps(true))}
+        onClick={install}
         startIcon={<InstallMobileIcon />}
         sx={{
           fontFamily: 'PremierLeagueBold',
@@ -67,6 +69,7 @@ const InstallAppButton: React.FC = () => {
       >
         Add to home screen
       </Button>
+      )}
 
       <Dialog open={steps} onClose={() => setSteps(false)} fullWidth maxWidth='xs'>
         <DialogTitle sx={{ fontFamily: 'PremierLeagueBold', pb: 1 }}>FPL Admin on your home screen</DialogTitle>

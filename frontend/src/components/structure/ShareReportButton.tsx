@@ -21,6 +21,8 @@ interface Props {
   disabled?: boolean
   /** 'icon' renders a compact icon button (phone report bar). Default is the full-width button. */
   variant?: 'button' | 'icon'
+  /** Draw your own trigger (the settings panel's tiles) */
+  renderTrigger?: (p: { onClick: () => void; disabled: boolean; label: string; busy: boolean }) => React.ReactNode
 }
 
 const isMobileDevice = () => /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)
@@ -31,7 +33,7 @@ const isApple = () => /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent)
  * Phones: builds the image, shows it, then opens the phone's share sheet
  * (send to WhatsApp, save to photos, etc.). Desktop: downloads the PNG.
  */
-const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = 'button' }) => {
+const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = 'button', renderTrigger }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   // The icon version lives in the phone layout, so it always shares (preview dialog, then share sheet)
@@ -95,7 +97,9 @@ const ShareReportButton: React.FC<Props> = ({ createImage, disabled, variant = '
 
   return (
     <>
-      {variant === 'icon' ? (
+      {renderTrigger ? (
+        renderTrigger({ onClick: () => void handleClick(), disabled: Boolean(disabled || busy || !createImage), label: busy && !prepared ? 'Creating image…' : label, busy })
+      ) : variant === 'icon' ? (
         <IconButton
           onClick={handleClick}
           disabled={disabled || busy || !createImage}
