@@ -68,6 +68,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, wide = false }) 
       key: 'dealer',
       node: (
         <CharacterRow
+          index={0}
           icon={<WheelerDealerIcon size={40} />}
           label="The Wheeler-Dealer"
           accent={CHARACTER_ACCENT.dealer}
@@ -83,6 +84,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, wide = false }) 
     key: 'saver',
     node: (
       <CharacterRow
+        index={1}
         icon={<PiggyBankIcon size={40} />}
         label="The Piggy Bank"
         accent={CHARACTER_ACCENT.saver}
@@ -102,6 +104,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, wide = false }) 
       key: 'door',
       node: (
         <CharacterRow
+          index={2}
           icon={<ShownTheDoorIcon size={40} />}
           label="Shown the Door"
           accent={CHARACTER_ACCENT.door}
@@ -124,6 +127,7 @@ const TransfersSummary: React.FC<Props> = ({ stats, totalTeams, wide = false }) 
     key: 'gambler',
     node: (
       <CharacterRow
+        index={3}
         icon={hasHit ? <GamblerIcon size={40} /> : <TaxBillIcon size={40} />}
         label={hasHit ? 'The Gambler' : 'Tax Season'}
         accent={CHARACTER_ACCENT.gambler}

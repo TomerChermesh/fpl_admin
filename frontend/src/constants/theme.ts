@@ -1,3 +1,4 @@
+import { broadcastVars } from 'components/broadcast/tokens'
 import { alpha, createTheme, lighten, Theme, ThemeOptions } from '@mui/material/styles'
 import type { PaletteMode } from '@mui/material'
 import { colors } from 'constants/colors'
@@ -77,6 +78,7 @@ const buildTheme = (mode: PaletteMode, backgroundDefault: string): Theme => {
           body: {
             backgroundColor: backgroundDefault,
             backgroundImage: isDark ? pageBackground.dark : pageBackground.light,
+            ...broadcastVars(isDark),
           },
         },
       },

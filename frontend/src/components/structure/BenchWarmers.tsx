@@ -17,6 +17,7 @@ const BenchWarmers: React.FC<Props> = ({ gaffer, sheep, bare = false }) => {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: bare ? 0 : 1.5 }}>
       {gaffer ? (
         <CharacterRow
+          index={0}
           icon={<GafferIcon size={40} />}
           label="The Gaffer"
           accent={CHARACTER_ACCENT.gaffer}
@@ -28,6 +29,7 @@ const BenchWarmers: React.FC<Props> = ({ gaffer, sheep, bare = false }) => {
       ) : null}
       {sheep ? (
         <CharacterRow
+          index={1}
           icon={<SheepIcon size={40} />}
           label="The Sheep"
           accent={CHARACTER_ACCENT.sheep}

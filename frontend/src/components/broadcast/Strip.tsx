@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Box, Typography } from '@mui/material'
 import { GLASS } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
-import { growSx, slideInSx } from 'components/broadcast/motion'
+import { growSx, riseSx, slideInSx } from 'components/broadcast/motion'
 
 interface Props {
   /** Shirt or illustration on the left */
@@ -20,6 +20,8 @@ interface Props {
   fill?: number
   background?: string
   index?: number
+  /** How it comes in: slides from the left edge (lists) or rises in place (strips side by side) */
+  enter?: 'slide' | 'rise'
   onClick?: () => void
   expanded?: boolean
   children?: React.ReactNode
@@ -39,6 +41,7 @@ const Strip: React.FC<Props> = ({
   fill,
   background = GLASS,
   index = 0,
+  enter = 'slide',
   onClick,
   expanded,
   children,
@@ -47,7 +50,7 @@ const Strip: React.FC<Props> = ({
   return (
     <Box
       className="broadcast-strip"
-      sx={{ borderRadius: '14px', background, color: '#fff', overflow: 'hidden', minWidth: 0, ...slideInSx(350 + index * 90, still) }}
+      sx={{ borderRadius: '14px', background, color: '#fff', overflow: 'hidden', minWidth: 0, ...(enter === 'rise' ? riseSx(350 + index * 140, still) : slideInSx(350 + index * 140, still)) }}
     >
       <Box
         component={onClick ? 'button' : 'div'}
@@ -82,7 +85,7 @@ const Strip: React.FC<Props> = ({
               width: `${Math.max(4, Math.min(100, fill * 100))}%`,
               background: 'linear-gradient(90deg, rgba(166,240,242,0.32), rgba(166,240,242,0.04))',
               transformOrigin: 'left',
-              ...growSx(750 + index * 90, still),
+              ...growSx(750 + index * 140, still),
             }}
           />
         ) : null}
@@ -112,8 +115,11 @@ const Strip: React.FC<Props> = ({
           sx={{
             position: 'relative',
             flexShrink: 0,
-            textAlign: 'right',
-            ...(valueSubInline ? { display: 'flex', alignItems: 'baseline', gap: 0.75 } : {}),
+            alignSelf: 'center',
+            // A number with a caption under it: both centred on each other; one column width across strips
+            ...(valueSubInline
+              ? { display: 'flex', alignItems: 'baseline', gap: 0.75, textAlign: 'right' }
+              : { textAlign: valueSub ? 'center' : 'right', minWidth: valueSub ? 52 : undefined }),
           }}
         >
           <Typography component="div" sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: '1.3rem', lineHeight: 1, color: valueColor }}>
@@ -127,7 +133,7 @@ const Strip: React.FC<Props> = ({
                 fontSize: valueSubInline ? '0.8rem' : '0.7rem',
                 opacity: 0.78,
                 mt: valueSubInline ? 0 : 0.25,
-                minWidth: valueSubInline ? '3.2em' : undefined,
+                minWidth: valueSubInline && typeof valueSub === 'string' && valueSub.endsWith('%') ? '3.2em' : undefined,
               }}
             >
               {valueSub}

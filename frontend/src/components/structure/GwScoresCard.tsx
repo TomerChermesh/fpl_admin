@@ -47,8 +47,8 @@ const GwScoresCard: React.FC<Props> = ({ gameweek, summary, split = false }) => 
         </Typography>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1, mt: 2 }}>
-        <Strip label="Lowest" labelColor={DOWN} title={summary.worst_team?.entry_name ?? '—'} value={<CountUp value={summary.worst} />} valueColor={DOWN} index={0} />
-        <Strip label="Highest" labelColor={UP} title={leader?.entry_name ?? '—'} value={<CountUp value={summary.best} />} valueColor={UP} index={1} />
+        <Strip label="Lowest" labelColor={DOWN} title={summary.worst_team?.entry_name ?? '—'} value={<CountUp value={summary.worst} />} valueColor={DOWN} index={0} enter="rise" />
+        <Strip label="Highest" labelColor={UP} title={leader?.entry_name ?? '—'} value={<CountUp value={summary.best} />} valueColor={UP} index={0} enter="rise" />
       </Box>
     </>
   )

@@ -4,7 +4,7 @@ import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import Shirt from 'components/broadcast/Shirt'
 import SectionCard from 'components/structure/SectionCard'
 import CountUp from 'components/structure/CountUp'
-import { FPL_PURPLE, GLASS, UP, DOWN, captionSx, textShadow } from 'components/broadcast/tokens'
+import { FPL_PURPLE, GLASS, SOLID, UP, DOWN, captionSx, textShadow } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
 import { riseSx } from 'components/broadcast/motion'
 import { formatDecimal } from 'utils/numbers'
@@ -42,8 +42,8 @@ const TemplateBroadcast: React.FC<Props> = ({
   return (
     <Box sx={{ color: '#fff', position: 'relative' }}>
       {showGwPoints && templateGwPoints != null ? (
-      // Sits beside the goalkeeper, so the XI keeps the whole screen
-      <Box sx={{ position: 'absolute', top: 0, left: 0, zIndex: 1, maxWidth: '36%', textShadow }}>
+      // On the right under the similarity, beside the goalkeeper, so the XI keeps the whole screen
+      <Box sx={{ position: 'absolute', top: 0, right: 0, zIndex: 1, maxWidth: '36%', textAlign: 'right', textShadow }}>
           <Box>
             <Typography sx={{ ...captionSx, fontSize: '0.64rem' }}>Template XI pts</Typography>
             <Typography
@@ -113,8 +113,8 @@ const TemplateBroadcast: React.FC<Props> = ({
                   {r.player?.web_name}
                 </Typography>
                 {showGwPoints ? (
-                  <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: '#00333A', fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
-                    <CountUp value={pts} /> {pts === 1 ? 'pt' : 'pts'}
+                  <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: SOLID, fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
+                    {pts} {pts === 1 ? 'pt' : 'pts'}
                   </Box>
                 ) : null}
                 <Box>
@@ -131,7 +131,7 @@ const TemplateBroadcast: React.FC<Props> = ({
                     }}
                   >
                     <Box component="b" sx={{ fontFamily: 'PremierLeagueBold' }}>
-                      <CountUp value={cnt} />
+                      {cnt}
                     </Box>
                     <Box component="span" sx={{ opacity: 0.78 }}> | {formatDecimal(pct)}%</Box>
                   </Box>
