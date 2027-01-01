@@ -127,21 +127,21 @@ const TemplateBroadcast: React.FC<Props> = ({
                 >
                   {r.player?.web_name}
                 </Typography>
-                {showGwPoints ? (
-                  <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: SOLID, fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
-                    {pts} {pts === 1 ? 'pt' : 'pts'}
-                  </Box>
-                ) : null}
-                <Box>
+                {/* Points tab and ownership pill joined into one label, no gap between them */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mt: showGwPoints ? 0.25 : 0.4 }}>
+                  {showGwPoints ? (
+                    <Box sx={{ px: 1, lineHeight: 1.45, borderRadius: '6px 6px 0 0', backgroundColor: SOLID, fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
+                      {pts} {pts === 1 ? 'pt' : 'pts'}
+                    </Box>
+                  ) : null}
                   <Box
                     sx={{
-                      display: 'inline-block',
-                      mt: showGwPoints ? 0 : 0.4,
-                      px: 0.9,
+                      px: 0.7,
                       py: '1px',
-                      borderRadius: showGwPoints ? '0 0 8px 8px' : '8px',
+                      lineHeight: 1.45,
+                      borderRadius: showGwPoints ? '7px' : '8px',
                       backgroundColor: GLASS,
-                      fontSize: '0.7rem',
+                      fontSize: '0.64rem',
                       whiteSpace: 'nowrap',
                     }}
                   >
