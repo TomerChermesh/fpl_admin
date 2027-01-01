@@ -4,7 +4,7 @@ import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import Shirt from 'components/broadcast/Shirt'
 import SectionCard from 'components/structure/SectionCard'
 import CountUp from 'components/structure/CountUp'
-import { FPL_PURPLE, GLASS, UP, DOWN, captionSx, textShadow } from 'components/broadcast/tokens'
+import { FPL_PURPLE, GLASS, SOLID, UP, DOWN, captionSx, textShadow } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
 import { riseSx } from 'components/broadcast/motion'
 import { formatDecimal } from 'utils/numbers'
@@ -113,7 +113,7 @@ const TemplateBroadcast: React.FC<Props> = ({
                   {r.player?.web_name}
                 </Typography>
                 {showGwPoints ? (
-                  <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: '#00333A', fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
+                  <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: SOLID, fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
                     {pts} {pts === 1 ? 'pt' : 'pts'}
                   </Box>
                 ) : null}

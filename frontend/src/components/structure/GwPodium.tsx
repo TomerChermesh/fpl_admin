@@ -1,3 +1,4 @@
+import { GLASS, GLASS_STRONG, SOLID } from 'components/broadcast/tokens'
 import React from 'react'
 import { Box, Typography } from '@mui/material'
 import { keyframes } from '@mui/material/styles'
@@ -6,9 +7,9 @@ import CountUp from 'components/structure/CountUp'
 
 /** Blocks in the app's teals; the medal colour lives only on the place badge */
 const PLACE = {
-  1: { height: 62, color: '#00333A', medal: '#E3B341', delay: 500 },
-  2: { height: 46, color: 'rgba(0,40,46,0.62)', medal: '#C5CDD6', delay: 250 },
-  3: { height: 34, color: 'rgba(0,40,46,0.42)', medal: '#C4844A', delay: 0 },
+  1: { height: 62, color: SOLID, medal: '#E3B341', delay: 500 },
+  2: { height: 46, color: GLASS_STRONG, medal: '#C5CDD6', delay: 250 },
+  3: { height: 34, color: GLASS, medal: '#C4844A', delay: 0 },
 } as const
 
 // Third place rises first, the winner last

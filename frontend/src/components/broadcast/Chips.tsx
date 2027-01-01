@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material'
 import type { Chip, ChipType } from 'types/fpl/chips'
 import { CHIP_ICON, CHIP_LABEL } from 'types/fpl/chips'
 import CountUp from 'components/structure/CountUp'
-import { captionSx, textShadow } from 'components/broadcast/tokens'
+import { SHAPE, captionSx, textShadow } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
 import { fillSx, riseSx } from 'components/broadcast/motion'
 
@@ -48,7 +48,7 @@ const ChipsBroadcast: React.FC<Props> = ({ chips, totalTeams, wide = false }) =>
                     <path d={HEX} />
                   </clipPath>
                 </defs>
-                <path d={HEX} fill="rgba(0,40,46,0.45)" />
+                <path d={HEX} fill={SHAPE} />
                 {/* The liquid: how often this chip was played, against the most played one */}
                 <g clipPath={`url(#${clip})`}>
                   <Box

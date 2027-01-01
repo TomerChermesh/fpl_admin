@@ -5,7 +5,7 @@ import { DARK_THEME, LIGHT_THEME, pageBackground } from 'constants/theme'
 import { APP_NAME, APP_URL } from 'constants/brand'
 import FPL_CHERMESH_LOGO from 'assets/images/fpl-chermesh-logo.png'
 import { BroadcastStaticContext } from 'components/broadcast/BroadcastContext'
-import { textShadow } from 'components/broadcast/tokens'
+import { broadcastVars, textShadow } from 'components/broadcast/tokens'
 
 interface Props {
   id: string
@@ -30,6 +30,7 @@ const ExportShell: React.FC<Props> = ({ id, leagueName, subtitle, isDarkMode, ch
           backgroundImage: isDarkMode ? pageBackground.dark : pageBackground.light,
           color: '#fff',
           fontFamily: 'PremierLeagueRegular, Arial, sans-serif',
+          ...(broadcastVars(isDarkMode) as React.CSSProperties),
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, marginBottom: 28, textShadow }}>
