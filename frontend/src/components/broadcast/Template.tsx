@@ -40,22 +40,25 @@ const TemplateBroadcast: React.FC<Props> = ({
   let k = 0
 
   return (
-    <Box sx={{ color: '#fff' }}>
+    <Box sx={{ color: '#fff', position: 'relative' }}>
       {showGwPoints && templateGwPoints != null ? (
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: wide ? 4 : 2.5, mb: wide ? 2 : 1.5, textShadow }}>
+      // Sits beside the goalkeeper, so the XI keeps the whole screen
+      <Box sx={{ position: 'absolute', top: 0, left: 0, zIndex: 1, maxWidth: '36%', textShadow }}>
           <Box>
-            <Typography sx={captionSx}>Template XI points</Typography>
+            <Typography sx={{ ...captionSx, fontSize: '0.64rem' }}>Template XI pts</Typography>
             <Typography
               sx={{
                 fontFamily: 'PremierLeagueHeavy',
-                fontSize: wide ? '3.2rem' : '2.6rem',
+                fontSize: wide ? '3rem' : '2.3rem',
                 lineHeight: 1,
                 color: leagueAvgPoints != null && templateGwPoints < leagueAvgPoints ? DOWN : UP,
               }}
             >
               <CountUp value={templateGwPoints} />
               {leagueAvgPoints != null ? (
-                <Box component="span" sx={{ fontSize: '0.36em', color: '#fff', opacity: 0.85 }}> vs avg {formatDecimal(leagueAvgPoints)}</Box>
+                <Box component="span" sx={{ display: 'block', fontFamily: 'PremierLeagueBold', fontSize: '0.78rem', color: '#fff', opacity: 0.85, mt: 0.25 }}>
+                  vs avg {formatDecimal(leagueAvgPoints)}
+                </Box>
               ) : null}
             </Typography>
           </Box>

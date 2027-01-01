@@ -63,6 +63,7 @@ const SummaryCaptainsBroadcast: React.FC<Props> = ({ captains, totalTeams, wide 
               sub={`${c.count} manager${c.count === 1 ? '' : 's'}${isCrowd ? ` · ${share.toFixed(0)}% · the crowd's pick` : ''}`}
               value={<CountUp value={pts(c)} />}
               valueColor={pointsTone(pts(c))}
+              valueSubInline
               valueSub="pts"
               background={isCrowd ? GLASS_RED : undefined}
             />
