@@ -112,8 +112,11 @@ const Strip: React.FC<Props> = ({
           sx={{
             position: 'relative',
             flexShrink: 0,
-            textAlign: 'right',
-            ...(valueSubInline ? { display: 'flex', alignItems: 'baseline', gap: 0.75 } : {}),
+            alignSelf: 'center',
+            // A number with a caption under it: both centred on each other; one column width across strips
+            ...(valueSubInline
+              ? { display: 'flex', alignItems: 'baseline', gap: 0.75, textAlign: 'right' }
+              : { textAlign: valueSub ? 'center' : 'right', minWidth: valueSub ? 52 : undefined }),
           }}
         >
           <Typography component="div" sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: '1.3rem', lineHeight: 1, color: valueColor }}>
@@ -127,7 +130,7 @@ const Strip: React.FC<Props> = ({
                 fontSize: valueSubInline ? '0.8rem' : '0.7rem',
                 opacity: 0.78,
                 mt: valueSubInline ? 0 : 0.25,
-                minWidth: valueSubInline ? '3.2em' : undefined,
+                minWidth: valueSubInline && typeof valueSub === 'string' && valueSub.endsWith('%') ? '3.2em' : undefined,
               }}
             >
               {valueSub}

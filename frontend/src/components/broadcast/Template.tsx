@@ -114,7 +114,7 @@ const TemplateBroadcast: React.FC<Props> = ({
                 </Typography>
                 {showGwPoints ? (
                   <Box sx={{ display: 'inline-block', mt: 0.25, px: 1, borderRadius: '6px 6px 0 0', backgroundColor: '#00333A', fontFamily: 'PremierLeagueBold', fontSize: '0.7rem' }}>
-                    <CountUp value={pts} /> {pts === 1 ? 'pt' : 'pts'}
+                    {pts} {pts === 1 ? 'pt' : 'pts'}
                   </Box>
                 ) : null}
                 <Box>
@@ -131,7 +131,7 @@ const TemplateBroadcast: React.FC<Props> = ({
                     }}
                   >
                     <Box component="b" sx={{ fontFamily: 'PremierLeagueBold' }}>
-                      <CountUp value={cnt} />
+                      {cnt}
                     </Box>
                     <Box component="span" sx={{ opacity: 0.78 }}> | {formatDecimal(pct)}%</Box>
                   </Box>
