@@ -3,7 +3,7 @@ import { Box } from '@mui/material'
 import type { Captain } from 'types/fpl/elements'
 import type { GwSummary, LeagueTemplate, TemplatinessStats } from 'api/league'
 import SummaryCaptainsBroadcast from 'components/broadcast/SummaryCaptains'
-import TemplateBroadcast from 'components/broadcast/Template'
+import TemplateSection from 'components/broadcast/Template'
 import SectionCard from 'components/structure/SectionCard'
 import GwScoresCard from 'components/structure/GwScoresCard'
 import BenchWarmers from 'components/structure/BenchWarmers'
@@ -58,8 +58,7 @@ const ExportSummary: React.FC<Props> = ({
       <div style={column}>
         <GwScoresCard gameweek={gameweek} summary={summary} />
         {leagueTemplate?.players?.length ? (
-          <SectionCard title="League Template XI">
-            <TemplateBroadcast
+          <TemplateSection
               template={leagueTemplate}
               templatiness={templatiness ?? null}
               totalTeams={totalTeams}
@@ -67,7 +66,6 @@ const ExportSummary: React.FC<Props> = ({
               templateGwPoints={summary.template_gw_points}
               leagueAvgPoints={summary.avg}
             />
-          </SectionCard>
         ) : null}
       </div>
     </div>

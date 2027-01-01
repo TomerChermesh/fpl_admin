@@ -13,7 +13,7 @@ import type { TeamSummary } from 'types/fpl/teams'
 import type { Chip } from 'types/fpl/chips'
 import type { LeagueTransferStats } from 'types/fpl/transfers'
 import CaptainsBroadcast from 'components/broadcast/Captains'
-import TemplateBroadcast from 'components/broadcast/Template'
+import TemplateSection from 'components/broadcast/Template'
 import ChipsBroadcast from 'components/broadcast/Chips'
 import TransfersSummary from 'components/structure/TransfersSummary'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
@@ -490,9 +490,7 @@ const Home: React.FC = () => {
   )
   const interestCard = <InterestScoreCard interest={interest} loading={loading} />
   const templateCard = (
-    <SectionCard title='League Template XI'>
-      <TemplateBroadcast template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} />
-    </SectionCard>
+    <TemplateSection template={leagueTemplate} templatiness={templatinessStats} totalTeams={effectiveTotalTeams} />
   )
   const chipsCard = (
     <SectionCard title='Chips'>
@@ -565,8 +563,7 @@ const Home: React.FC = () => {
             </Box>
           ),
           template: (
-            <SectionCard title='League Template XI'>
-              <TemplateBroadcast
+            <TemplateSection
                 template={summaryResult.league_template ?? null}
                 templatiness={summaryResult.templatiness ?? null}
                 totalTeams={summaryTeams}
@@ -574,7 +571,6 @@ const Home: React.FC = () => {
                 templateGwPoints={summary.template_gw_points}
                 leagueAvgPoints={summary.avg}
               />
-            </SectionCard>
           ),
         }
       : {}

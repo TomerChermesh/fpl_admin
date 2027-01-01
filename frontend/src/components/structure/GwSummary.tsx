@@ -4,7 +4,7 @@ import type { Captain } from 'types/fpl/elements'
 import type { GwSummary as GwSummaryData, LeagueTemplate, TemplatinessStats } from 'api/league'
 import BenchWarmers from 'components/structure/BenchWarmers'
 import SummaryCaptainsBroadcast from 'components/broadcast/SummaryCaptains'
-import TemplateBroadcast from 'components/broadcast/Template'
+import TemplateSection from 'components/broadcast/Template'
 import SectionCard from 'components/structure/SectionCard'
 import GwScoresCard from 'components/structure/GwScoresCard'
 import TransferVerdicts from 'components/structure/TransferVerdicts'
@@ -63,8 +63,7 @@ const GwSummaryView: React.FC<Props> = ({
         </Box>
 
         <Box sx={mobileOrder(4)}>
-          <SectionCard title="League Template XI">
-            <TemplateBroadcast
+          <TemplateSection
               template={leagueTemplate ?? null}
               templatiness={templatiness ?? null}
               totalTeams={totalTeams}
@@ -72,7 +71,6 @@ const GwSummaryView: React.FC<Props> = ({
               templateGwPoints={summary.template_gw_points}
               leagueAvgPoints={summary.avg}
             />
-          </SectionCard>
         </Box>
       </Box>
 

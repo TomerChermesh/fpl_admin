@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Box, Typography } from '@mui/material'
 import type { LeagueTemplate, TemplatinessStats } from 'api/league'
 import Shirt from 'components/broadcast/Shirt'
+import SectionCard from 'components/structure/SectionCard'
 import CountUp from 'components/structure/CountUp'
 import { FPL_PURPLE, GLASS, UP, DOWN, captionSx, textShadow } from 'components/broadcast/tokens'
 import { useBroadcastStatic } from 'components/broadcast/BroadcastContext'
@@ -18,7 +19,7 @@ interface Props {
   wide?: boolean
 }
 
-/** The league's most-started XI, laid out by position straight on the pitch background — no drawn pitch */
+/** The league's most-started XI (the section wraps it with the similarity beside its title), laid out by position straight on the pitch background — no drawn pitch */
 const TemplateBroadcast: React.FC<Props> = ({
   template,
   templatiness,
@@ -35,14 +36,13 @@ const TemplateBroadcast: React.FC<Props> = ({
     const et = Number(r.player?.element_type ?? 0)
     if (et >= 1 && et <= 4) rows[et].push(r)
   }
-  const similarity = templatiness != null ? templatiness.xi_jaccard_avg_league * 100 : null
   const shirt = wide ? 56 : showGwPoints ? 48 : 52
   let k = 0
 
   return (
     <Box sx={{ color: '#fff' }}>
+      {showGwPoints && templateGwPoints != null ? (
       <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: wide ? 4 : 2.5, mb: wide ? 2 : 1.5, textShadow }}>
-        {showGwPoints && templateGwPoints != null ? (
           <Box>
             <Typography sx={captionSx}>Template XI points</Typography>
             <Typography
@@ -59,17 +59,8 @@ const TemplateBroadcast: React.FC<Props> = ({
               ) : null}
             </Typography>
           </Box>
-        ) : null}
-        {similarity != null ? (
-          <Box sx={{ ml: 'auto', textAlign: 'right' }}>
-            <Typography sx={captionSx}>Similarity</Typography>
-            <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '3.2rem' : '2.6rem', lineHeight: 1 }}>
-              <CountUp value={similarity} decimal />
-              <Box component="span" sx={{ fontSize: '0.45em' }}>%</Box>
-            </Typography>
-          </Box>
-        ) : null}
       </Box>
+      ) : null}
       {[1, 2, 3, 4].map((et) => (
         <Box key={et} sx={{ display: 'flex', justifyContent: 'space-evenly', mb: wide ? 1.25 : 1 }}>
           {rows[et].map((r) => {
@@ -151,4 +142,23 @@ const TemplateBroadcast: React.FC<Props> = ({
   )
 }
 
-export default TemplateBroadcast
+/** Similarity as a compact headline, placed on the section's title row */
+const Similarity: React.FC<{ templatiness: TemplatinessStats | null; wide?: boolean }> = ({ templatiness, wide = false }) =>
+  templatiness != null ? (
+    <Box sx={{ textAlign: 'right', color: '#fff', textShadow }}>
+      <Typography sx={{ ...captionSx, fontSize: '0.66rem' }}>Similarity</Typography>
+      <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '2.4rem' : '2rem', lineHeight: 1 }}>
+        <CountUp value={templatiness.xi_jaccard_avg_league * 100} decimal />
+        <Box component="span" sx={{ fontSize: '0.45em' }}>%</Box>
+      </Typography>
+    </Box>
+  ) : null
+
+/** The template section: title tag, similarity on the right of it, the XI below */
+const TemplateSection: React.FC<Props & { title?: string }> = ({ title = 'League Template XI', ...props }) => (
+  <SectionCard title={title} action={<Similarity templatiness={props.templatiness} wide={props.wide} />}>
+    <TemplateBroadcast {...props} />
+  </SectionCard>
+)
+
+export default TemplateSection

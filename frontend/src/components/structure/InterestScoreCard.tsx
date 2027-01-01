@@ -82,7 +82,7 @@ const InterestScoreCard: React.FC<Props> = ({ interest, loading, wide = false, s
           <cfg.Icon size={wide ? 52 : 42} />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0, textShadow }}>
-          <Typography sx={captionSx}>Interest score</Typography>
+          <Typography sx={captionSx}>Verdict</Typography>
           <Typography sx={{ fontFamily: 'PremierLeagueHeavy', fontSize: wide ? '2.1rem' : '1.6rem', lineHeight: 1.05 }}>{cfg.label}</Typography>
           <Typography sx={{ fontFamily: 'PremierLeagueBold', fontSize: '0.78rem', opacity: 0.85, mt: 0.25, lineHeight: 1.3 }}>
             How eventful the gameweek is, out of 100

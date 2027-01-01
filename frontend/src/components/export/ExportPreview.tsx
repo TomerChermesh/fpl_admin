@@ -6,7 +6,7 @@ import type { LeagueTransferStats } from 'types/fpl/transfers'
 import { resolveLeagueTeamCount } from 'utils/leagueTeamCount'
 import CaptainsBroadcast from 'components/broadcast/Captains'
 import ChipsBroadcast from 'components/broadcast/Chips'
-import TemplateBroadcast from 'components/broadcast/Template'
+import TemplateSection from 'components/broadcast/Template'
 import TransfersSummary from 'components/structure/TransfersSummary'
 import InterestScoreCard from 'components/structure/InterestScoreCard'
 import SectionCard from 'components/structure/SectionCard'
@@ -59,9 +59,7 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({
         <div style={column}>
           {interest ? <InterestScoreCard interest={interest} /> : null}
           {leagueTemplate?.players?.length ? (
-            <SectionCard title="League Template XI">
-              <TemplateBroadcast template={leagueTemplate} templatiness={templatiness ?? null} totalTeams={leagueSize} />
-            </SectionCard>
+            <TemplateSection template={leagueTemplate} templatiness={templatiness ?? null} totalTeams={leagueSize} />
           ) : null}
         </div>
       </div>
