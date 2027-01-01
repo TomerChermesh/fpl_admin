@@ -7,16 +7,19 @@ import { colors } from 'constants/colors'
 interface FeedbackButtonProps {
   leagueId?: number | null
   gw?: number | null
+  /** Draw your own trigger (the settings panel's tiles); the dialog stays the same */
+  renderTrigger?: (open: () => void) => React.ReactNode
 }
 
 /** Sidebar button that opens the feedback form, styled like the other outlined sidebar buttons */
-const FeedbackButton: React.FC<FeedbackButtonProps> = ({ leagueId, gw }) => {
+const FeedbackButton: React.FC<FeedbackButtonProps> = ({ leagueId, gw, renderTrigger }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const [open, setOpen] = React.useState(false)
 
   return (
     <>
+      {renderTrigger ? renderTrigger(() => setOpen(true)) : (
       <Button
         variant='outlined'
         fullWidth
@@ -38,6 +41,7 @@ const FeedbackButton: React.FC<FeedbackButtonProps> = ({ leagueId, gw }) => {
       >
         Send feedback
       </Button>
+      )}
       <FeedbackDialog open={open} onClose={() => setOpen(false)} leagueId={leagueId} gw={gw} />
     </>
   )

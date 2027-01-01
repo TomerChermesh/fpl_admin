@@ -9,10 +9,12 @@ interface Props {
   decimal?: boolean
   delayMs?: number
   durationMs?: number
+  /** Group thousands: 853,120 */
+  thousands?: boolean
 }
 
 /** A number that runs up from 0 when it appears (instant with reduced motion). */
-const CountUp: React.FC<Props> = ({ value, decimal = false, delayMs = 0, durationMs = 900 }) => {
+const CountUp: React.FC<Props> = ({ value, decimal = false, delayMs = 0, durationMs = 900, thousands = false }) => {
   const [started, setStarted] = React.useState(delayMs === 0)
   React.useEffect(() => {
     if (delayMs === 0) return
@@ -25,7 +27,7 @@ const CountUp: React.FC<Props> = ({ value, decimal = false, delayMs = 0, duratio
   const shown = still ? value : running
   const sign = value < 0 ? '-' : ''
   const abs = Math.abs(shown)
-  return <>{sign}{decimal ? formatDecimal(abs) : Math.round(abs)}</>
+  return <>{sign}{decimal ? formatDecimal(abs) : thousands ? Math.round(abs).toLocaleString('en-US') : Math.round(abs)}</>
 }
 
 export default CountUp

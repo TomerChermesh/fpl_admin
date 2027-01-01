@@ -623,7 +623,7 @@ const Home: React.FC = () => {
         px: { xs: 2, md: 3 },
         pb: { xs: 2, md: 4 },
         display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '300px minmax(0, 1fr)' },
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '320px minmax(0, 1fr)' },
         gap: 3,
       }}
     >
