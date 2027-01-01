@@ -42,27 +42,7 @@ const GwSummaryView: React.FC<Props> = ({
           <SummaryCaptainsBroadcast captains={captains} totalTeams={totalTeams} />
         </SectionCard>
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-            gap: 3,
-            ...mobileOrder(3),
-          }}
-        >
-          <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} />
-          {summary.transfer_hero !== undefined ? (
-            <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} />
-          ) : null}
-        </Box>
-      </Box>
-
-      <Box sx={stackedColumnSx}>
-        <Box sx={mobileOrder(2)}>
-          <GwScoresCard gameweek={gameweek} summary={summary} />
-        </Box>
-
-        <Box sx={mobileOrder(4)}>
+        <Box sx={mobileOrder(3)}>
           <TemplateSection
               template={leagueTemplate ?? null}
               templatiness={templatiness ?? null}
@@ -71,6 +51,26 @@ const GwSummaryView: React.FC<Props> = ({
               templateGwPoints={summary.template_gw_points}
               leagueAvgPoints={summary.avg}
             />
+        </Box>
+      </Box>
+
+      <Box sx={stackedColumnSx}>
+        <Box sx={mobileOrder(2)}>
+          <GwScoresCard gameweek={gameweek} summary={summary} />
+        </Box>
+
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr)',
+            gap: 3,
+            ...mobileOrder(4),
+          }}
+        >
+          <BenchWarmers gaffer={summary.bench_gaffer} sheep={summary.bench_sheep} />
+          {summary.transfer_hero !== undefined ? (
+            <TransferVerdicts hero={summary.transfer_hero ?? null} flop={summary.transfer_flop ?? null} />
+          ) : null}
         </Box>
       </Box>
 

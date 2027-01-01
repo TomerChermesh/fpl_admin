@@ -40,10 +40,25 @@ const TemplateBroadcast: React.FC<Props> = ({
   let k = 0
 
   return (
-    <Box sx={{ color: '#fff', position: 'relative' }}>
+    // The XI on a glass pitch: faint markings give the shirts a place to stand
+    <Box
+      sx={{
+        color: '#fff',
+        position: 'relative',
+        overflow: 'hidden',
+        borderRadius: '18px',
+        background: GLASS,
+        border: '1px solid rgba(255,255,255,0.14)',
+        // Keep everything clear of the pitch's outer line
+        px: wide ? 2 : 1.25,
+        pt: wide ? 2.25 : 1.75,
+        pb: wide ? 1.25 : 0.75,
+      }}
+    >
+      <PitchLines />
       {showGwPoints && templateGwPoints != null ? (
       // On the right under the similarity, beside the goalkeeper, so the XI keeps the whole screen
-      <Box sx={{ position: 'absolute', top: 0, right: 0, zIndex: 1, maxWidth: '36%', textAlign: 'right', textShadow }}>
+      <Box sx={{ position: 'absolute', top: wide ? 26 : 20, right: wide ? 32 : 26, zIndex: 1, maxWidth: '34%', textAlign: 'right', textShadow }}>
           <Box>
             <Typography sx={{ ...captionSx, fontSize: '0.64rem' }}>Template XI pts</Typography>
             <Typography
@@ -65,7 +80,7 @@ const TemplateBroadcast: React.FC<Props> = ({
       </Box>
       ) : null}
       {[1, 2, 3, 4].map((et) => (
-        <Box key={et} sx={{ display: 'flex', justifyContent: 'space-evenly', mb: wide ? 1.25 : 1 }}>
+        <Box key={et} sx={{ position: 'relative', display: 'flex', justifyContent: 'space-evenly', mb: wide ? 1.25 : 1 }}>
           {rows[et].map((r) => {
             const cnt = r.starts_league_count ?? 0
             const pct = typeof r.starts_league_pct === 'number' ? r.starts_league_pct : totalTeams ? (cnt / totalTeams) * 100 : 0
@@ -144,6 +159,26 @@ const TemplateBroadcast: React.FC<Props> = ({
     </Box>
   )
 }
+
+/** Half a pitch, goal at the top (the goalkeeper's row), drawn in faint white */
+const PitchLines: React.FC = () => (
+  <Box
+    component="svg"
+    aria-hidden
+    viewBox="0 0 100 130"
+    preserveAspectRatio="none"
+    sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+  >
+    <g fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="1.5" vectorEffect="non-scaling-stroke">
+      <rect x="4" y="3" width="92" height="124" rx="1.5" vectorEffect="non-scaling-stroke" />
+      <rect x="22" y="3" width="56" height="22" vectorEffect="non-scaling-stroke" />
+      <rect x="36" y="3" width="28" height="8" vectorEffect="non-scaling-stroke" />
+      <path d="M38 25 Q50 33 62 25" vectorEffect="non-scaling-stroke" />
+      <line x1="4" y1="127" x2="96" y2="127" vectorEffect="non-scaling-stroke" />
+      <path d="M36 127 Q50 110 64 127" vectorEffect="non-scaling-stroke" />
+    </g>
+  </Box>
+)
 
 /** Similarity as a compact headline, placed on the section's title row */
 const Similarity: React.FC<{ templatiness: TemplatinessStats | null; wide?: boolean }> = ({ templatiness, wide = false }) =>
