@@ -18,12 +18,51 @@ DELAY_AFTER_DEADLINE = timedelta(hours=1)
 SEND_WINDOW = timedelta(hours=3)
 
 
+CONFIG = 'push_config'
+
+
+def _b64url(raw: bytes) -> str:
+    import base64
+    return base64.urlsafe_b64encode(raw).rstrip(b'=').decode()
+
+
+def _generate_keys() -> Dict[str, str]:
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    return {
+        'private': _b64url(key.private_numbers().private_value.to_bytes(32, 'big')),
+        'public': _b64url(key.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)),
+    }
+
+
+def _keys() -> Optional[Dict[str, str]]:
+    """
+    The VAPID key pair. Config vars win when set; otherwise the server makes a pair once and keeps it
+    in MongoDB, so push works with nothing to set up. None when neither is available.
+    """
+    env_pub = (os.getenv('VAPID_PUBLIC_KEY') or '').strip()
+    env_priv = (os.getenv('VAPID_PRIVATE_KEY') or '').strip()
+    if env_pub and env_priv:
+        return {'public': env_pub, 'private': env_priv}
+    collection = get_collection_if_available(CONFIG)
+    if collection is None:
+        return None
+    # $setOnInsert keeps the first pair if two servers race to create one
+    collection.update_one({'_id': 'vapid'}, {'$setOnInsert': _generate_keys()}, upsert=True)
+    doc = collection.find_one({'_id': 'vapid'})
+    return {'public': doc['public'], 'private': doc['private']} if doc else None
+
+
 def vapid_public_key() -> Optional[str]:
-    return (os.getenv('VAPID_PUBLIC_KEY') or '').strip() or None
+    keys = _keys()
+    return keys['public'] if keys else None
 
 
 def _vapid_private_key() -> Optional[str]:
-    return (os.getenv('VAPID_PRIVATE_KEY') or '').strip() or None
+    keys = _keys()
+    return keys['private'] if keys else None
 
 
 def _vapid_subject() -> str:
@@ -32,7 +71,7 @@ def _vapid_subject() -> str:
 
 
 def is_configured() -> bool:
-    return bool(vapid_public_key() and _vapid_private_key())
+    return _keys() is not None
 
 
 def parse_deadline(value: Optional[str]) -> Optional[datetime]:
@@ -148,6 +187,7 @@ def send_notification(topic: str, gw: int) -> Dict[str, int]:
         return {'sent': 0, 'removed': 0, 'failed': 0, 'skipped': 1}
 
     payload = json.dumps(_message(topic, gw))
+    private_key = _vapid_private_key()
     sent = removed = failed = 0
     # Older subscriptions have no topics saved: they get everything
     audience = {'$or': [{f'topics.{topic}': True}, {'topics': {'$exists': False}}]}
@@ -156,7 +196,7 @@ def send_notification(topic: str, gw: int) -> Dict[str, int]:
             webpush(
                 subscription_info={'endpoint': doc['endpoint'], 'keys': doc['keys']},
                 data=payload,
-                vapid_private_key=_vapid_private_key(),
+                vapid_private_key=private_key,
                 vapid_claims={'sub': _vapid_subject()},
                 ttl=3 * 60 * 60,
             )

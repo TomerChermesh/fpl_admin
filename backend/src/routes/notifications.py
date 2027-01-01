@@ -73,10 +73,11 @@ def dispatch(x_cron_secret: str = Header(default='')) -> Dict[str, object]:
     """
     Called on a schedule (GitHub Actions). Sends, once per gameweek each: the reminder an hour after
     the deadline, and the "all games done" notification once FPL marks the gameweek finished.
-    Does nothing at any other time.
+    Does nothing at any other time, and never sends the same one twice, so it needs no secret;
+    NOTIFY_CRON_SECRET, when set, is still required.
     """
     secret = (os.getenv('NOTIFY_CRON_SECRET') or '').strip()
-    if not secret or not hmac.compare_digest(x_cron_secret, secret):
+    if secret and not hmac.compare_digest(x_cron_secret, secret):
         raise HTTPException(status_code=401, detail='unauthorized')
     _require_configured()
 

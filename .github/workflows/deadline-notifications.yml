@@ -5,6 +5,7 @@ name: Gameweek notifications
 #   results:  the current gameweek is finished (all games played), until the next deadline
 # Only then it wakes the backend, which sends each notification once per gameweek.
 # A cache entry per sent notification keeps later runs from waking Heroku again for it.
+# NOTIFY_CRON_SECRET is optional: the backend sends each notification once, only when it's due.
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -29,11 +30,6 @@ jobs:
       - name: Check what is due
         id: due
         run: |
-          if [ -z "$NOTIFY_CRON_SECRET" ]; then
-            echo "NOTIFY_CRON_SECRET is not set; skipping."
-            echo "key=none" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           if ! curl -fsS --max-time 20 -A 'fpl-admin-cron' https://fantasy.premierleague.com/api/bootstrap-static/ -o bootstrap.json; then
             echo "FPL API unreachable; asking the backend"
             echo "key=unknown-$(date -u +%Y%m%d%H)" >> "$GITHUB_OUTPUT"
